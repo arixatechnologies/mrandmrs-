@@ -1,0 +1,314 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum BusinessUserRole { PLATFORM_ADMIN OWNER ADMIN BRANCH_MANAGER RECEPTIONIST BILLING_EXECUTIVE STYLIST ACCOUNTANT MARKETING }
+enum InvoiceStatus { DRAFT FINALIZED CANCELLED REFUNDED PARTIALLY_REFUNDED }
+enum PaymentMethod { CASH CARD UPI BANK_TRANSFER WALLET GIFT_CARD PACKAGE CREDIT }
+enum PaymentStatus { PENDING COMPLETED FAILED REFUNDED PARTIALLY_REFUNDED }
+enum AppointmentStatus { BOOKED CHECKED_IN IN_SERVICE COMPLETED CANCELLED NO_SHOW }
+enum StockMovementType { OPENING PURCHASE SALE SERVICE_CONSUMPTION ADJUSTMENT TRANSFER_OUT TRANSFER_IN RETURN DAMAGE }
+enum CustomerKind { REGULAR WALK_IN LEAD }
+
+model Business {
+  id String @id @default(cuid())
+  name String
+  slug String @unique
+  timezone String @default("Asia/Kolkata")
+  currency String @default("INR")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  locations Location[]
+  users BusinessUser[]
+  customers Customer[]
+  services Service[]
+  products Product[]
+  sales Sale[]
+  invoices Invoice[]
+  auditLogs AuditLog[]
+}
+
+model Location {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  code String
+  address String?
+  gstin String?
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  staff StaffMember[]
+  appointments Appointment[]
+  sales Sale[]
+  invoices Invoice[]
+  stockBalances StockBalance[]
+  @@unique([businessId, code])
+  @@index([businessId, active])
+}
+
+model User {
+  id String @id @default(cuid())
+  name String
+  email String @unique
+  passwordHash String
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  memberships BusinessUser[]
+}
+
+model BusinessUser {
+  id String @id @default(cuid())
+  businessId String
+  userId String
+  role BusinessUserRole @default(RECEPTIONIST)
+  permittedLocationIds String[]
+  createdAt DateTime @default(now())
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([businessId, userId])
+  @@index([businessId, role])
+}
+
+model Customer {
+  id String @id @default(cuid())
+  businessId String
+  firstName String
+  lastName String?
+  mobile String
+  email String?
+  kind CustomerKind @default(REGULAR)
+  tags String[]
+  notes String?
+  consentMarketing Boolean @default(false)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  appointments Appointment[]
+  sales Sale[]
+  invoices Invoice[]
+  @@unique([businessId, mobile])
+  @@index([businessId, createdAt])
+}
+
+model StaffMember {
+  id String @id @default(cuid())
+  businessId String
+  locationId String
+  name String
+  mobile String
+  designation String
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  appointmentAssignments AppointmentStaff[]
+  @@index([businessId, locationId, active])
+}
+
+model ServiceCategory {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  sortOrder Int @default(0)
+  createdAt DateTime @default(now())
+  services Service[]
+  @@unique([businessId, name])
+}
+
+model Service {
+  id String @id @default(cuid())
+  businessId String
+  categoryId String?
+  name String
+  durationMinutes Int
+  basePrice Decimal @db.Decimal(12,2)
+  taxRate Decimal @default(0) @db.Decimal(5,2)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  category ServiceCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  appointmentItems AppointmentService[]
+  saleItems SaleItem[]
+  @@index([businessId, active, name])
+}
+
+model ProductCategory {
+  id String @id @default(cuid())
+  businessId String
+  name String
+  products Product[]
+  @@unique([businessId, name])
+}
+
+model Product {
+  id String @id @default(cuid())
+  businessId String
+  categoryId String?
+  name String
+  sku String?
+  salePrice Decimal @db.Decimal(12,2)
+  purchasePrice Decimal @default(0) @db.Decimal(12,2)
+  taxRate Decimal @default(0) @db.Decimal(5,2)
+  active Boolean @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  category ProductCategory? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  saleItems SaleItem[]
+  stockBalances StockBalance[]
+  stockMovements StockMovement[]
+  @@unique([businessId, sku])
+  @@index([businessId, active, name])
+}
+
+model Appointment {
+  id String @id @default(cuid())
+  businessId String
+  locationId String
+  customerId String
+  startsAt DateTime
+  endsAt DateTime
+  status AppointmentStatus @default(BOOKED)
+  notes String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  customer Customer @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  services AppointmentService[]
+  staff AppointmentStaff[]
+  @@index([businessId, locationId, startsAt])
+}
+
+model AppointmentService {
+  id String @id @default(cuid())
+  appointmentId String
+  serviceId String
+  price Decimal @db.Decimal(12,2)
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  service Service @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  @@unique([appointmentId, serviceId])
+}
+
+model AppointmentStaff {
+  id String @id @default(cuid())
+  appointmentId String
+  staffId String
+  appointment Appointment @relation(fields: [appointmentId], references: [id], onDelete: Cascade)
+  staff StaffMember @relation(fields: [staffId], references: [id], onDelete: Restrict)
+  @@unique([appointmentId, staffId])
+}
+
+model Sale {
+  id String @id @default(cuid())
+  businessId String
+  locationId String
+  customerId String?
+  status InvoiceStatus @default(DRAFT)
+  subtotal Decimal @default(0) @db.Decimal(12,2)
+  discountTotal Decimal @default(0) @db.Decimal(12,2)
+  taxTotal Decimal @default(0) @db.Decimal(12,2)
+  grandTotal Decimal @default(0) @db.Decimal(12,2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  items SaleItem[]
+  invoice Invoice?
+  @@index([businessId, locationId, createdAt])
+}
+
+model SaleItem {
+  id String @id @default(cuid())
+  saleId String
+  serviceId String?
+  productId String?
+  description String
+  quantity Decimal @default(1) @db.Decimal(10,2)
+  unitPrice Decimal @db.Decimal(12,2)
+  discount Decimal @default(0) @db.Decimal(12,2)
+  taxRate Decimal @default(0) @db.Decimal(5,2)
+  taxAmount Decimal @default(0) @db.Decimal(12,2)
+  lineTotal Decimal @db.Decimal(12,2)
+  sale Sale @relation(fields: [saleId], references: [id], onDelete: Cascade)
+  service Service? @relation(fields: [serviceId], references: [id], onDelete: Restrict)
+  product Product? @relation(fields: [productId], references: [id], onDelete: Restrict)
+}
+
+model Invoice {
+  id String @id @default(cuid())
+  businessId String
+  locationId String
+  customerId String?
+  saleId String @unique
+  number String
+  status InvoiceStatus @default(FINALIZED)
+  issuedAt DateTime @default(now())
+  snapshot Json
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  customer Customer? @relation(fields: [customerId], references: [id], onDelete: Restrict)
+  sale Sale @relation(fields: [saleId], references: [id], onDelete: Restrict)
+  payments Payment[]
+  @@unique([businessId, number])
+  @@index([businessId, locationId, issuedAt])
+}
+
+model Payment {
+  id String @id @default(cuid())
+  invoiceId String
+  method PaymentMethod
+  status PaymentStatus @default(COMPLETED)
+  amount Decimal @db.Decimal(12,2)
+  reference String?
+  idempotencyKey String @unique
+  createdAt DateTime @default(now())
+  invoice Invoice @relation(fields: [invoiceId], references: [id], onDelete: Restrict)
+}
+
+model StockBalance {
+  id String @id @default(cuid())
+  locationId String
+  productId String
+  quantity Decimal @default(0) @db.Decimal(12,3)
+  location Location @relation(fields: [locationId], references: [id], onDelete: Restrict)
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  @@unique([locationId, productId])
+}
+
+model StockMovement {
+  id String @id @default(cuid())
+  businessId String
+  locationId String
+  productId String
+  type StockMovementType
+  quantity Decimal @db.Decimal(12,3)
+  referenceType String
+  referenceId String
+  createdAt DateTime @default(now())
+  product Product @relation(fields: [productId], references: [id], onDelete: Restrict)
+  @@index([businessId, locationId, productId, createdAt])
+}
+
+model AuditLog {
+  id String @id @default(cuid())
+  businessId String
+  actorId String?
+  action String
+  entityType String
+  entityId String
+  metadata Json?
+  createdAt DateTime @default(now())
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@index([businessId, entityType, entityId, createdAt])
+}
