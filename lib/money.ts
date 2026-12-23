@@ -13,3 +13,6 @@ export function calculateBill(lines: BillLine[]) {
 }
 
 export const formatINR = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2 }).format(value);
+
+/** Compact catalogue/checkout display; real paise and stored values are retained. */
+export const formatCompactINR = (value: number) => new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", minimumFractionDigits: 0, maximumFractionDigits: 2 }).format(value);

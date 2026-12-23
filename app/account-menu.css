@@ -1,0 +1,13 @@
+.account-menu-container { position: relative; flex-shrink: 0; }
+.account-dropdown { position: absolute; z-index: 100; top: calc(100% + 14px); right: 0; width: 376px; max-width: calc(100vw - 28px); overflow: hidden; border: 1px solid #d5d5da; background: #fff; color: #374151; box-shadow: 0 1px 5px #00000026; }
+.account-dropdown-row { display: flex; align-items: center; gap: 5px; width: 100%; min-height: 76px; margin: 0; padding: 22px 37px; border: 0; border-bottom: 1px solid #d7d7da; background: #fff; color: inherit; font: inherit; font-size: 20px; line-height: 1.5; text-align: left; text-decoration: none; }
+.account-dropdown-row:last-child { border-bottom: 0; }
+.account-dropdown-name, .account-dropdown-row strong, .account-dropdown-action { font-weight: 600; }
+.account-dropdown-row strong { flex-shrink: 0; }
+.account-dropdown-email { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.account-dropdown-action:hover { background: #f6f5fb; }
+.account-dropdown-action:focus-visible, .account-menu-container > .header-profile:focus-visible { outline: 2px solid #7058ed; outline-offset: -3px; }
+.account-dropdown-action svg { flex-shrink: 0; }
+@media (max-width: 440px) {
+  .account-dropdown-row { min-height: 68px; padding: 19px 24px; font-size: 18px; }
+}

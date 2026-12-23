@@ -1,0 +1,44 @@
+/* One reference-inspired theme. Layout and component structure stay page-specific. */
+:root { --ink:#172b46; --muted:#65748a; --line:#dfe3e9; --canvas:#fff; --violet:#6851ff; --violet-soft:#eeebff; --sidebar:#20212b; --success:#1bb47c; --success-hover:#159b6a; --danger:#e64b60; --font-body:1rem; --font-label:.875rem; --font-meta:.8125rem; --font-heading:1.25rem; }
+html { font-size:16px; }
+body { font-family:"Segoe UI",Arial,sans-serif; font-size:var(--font-body); line-height:1.45; color:var(--ink); }
+button,input,select,textarea { font:inherit; }
+input,select,textarea { color:var(--ink); accent-color:var(--violet); }
+input::placeholder,textarea::placeholder { color:#748196; opacity:1; }
+button:disabled { cursor:not-allowed; }
+:is(.ops-page,.management-page,.marketing-page,.channel-page,.clients-page,.booking-page,.settings-workspace,.business-list-workspace,.dashboard-page,.drafts-page,.transactions-sheet) h1 { font-size:var(--font-heading); font-weight:600; }
+:is(.ops-page,.management-page,.marketing-page,.channel-page,.clients-page,.booking-page,.settings-workspace,.dashboard-page,.transactions-sheet) h2 { font-size:1.0625rem; font-weight:600; }
+:is(.ops-primary,.marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.service-total-button,.sms-packages article>button) { background:var(--success); color:#fff; }
+:is(.ops-primary,.marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.service-total-button):hover:not(:disabled) { background:var(--success-hover); }
+:is(.inventory-tabs,.management-tabs,.client-tabs,.channel-tabs,.dashboard-tabs) .selected { color:var(--violet); border-color:var(--violet); }
+.dashboard-tabs button.active { background:var(--violet); color:#fff; }
+:is(.inventory-table,.management-table,.ops-table,.staff-report-table,.connected-report-table,.lead-table,.client-table,.transactions-table) { font-size:var(--font-label); }
+:is(.inventory-table,.management-table,.ops-table,.lead-table)>header, :is(.staff-report-table,.connected-report-table) th { font-size:var(--font-meta); color:#4d5b70; font-weight:600; }
+:is(.sale-dialog,.business-profile-dialog,.settings-detail-dialog) input,:is(.sale-dialog,.business-profile-dialog,.settings-detail-dialog) textarea,:is(.sale-dialog,.business-profile-dialog,.settings-detail-dialog) select { font-size:1rem; }
+.sale-dialog .button { background:var(--success); border-color:var(--success); }
+.button:not(.secondary) { background:var(--success); border-color:var(--success); }
+.header-notice { z-index:220; max-width:min(720px,calc(100vw - 28px)); white-space:normal; }
+.workspace-connection-status { display:flex; justify-content:flex-end; align-items:center; flex-wrap:wrap; gap:12px; padding:6px 18px; border-bottom:1px solid var(--line); background:#f5f7fb; color:#536278; font-size:var(--font-meta); }
+.workspace-connection-status button,.workspace-connection-status a { border:0; background:transparent; color:#5d45df; text-decoration:underline; font:inherit; cursor:pointer; }
+.connection-screen { min-height:100dvh; display:grid; place-content:center; gap:14px; padding:24px; background:#f7f7fc; }
+.connection-screen>h1 { font-size:24px; }
+.login-form { display:grid; gap:18px; width:min(420px,calc(100vw - 48px)); padding:28px; border:1px solid var(--line); border-radius:12px; background:#fff; }
+.login-form h1 { margin:0; font-size:22px; }.login-form h2 { margin:0; font-size:18px; }.login-form p { margin:0; font-size:14px; }
+.login-form label { display:grid; gap:7px; }.login-form input { min-width:0; min-height:42px; padding:8px; border:1px solid var(--line); border-radius:5px; }
+.connection-hint { padding:12px 24px; color:var(--muted); font-size:14px; }
+.connected-editor { display:flex; flex-direction:column; max-height:calc(100dvh - 36px); }.connected-editor>div { overflow:auto; }.connected-editor>header,.connected-editor>footer { flex-shrink:0; }
+.connected-editor input,.connected-editor select,.connected-editor textarea { min-height:42px; width:100%; }.connected-editor textarea { min-height:90px; }
+.connected-row { display:flex; flex-wrap:wrap; align-items:center; gap:14px; padding:16px; border-bottom:1px solid var(--line); }.connected-row p { margin:0; }
+.connected-report-scroll { overflow:auto; }.connected-report-table { width:100%; border-collapse:collapse; white-space:nowrap; }.connected-report-table th,.connected-report-table td { padding:14px 12px; text-align:left; border-bottom:1px solid var(--line); }.connected-report-table td a { color:var(--violet); }
+.connected-trend { padding:24px; min-height:260px; }.connected-trend svg { width:100%; }.connected-trend small { color:var(--muted); }
+.dashboard-metric>a { color:var(--violet); font-size:13px; }.dashboard-filters>label>select { min-height:40px; min-width:180px; padding:8px 12px; border:1px solid var(--line); border-radius:5px; background:#fff; }
+.dashboard-metric { position:relative; grid-template-columns:45px minmax(0,1fr); min-width:0; padding:20px 18px; }.dashboard-metric>div { min-width:0; }.dashboard-metric>a { position:absolute; top:12px; right:14px; }.dashboard-metric p { padding-right:26px; font-size:14px; }.dashboard-metric strong { font-size:24px; }
+@media (max-width:1900px) and (min-width:801px) { .dashboard-metrics { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.service-date input,.appointment-date input { border:0; background:transparent; min-width:0; padding:0; }.service-cart-pane>header>select { max-width:180px; border:1px solid var(--line); border-radius:5px; font-size:14px; padding:6px; margin:8px; }
+.appointment-week-grid { display:grid; grid-template-columns:repeat(7,minmax(170px,1fr)); overflow:auto; min-height:450px; }.appointment-week-grid>article { padding:12px; border:1px solid var(--line); }.appointment-week-grid h2 { font-size:14px; }.week-appointment { display:grid; width:100%; gap:5px; padding:10px; margin-top:12px; border:1px solid #cfc8ff; border-radius:5px; background:var(--violet-soft); text-align:left; }
+.purchased-records { grid-column:1/-1; }.purchased-records>article { display:flex; flex-wrap:wrap; gap:20px; padding:18px; border-bottom:1px solid var(--line); }
+.booking-full-preview>section { width:min(700px,calc(100vw - 24px)); max-height:calc(100dvh - 24px); overflow:auto; padding:16px; background:#fff; border-radius:8px; }.booking-full-preview .booking-preview { width:100%; }
+.booking-hero { background-position:center; }.client-add-dialog { max-height:calc(100dvh - 30px); overflow:auto; }
+.booking-preview-top>button,.booking-phone article>button { background:var(--booking-accent,var(--success)); border-color:var(--booking-accent,var(--success)); color:#fff; }.booking-preview-details { padding:12px; font-size:13px; color:var(--muted); }.booking-preview-details a { display:block; margin-top:8px; color:var(--violet); }
+@media (max-width:640px) { .workspace-connection-status { justify-content:flex-start; font-size:12px; }.service-cart-pane>header>select { max-width:125px; }.connected-row { padding:12px; }.dashboard-filters { flex-wrap:wrap; } }
+@media print { .sidebar,.topbar,.workspace-connection-status,.dashboard-filters,.export-button { display:none!important; }.shell,.main { display:block; width:100%; }.dashboard-page { padding:0; } }

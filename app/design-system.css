@@ -1,0 +1,108 @@
+/* Shared visual hierarchy. Keep page layouts, financial values, print documents,
+   calendar tracks, customer booking themes and icon/toggle geometry intact. */
+:root {
+  --font-ui: "Segoe UI", Arial, sans-serif;
+  --text-page: 22px;
+  --text-section: 18px;
+  --text-card: 16px;
+  --text-body: 14px;
+  --text-label: 14px;
+  --text-meta: 13px;
+  --ink: #172b46;
+  --muted: #65748a;
+  --line: #dfe3e9;
+  --violet: #6851ff;
+  --violet-soft: #eeebff;
+  --success: #12845a;
+  --success-hover: #106d4c;
+  --field-height: 40px;
+  --field-radius: 6px;
+}
+
+@media screen {
+  .shell { font-family:var(--font-ui); font-size:var(--text-body); line-height:1.5; color:var(--ink); }
+  .shell :is(button,input,select,textarea) { font-family:inherit; }
+  .shell :is(.client-reference-list,.online-booking-page,.cash-registry-settings-page,.session-timeout-settings-page,.reward-reference-page,.code-reference-page,.resource-reference-page,.operational-settings-page,.notification-settings-page,.account-settings-page,.sms-recharge-page,.ops-page,.management-page,.marketing-page,.channel-page,.settings-workspace,.business-list-workspace,.reports-workspace) { color:var(--ink); font-size:var(--text-body); }
+  .shell .main h1 { font-size:var(--text-page); font-weight:600; line-height:1.35; letter-spacing:-.2px; color:var(--ink); }
+  .shell .main h2 { font-size:var(--text-section); font-weight:600; line-height:1.4; color:var(--ink); }
+  .shell .main .metric h2 { font-size:25px; }
+  .shell .main :is(.cash-denomination-content,.resources-list-panel,.channel-content,.sms-recharge-main,.account-settings-page,.automation-reference-content)>h2,
+  .shell .main :is(.account-section-title,.subscription-heading-row,.billing-card)>h2 { font-size:var(--text-section); font-weight:600; line-height:1.4; color:var(--ink); }
+  .shell .main :is(.dashboard-panel,.dashboard-analytics-card,.client-reference-card,.ob-card,.resource-reference-card,.business-reference-section,.reward-reference-info,.config-section-intro) h2,
+  .shell .main :is(.reports-workspace>header,.client-lifetime-heading,.sms-sender-information) h2 { font-size:var(--text-card); font-weight:600; line-height:1.5; color:var(--ink); }
+  .shell .main .service-cart-empty h1 { font-size:var(--text-section); font-weight:600; letter-spacing:0; }
+  .shell .service-cart-empty p { font-size:var(--text-body); color:var(--muted); }
+
+  /* Descriptions and field labels have the same scale, not the headline scale. */
+  .shell :is(.reference-business-heading,.management-heading,.loyalty-heading,.multiloc-page>header) p,
+  .shell :is(.cash-denomination-description,.cash-denomination-empty,.session-timeout-information,.session-timeout-content form>label,.reward-reference-info p,.reward-reference-toggle,.resource-reference-card p,.resource-reference-card>footer,.config-option-row>span,.segmentation-rules>label,.segmentation-settings-form>.config-inline-toggle,.payment-method-settings-table td label,.cashier-disabled-panel,.client-segmentation-note,.login-account-details>div,.sms-sender-information p,.sms-pack-feature-heading,.sms-pack-option ul,.sms-credit-tools) { font-size:var(--text-body); line-height:1.6; }
+  .shell :is(.cash-denomination-description,.cash-denomination-empty,.reference-business-heading p,.resource-reference-card p,.config-option-row small,.cashier-disabled-panel,.config-help,.reference-settings-help,.session-timeout-help,.loyalty-help,.sms-sender-information p) { color:var(--muted); }
+  .shell .client-reference-list :is(.client-segment-description,.client-filters>label,.client-visit-filter,.client-results-head) { font-size:var(--text-body); line-height:1.5; }
+  .shell .client-reference-list .client-segment-card>b { font-size:var(--text-card); font-weight:500; }
+  .shell :is(.config-option-row small,.cashier-toggle-card small,.reference-settings-help,.session-timeout-help,.config-help,.client-segmentation-note small) { font-size:var(--text-meta); line-height:1.6; }
+  .shell .main :is(.settings-reference-tabs,.resource-reference-tabs,.account-settings-tabs,.inventory-tabs,.management-tabs,.client-tabs,.channel-tabs,.loyalty-tabs)>button,
+  .shell .main :is(.sms-type-switch>button,.ob-steps button) { font-size:var(--text-label); font-weight:500; line-height:1.5; }
+  .shell :is(.settings-reference-tabs,.resource-reference-tabs,.account-settings-tabs) { min-width:0; max-width:100%; overflow-x:auto; }
+  .shell :is(.settings-reference-tabs,.resource-reference-tabs,.account-settings-tabs)>button { flex-shrink:0; white-space:nowrap; }
+
+  /* Use named action classes; do not resize icon buttons, calendar cells or switches. */
+  .shell :is(.ops-primary,.marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.sms-buy-button,.loyalty-actions>button,.button:not(.secondary)) {
+    min-height:var(--field-height); height:auto; padding:9px 16px; border-radius:var(--field-radius);
+    background:var(--success); border-color:var(--success); color:#fff; font-size:var(--text-label); font-weight:600; line-height:1.5;
+  }
+  .shell :is(.ops-primary,.marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.sms-buy-button,.loyalty-actions>button,.button:not(.secondary)):hover:not(:disabled) { background:var(--success-hover); border-color:var(--success-hover); }
+  .shell :is(.wa-primary,.sms-send-button,.sms-panel-primary,.appointment-add,.appointment-editor-form>footer button,.blocked-time-dialog footer button[type=submit]) { background:var(--success); border-color:var(--success); color:#fff; }
+  .shell :is(.wa-primary,.sms-send-button,.sms-panel-primary,.appointment-add,.appointment-editor-form>footer button,.blocked-time-dialog footer button[type=submit]):hover:not(:disabled) { background:var(--success-hover); border-color:var(--success-hover); }
+  .shell :is(.config-outline-button,.account-outline-button,.loyalty-actions>a,.clients-heading .data-options-trigger) { min-height:var(--field-height); padding:8px 14px; border-radius:var(--field-radius); font-size:var(--text-label); line-height:1.5; }
+  .shell :is(.clients-heading-actions,.loyalty-actions,.expense-settings-actions,.management-heading>div:last-child) { align-items:center; gap:10px; }
+  .shell :is(.cash-add-denomination,.code-reference-toolbar>.settings-green-button,.session-timeout-content form>.settings-green-button) { min-height:var(--field-height); font-size:var(--text-label); }
+
+  /* Text fields only: no changes to checkbox, color, file, range or hidden inputs. */
+  .shell .main :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden],[type=submit],[type=button]),select,textarea) { font-family:var(--font-ui); font-size:var(--text-label); line-height:1.5; }
+  .shell .main :is(input,textarea)::placeholder { color:var(--muted); opacity:1; }
+  .shell .wa-planned-fields :is(input[type=date],select) { height:44px; min-height:44px; padding-block:8px; }
+  .shell :is(.session-timeout-content select,.config-input-field input) { min-height:var(--field-height); border-radius:var(--field-radius); font-size:var(--text-label); }
+  .shell .code-reference-toolbar>label { height:var(--field-height); }
+  .shell .code-reference-table { font-size:13px; }
+  .shell .code-reference-table th { font-size:12px; font-weight:600; }
+  .shell .code-reference-table :is(th,td) { padding:12px 14px; }
+  .shell .cash-denomination-list table { font-size:13px; }
+  .shell .cash-denomination-list :is(th,td) { padding:13px 18px; }
+  .shell :is(.client-records-table,.inventory-table,.management-table,.ops-table,.connected-report-table,.settings-reference-table,.reference-report-table) { font-size:13px; }
+  .shell :is(.client-records-table,.connected-report-table,.settings-reference-table) th,
+  .shell :is(.inventory-table,.management-table,.ops-table)>header { font-size:12px; font-weight:600; }
+  .shell .client-reference-list .client-table time { font-size:13px; }
+  .shell :is(.reward-reference-info,.resource-reference-card,.cash-denomination-empty,.cash-denomination-list,.cashier-toggle-card,.cashier-disabled-panel,.cashier-members,.staff-revenue-options,.staff-revenue-explanation,.ob-card,.billing-card,.loyalty-summary>article,.loyalty-records) { border-radius:8px; border-color:var(--line); }
+
+  /* Modal and drawer typography also covers native <dialog> settings forms. */
+  .shell :is([role=dialog],dialog) { font-family:var(--font-ui); font-size:var(--text-body); color:var(--ink); }
+  .shell :is([role=dialog],dialog) label { font-size:var(--text-label); line-height:1.5; }
+  .shell :is([role=dialog],dialog) h3 { font-size:var(--text-card); font-weight:600; }
+  .shell :is([role=dialog],dialog) footer button { font-size:var(--text-label); line-height:1.5; }
+  .shell :is([role=dialog],dialog) :is(header h2,.custom-item-header h2,.customer-picker-heading h2) { font-size:20px; font-weight:600; line-height:1.4; color:var(--ink); }
+  .shell :is([role=dialog],dialog) :is(.entry-grid>label,.entry-field,.business-form-fields label,.custom-item-content label,.prepaid-grid label,.gift-card-content label,.denomination-fields label,.reference-business-dialog-fields label) { font-size:var(--text-label); line-height:1.5; }
+  .shell .main :is([role=dialog],dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea) { font-size:15px; }
+  .shell .reference-business-dialog-fields :is(input:not([type=checkbox]),select),
+  .shell .denomination-currency-input { min-height:44px; height:44px; font-size:15px; border-radius:var(--field-radius); }
+  .shell .reference-business-dialog-fields textarea { min-height:108px; font-size:15px; border-radius:var(--field-radius); }
+  .shell :is(.reference-business-dialog,.denomination-dialog) footer button { min-height:44px; padding:10px 20px; font-size:14px; line-height:1.5; border-radius:var(--field-radius); }
+  .shell .reference-business-dialog-fields { min-height:0; padding:24px; }
+  .shell .reference-business-dialog footer { padding:16px 24px; gap:12px; }
+
+  /* Preserve the requested shaded inset focus, while keeping keyboard indicators
+     on buttons/links and all red validation borders. No outer input halo. */
+  .shell :is([role=dialog],dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea):focus {
+    outline:none; box-shadow:none; background-color:#f5f2ff;
+  }
+  .shell .main [aria-invalid=true]:not([role=dialog]) { border-color:#b72e45; }
+  .shell button:disabled { cursor:not-allowed; }
+
+  @media(max-width:600px) {
+    /* Native mobile inputs remain 16px to avoid browser auto-zoom. */
+    .shell .main :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea),
+    .shell .main :is([role=dialog],dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea) { font-size:16px; }
+    .shell .main :is(.time-12-hour,.business-hours-editor,.ob-hours-row) :is(input,select) { font-size:13px; }
+    .shell .reference-business-dialog-fields { padding:20px 16px; }
+    .shell .reference-business-dialog footer { padding:14px 16px; }
+  }
+}

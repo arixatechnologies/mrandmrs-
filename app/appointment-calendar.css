@@ -1,0 +1,25 @@
+/* Keep the header and body on the same dynamic staff grid. */
+.appointments-page .appointments-actions { flex:1 1 760px; flex-wrap:wrap; }
+.appointments-page .appointments-actions>button,.appointments-page .staff-filter,.appointments-page .appointment-date { flex-shrink:0; }
+.appointments-page .appointment-view-tabs { flex-shrink:0; }
+.appointments-page .schedule-body { --staff-count: inherit; }
+.appointments-page .schedule-header,.appointments-page .schedule-row { min-width:calc(105px + var(--staff-count, 1) * 180px); }
+.appointments-page .schedule-header>span { padding:15px 13px; color:#6e7989; }
+.appointments-page .schedule-row { min-height:64px; }
+.appointments-page .schedule-cell { position:relative; display:flex; flex-direction:column; min-width:0; min-height:64px; }
+.appointments-page .schedule-cell.has-appointment { padding:5px; gap:5px; background:#f1f3fc; }
+.appointments-page .schedule-cell.staff-unavailable { background:#f7f7f9; }
+.calendar-appointment { display:grid; gap:3px; width:100%; padding:8px; border:1px solid #d7def4; border-left:3px solid #536ae1; border-radius:5px; background:#f5f7ff; text-align:left; overflow-wrap:anywhere; }
+.calendar-appointment b { font-size:13px; }
+.calendar-appointment small { color:#5e6b82; font-size:11px; }
+.calendar-appointment.status-cancelled,.calendar-appointment.status-no-show { background:#faf1f1; border-left-color:#b45151; }
+.calendar-appointment.status-completed { background:#edf9f3; border-left-color:#20a16e; }
+.calendar-slot-add { flex:1; min-height:24px; border:0; background:transparent; color:#6c63ba; font-size:11px; text-align:center; }
+.calendar-slot-add:hover,.calendar-slot-add:focus-visible { background:#eeeaff; outline:2px solid #8273da; outline-offset:-2px; }
+.schedule-header .calendar-staff-unavailable { color:#9b6a25; }
+.calendar-summary { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:10px 24px; border-bottom:1px solid #e5e8ee; color:#66758a; font-size:13px; }
+.calendar-summary button { display:flex; align-items:center; gap:7px; }
+.appointments-page button:disabled { cursor:not-allowed; opacity:.55; }
+.appointments-page .month-grid { min-width:0; }
+.appointments-page .month-grid>* { min-width:0; overflow-wrap:anywhere; }
+.month-appointment { display:block; margin-top:5px; font-size:11px; color:#405693; overflow-wrap:anywhere; }

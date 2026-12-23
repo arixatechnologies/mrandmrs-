@@ -1,0 +1,19 @@
+.gift-card-details-dialog { @apply max-w-[850px]; }
+.gift-card-fields { @apply grid min-w-0 grid-cols-2 gap-x-7 gap-y-6; }
+.gift-card-fields > label:not(.gift-preference) { @apply block min-w-0 text-base; }
+.gift-card-fields sup { @apply text-red-500; }
+.gift-card-fields :is(input:not([type=checkbox]):not([type=radio]),select,textarea) { @apply mt-2 block w-full min-w-0 rounded border border-line bg-white px-3 text-base text-ink outline-brand; }
+.gift-card-fields :is(input:not([type=checkbox]):not([type=radio]),select) { @apply h-12; }
+.gift-card-fields textarea { @apply h-24 py-3; }
+.gift-card-fields :is(input,select,textarea):disabled { @apply bg-surface text-muted; }
+.gift-card-full { @apply col-span-2; }
+.gift-usage-options { @apply m-0 flex min-w-0 flex-col gap-4 border-0 p-0; }
+.gift-usage-options legend { @apply mb-3 text-base; }
+.gift-usage-options label,.gift-preference { @apply flex items-start gap-3; }
+.gift-usage-options input,.gift-preference input { @apply mt-1 size-4 shrink-0 accent-brand; }
+.gift-card-fields :is(.gift-preference,.gift-usage-options label)>span { @apply block min-w-0; }
+.gift-card-fields :is(.gift-preference,.gift-usage-options) b { @apply block text-base font-medium; }
+.gift-card-fields :is(.gift-preference,.gift-usage-options) small { @apply mt-1 block text-sm leading-relaxed text-muted; }
+.gift-card-scope-note { @apply rounded border border-amber-200 bg-amber-50 p-3 text-sm text-amber-900; }
+.service-cart-lines .gift-edit-line { @apply mt-2 block rounded border border-line bg-white px-2 py-1 text-sm text-brand; }
+@media(max-width:600px) { .gift-card-fields { @apply grid-cols-1 gap-5; }.gift-card-full { @apply col-span-1; } }

@@ -1,0 +1,53 @@
+.staff-policy-page { @apply min-w-0 px-6 py-9 text-ink; }
+.staff-policy-toolbar { @apply mb-5 flex flex-wrap items-center justify-between gap-4 border-b border-line pb-5; }
+.staff-policy-toolbar p { @apply m-0 text-base; }
+.staff-policy-scroll { @apply max-w-full overflow-x-auto; }
+.staff-policy-table { @apply w-full min-w-[720px] border-collapse text-left text-sm; }
+.staff-policy-table th { @apply border-y border-line bg-surface px-5 py-3 text-xs font-semibold; }
+.staff-policy-table td { @apply border-b border-line px-5 py-5; }
+.staff-policy-table td small { @apply mt-1 block text-xs text-muted; }
+.staff-policy-table td button { @apply mr-2 inline-flex size-8 items-center justify-center rounded border-0 bg-transparent text-muted hover:bg-surface hover:text-brand; }
+.staff-policy-empty { @apply p-8 text-center text-sm text-muted; }
+.closed-dates-dialog { @apply max-w-[770px]; }
+/* Neutral date focus, without the purple box around the field. */
+.closed-dates-dialog .formatted-date-input:focus-within { outline:none; }
+.closed-dates-dialog .entry-grid :is(input,select,textarea):focus { border-color:#65748a; --tw-ring-color:transparent; }
+.closed-dates-dialog :is(button,input,select,textarea):focus-visible { outline:2px solid #65748a; outline-offset:2px; }
+.time-off-type-dialog { @apply max-w-[550px]; }
+.time-off-types-list article { @apply flex min-h-[72px] items-center gap-4 border-b border-line px-5 py-4 text-base; }
+.time-off-types-list article>svg { @apply shrink-0 text-neutral-300; }
+.time-off-type-name { @apply flex-1 border-0 bg-transparent text-left text-ink; }
+.time-off-type-actions { @apply flex shrink-0 gap-1; }
+.time-off-type-actions button { @apply flex size-8 items-center justify-center rounded border-0 bg-transparent text-muted hover:bg-surface disabled:opacity-25; }
+.commission-dialog { @apply max-w-[1344px]; }
+.commission-dialog .entry-body { @apply px-6 py-10; }
+.commission-modes { @apply mb-12 flex flex-wrap items-center gap-x-16 gap-y-4 px-6; }
+.commission-modes label { @apply flex items-center gap-2 text-base; }
+.commission-modes input,.commission-tax input { @apply size-5 shrink-0 accent-brand; }
+.commission-profile-name { @apply mx-6 block max-w-[410px] text-base; }
+.commission-dialog :is(input:not([type=radio]):not([type=checkbox]),select) { @apply h-[50px] min-w-0 rounded border border-line bg-white px-3 text-base text-ink outline-brand; }
+.commission-profile-name input { @apply mt-1 block w-full; }
+.commission-tax { @apply mx-6 mt-6 mb-12 flex items-center gap-2 text-base; }
+.commission-table-scroll { @apply max-w-full overflow-x-auto; }
+.commission-items-table { @apply w-full min-w-[1200px] table-fixed border-collapse text-left text-base; }
+.commission-item-column { width:30%; }.commission-price-column { width:26%; }.commission-total-column { width:14%; }
+.commission-items-table th,.commission-items-table td { @apply border-y border-line px-4 py-4 align-middle; }
+.commission-items-table th { @apply font-semibold; }
+.commission-items-table th>select { @apply w-40; }
+.commission-items-table th>span { @apply mr-4; }
+.commission-items-table th:nth-child(2)>select { @apply w-40; }
+.commission-bulk { @apply flex items-center gap-4; }
+.commission-bulk button { @apply h-[54px] w-43 shrink-0 rounded-lg border-0 bg-success px-4 text-base text-white; }
+.commission-value { @apply inline-flex h-[50px] w-[124px] shrink-0 items-stretch overflow-hidden rounded border border-line; }
+.commission-dialog .commission-value input { @apply h-full w-full min-w-0 rounded-none border-0 px-3 text-center; }
+.commission-value>span { @apply flex w-11 shrink-0 items-center justify-center border-l border-line bg-surface text-sm text-muted; }
+.commission-item { @apply flex items-center gap-2; }
+.commission-item small { @apply m-0 max-w-24 shrink-0 rounded border border-amber-400 px-1 text-xs font-normal text-muted; }
+.commission-target { @apply mx-6 max-w-[900px]; }
+@media(max-width:600px) { .staff-policy-page { @apply px-4 py-6; }.commission-dialog .entry-body { @apply px-4 py-6; }.commission-modes,.commission-profile-name,.commission-tax,.commission-target { @apply mx-0 px-0; }.commission-modes { @apply mb-7 gap-4; }.commission-tax { @apply mb-7; }.time-off-types-list article { @apply flex-wrap px-2; }.time-off-type-actions { @apply ml-auto; } }
+.time-off-category { display: flex; gap: 32px; margin: 0 0 28px; padding: 0; border: 0; }
+.time-off-category label { display: flex; align-items: center; gap: 10px; }
+.time-off-category input { width: 18px; height: 18px; accent-color: var(--color-brand, #7055ff); }
+.time-off-reason { display: block; font-size: 16px; }
+.time-off-reason > span { color: #dc3545; }
+.time-off-reason input { display: block; width: 100%; height: 50px; margin-top: 10px; padding: 0 12px; border: 1px solid #d4d7dd; border-radius: 5px; font: inherit; }

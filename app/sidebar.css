@@ -1,0 +1,56 @@
+/* Reference compact rail: white line icons, green current item, no clipped text. */
+.sidebar:not(.collapsed) :is(.nav-link,.checkout-toggle) { @apply text-[15px]; }
+.sidebar:not(.collapsed) .checkout-subnav-link { @apply text-sm; }
+.sidebar:not(.collapsed) .brand { display:grid; grid-template-columns:28px minmax(0,1fr) 20px; gap:9px; min-height:52px; height:auto; flex-shrink:0; padding:0 4px; }
+.sidebar .brand .brand-mark { width:28px; height:30px; font-size:17px; }
+.sidebar .brand .brand-copy { min-width:0; gap:5px; }
+.sidebar .brand .brand-copy b { font-size:15px; line-height:1.2; font-weight:650; letter-spacing:-.2px; white-space:nowrap; }
+.sidebar .brand .brand-copy small { margin:0; font-size:9px; line-height:1.3; letter-spacing:.35px; white-space:nowrap; color:#b9b5c9; }
+.sidebar .brand>button { display:grid; place-items:center; width:20px; min-width:0; margin:0; padding:0; }
+.sidebar .nav-link>svg { @apply size-4.5 shrink-0; }
+.sidebar .checkout-toggle>svg:first-child { @apply size-4.5 shrink-0; }
+.sidebar-expand-toggle { @apply mr-auto flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink; }
+.sidebar.collapsed {
+  @apply w-18 min-w-18 shrink-0 overflow-hidden px-3 py-1.5;
+  background:#101a29;
+  /* All 15 icons fit even on shorter laptop screens; retain room for the
+     connection banner without clipping the last navigation item. */
+  --compact-rail-step:min(46px,calc((100dvh - 64px) / 15));
+  --compact-rail-gap:min(4px,calc(var(--compact-rail-step) / 8));
+}
+.sidebar.collapsed .brand,.sidebar.collapsed .sidebar-bottom { @apply hidden; }
+.sidebar.collapsed nav { @apply flex w-full flex-col; }
+.sidebar.collapsed .nav-group,.sidebar.collapsed .checkout-nav { @apply m-0 border-0 p-0; }
+.sidebar.collapsed :is(.nav-link,.checkout-toggle) {
+  @apply m-0 flex min-h-0 w-12 items-center justify-center rounded-md border-0 bg-transparent p-0 text-white;
+  height:calc(var(--compact-rail-step) - var(--compact-rail-gap));
+  margin-bottom:var(--compact-rail-gap);
+}
+.sidebar.collapsed :is(.nav-link,.checkout-toggle)>svg {
+  @apply shrink-0;
+  width:min(24px,calc(var(--compact-rail-step) - var(--compact-rail-gap) - 4px));
+  height:min(24px,calc(var(--compact-rail-step) - var(--compact-rail-gap) - 4px));
+  stroke-width:1.9;
+}
+.sidebar.collapsed :is(.nav-link,.checkout-toggle):hover { background:#243247; }
+.sidebar.collapsed :is(.nav-link,.checkout-toggle).active { @apply bg-success text-white; }
+.sidebar :is(a,button):focus-visible { @apply outline-2 outline-offset-2 outline-success; }
+.compact-sidebar-tooltip { @apply pointer-events-none fixed z-250 flex min-h-9 items-center whitespace-nowrap rounded-md border border-slate-600 bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-lg; }
+/* Dock checkout links in the layout, never over the catalogue or cart. */
+.workspace-content { display:flex; min-width:0; align-items:flex-start; }
+.workspace-page-content { flex:1; min-width:0; }
+.checkout-side-navigation { position:sticky; top:0; flex:0 0 220px; width:220px; height:calc(100dvh - 104px); overflow-y:auto; overscroll-behavior:contain; border-right:1px solid var(--line); background:#fff; color:var(--ink); }
+.checkout-side-navigation>header { display:flex; align-items:center; height:64px; padding:0 20px; border-bottom:1px solid var(--line); font-size:17px; font-weight:600; }
+.checkout-side-navigation>nav { padding:10px 12px 24px; }
+.checkout-side-navigation .checkout-subnav-link { display:flex; align-items:center; gap:12px; min-height:40px; margin:3px 0; padding:9px 12px; border-radius:5px; color:var(--muted); text-decoration:none; font-size:15px; }
+.checkout-side-navigation .checkout-subnav-link>svg { flex-shrink:0; }
+.checkout-side-navigation .checkout-subnav-link:hover,.checkout-side-navigation .checkout-subnav-link.active { background:var(--violet-soft); color:var(--violet); }
+.checkout-side-navigation .checkout-invoice-label { margin:20px 0 8px; padding:16px 12px 0; border-top:1px solid var(--line); color:var(--muted); font-size:12px; text-transform:uppercase; letter-spacing:.8px; }
+.checkout-side-navigation .invoice-count { margin-left:auto; padding:1px 6px; border-radius:20px; background:var(--violet-soft); color:var(--violet); font-size:12px; }
+.checkout-side-navigation a:focus-visible { outline:2px solid var(--violet); outline-offset:2px; }
+@media(max-width:950px) {
+  .checkout-side-navigation { display:none; }
+  .sidebar.mobile-open .brand { grid-template-columns:28px minmax(0,1fr); }
+  .sidebar-expand-toggle { @apply hidden; }
+  .sidebar.collapsed:not(.mobile-open) { @apply hidden; }
+}

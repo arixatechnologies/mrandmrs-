@@ -1,0 +1,53 @@
+.entry-overlay { @apply fixed inset-0 z-150 flex items-center justify-center bg-black/40 p-4; }
+.entry-dialog { @apply flex w-full max-w-[900px] flex-col overflow-hidden rounded-lg border border-line bg-white text-ink shadow-xl; max-height:calc(100dvh - 32px); }
+.entry-dialog>header { @apply flex min-h-15 shrink-0 items-center justify-between gap-4 border-b border-line px-6 py-4; }
+.entry-dialog h2 { @apply m-0 text-xl font-semibold; }
+.entry-dialog>header button { @apply flex size-8 shrink-0 items-center justify-center rounded border-0 bg-transparent text-muted hover:bg-surface; }
+.entry-body { @apply min-h-0 overflow-y-auto px-10 py-8; }
+.entry-body>section+section { @apply mt-6; }
+.entry-dialog h3 { @apply mt-0 mb-5 text-lg font-semibold; }
+.entry-grid { @apply grid min-w-0 grid-cols-2 gap-x-9 gap-y-5; }
+.entry-grid>label { @apply block min-w-0 text-lg font-normal; }
+.entry-grid sup { @apply text-red-600; }
+.entry-full { @apply col-span-2; }
+.entry-grid :is(input:not([type=checkbox]),select,textarea) { @apply mt-1 block h-[50px] w-full min-w-0 rounded border border-line bg-white px-3 text-base font-normal text-ink outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-1 focus:ring-brand; }
+.entry-grid textarea[name] { @apply h-26 resize-y py-3; }
+.entry-grid select:has(option:first-child:checked) { @apply text-muted; }
+.entry-prefixed { @apply mt-1 flex h-[50px] min-w-0 items-center overflow-hidden rounded border border-line bg-white; }
+.entry-prefixed>span { @apply shrink-0 border-r border-line px-4 text-base; }
+.entry-grid .entry-prefixed input { @apply m-0 h-full border-0; }
+.entry-grid .entry-toggle { @apply flex items-center gap-6 py-2; }
+.entry-toggle input { @apply relative m-0 h-6 w-11 shrink-0 appearance-none rounded-full border-0 bg-neutral-200 checked:bg-success; }
+.entry-toggle input:after { content:""; @apply absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow transition-transform; }
+.entry-toggle input:checked:after { @apply translate-x-5; }
+.entry-toggle b { @apply font-normal; }
+.entry-dialog small { @apply mt-1 block text-sm font-normal text-muted; }
+.entry-consent { @apply mb-0 text-xs leading-relaxed text-muted; }
+.entry-error { @apply mt-5 mb-0 text-sm text-red-700; }
+.entry-dialog>footer { @apply flex shrink-0 justify-end gap-4 border-t border-line px-6 py-4; }
+.entry-dialog>footer button { @apply h-15 min-w-35 rounded-lg border border-line bg-white px-6 text-lg text-ink hover:bg-surface; }
+.entry-dialog>footer button[type=submit] { @apply border-success bg-success font-semibold text-white hover:bg-emerald-600; }
+.entry-dialog :is(button,input,select,textarea):focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+.entry-expense { @apply max-w-[750px]; }
+.entry-expense .entry-body { @apply px-14 py-10; }
+/* Keep the expense form neutral, with one clear keyboard-focus indicator. */
+.entry-expense .formatted-date-input:focus-within { outline:none; }
+.entry-expense .entry-grid :is(input,select,textarea):focus { border-color:#65748a; --tw-ring-color:transparent; }
+.entry-expense :is(button,input,select,textarea):focus-visible { outline:2px solid #65748a; outline-offset:2px; }
+.data-options { @apply relative inline-flex shrink-0; }
+.data-options .data-options-trigger { @apply inline-flex h-10 items-center gap-2 rounded border border-line bg-white px-4 text-sm font-medium text-ink; }
+.data-options-menu { @apply absolute top-full right-0 z-80 mt-1 min-w-44 rounded-lg border border-line bg-white py-1 text-ink shadow-lg; }
+.data-options-menu button { @apply flex w-full items-center gap-3 whitespace-nowrap border-0 bg-white px-4 py-3 text-left text-sm hover:bg-surface focus-visible:bg-surface; }
+.data-options-notice { @apply fixed right-4 bottom-4 z-250 max-w-[calc(100vw-32px)] rounded-lg border border-line bg-white px-5 py-4 text-sm text-ink shadow-lg; }
+.data-options-notice button { @apply ml-4 border-0 bg-transparent; }
+.report-import-dialog .data-options-notice { @apply static mt-4 max-w-none shadow-none; }
+.staff-tools-actions { @apply ml-auto flex flex-wrap items-center gap-3; }
+.staff-name-edit,.lead-name-edit { @apply border-0 bg-transparent p-0 text-left text-ink hover:text-brand; font:inherit; }
+.management-table.staff-table>header,.management-table.staff-table>article { grid-template-columns:1.2fr 1fr 1.25fr 1fr .75fr 1fr 88px; min-width:1060px; }
+.staff-edit-action { position:sticky; right:0; display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:36px; padding:6px 10px; border:1px solid #d9d2f5; border-radius:6px; background:#f5f2ff; color:#5944ba; font-size:14px; }
+.staff-table>header>span:last-child { position:sticky; right:0; padding:6px; background:#fff; }
+.staff-edit-action:hover { background:#ece6ff; border-color:#a99be0; }
+.staff-edit-action:focus-visible { outline:2px solid #6851ff; outline-offset:2px; }
+.client-table b:has(svg) { @apply flex items-center gap-2; }
+.client-table b>svg { @apply text-amber-500; }
+@media(max-width:600px) { .entry-body,.entry-expense .entry-body { @apply px-5 py-6; }.entry-grid { @apply grid-cols-1 gap-4; }.entry-full { @apply col-span-1; }.entry-dialog>footer button { @apply min-w-0 flex-1; }.entry-grid>label { @apply text-base; } }

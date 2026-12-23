@@ -1,0 +1,89 @@
+/* Client-list reference layout; scoped to avoid styling checkout pickers. */
+.client-reference-list { min-width:0; min-height:100%; padding:0 36px 36px 18px; background:#fff; color:#071b38; }
+.client-reference-list .clients-heading { min-height:74px; padding:9px 24px; }
+.client-reference-list .clients-heading-content { display:flex; align-items:center; justify-content:space-between; gap:20px; width:100%; max-width:1114px; }
+.client-reference-list .clients-heading h1 { margin:0; font-size:25px; font-weight:600; }
+.client-reference-list .clients-heading-actions { display:flex; align-items:center; gap:25px; }
+.client-reference-list .clients-heading :is(.data-options-trigger,.clients-add) { display:flex; align-items:center; justify-content:center; gap:8px; min-height:50px; padding:0 16px; border:1px solid #d5d6dd; border-radius:7px; background:#fff; color:#071b38; font:inherit; font-size:18px; font-weight:600; }
+.client-reference-list .clients-heading .clients-add { min-width:150px; background:#1db37e; border-color:#1db37e; color:white; }
+.client-reference-list .client-tabs { display:flex; align-items:stretch; gap:12px; min-height:64px; padding:0 12px; overflow-x:auto; }
+.client-reference-list .client-tabs button { flex-shrink:0; padding:0 13px; border-bottom:3px solid transparent; font-size:18px; font-weight:600; color:#071b38; }
+.client-reference-list .client-tabs button.selected { color:#704cff; border-color:#704cff; }
+.client-reference-list .client-segment-cards { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:25px; width:calc(100% - 48px); max-width:1380px; margin:31px 24px 32px; padding:0; }
+.client-reference-list .client-segment-card { position:relative; display:grid; grid-template-columns:50px max-content; grid-template-rows:50px 32px; justify-content:center; align-items:center; column-gap:8px; row-gap:14px; min-width:0; min-height:120px; padding:13px 12px 10px; border:1px solid #d5d6dd; border-radius:7px; background:white; box-shadow:none; }
+.client-reference-list .client-segment-card.selected { border-color:#704cff; box-shadow:0 0 0 1px #704cff; background:#faf9ff; }
+.client-reference-list .client-segment-card>span { position:static; grid-column:1; grid-row:1; display:grid; width:50px; height:50px; place-items:center; color:#25343c; }
+.client-reference-list .client-segment-card>b { grid-column:2; grid-row:1; padding:0; font-size:18px; font-weight:600; white-space:nowrap; text-align:left; }
+.client-reference-list .client-segment-card>small { grid-column:1/-1; grid-row:2; position:static; width:100%; justify-self:center; color:#172b46; font-size:26px; font-weight:700; line-height:32px; text-align:center; }
+.client-reference-list .client-segment-card.green>span { background:#b4dcbf; }.client-reference-list .client-segment-card.peach>span { background:#f8dede; }.client-reference-list .client-segment-card.mustard>span { background:#fff0cf; }.client-reference-list .client-segment-card.gray>span { background:#d7d9dc; }.client-reference-list .client-segment-card.teal>span { background:#9ddfe1; }
+.client-reference-list .client-segment-description { margin:0 12px; font-size:18px; line-height:25px; }
+.client-reference-list .client-filters { display:grid; grid-template-columns:minmax(270px,500px) minmax(180px,250px) minmax(310px,406px) 160px; align-items:end; gap:30px; margin:0; min-height:112px; padding:16px 24px 18px; background:#f8f7fb; }
+.client-reference-list .client-filters>label { min-width:0; width:100%; margin:0; font-size:16px; line-height:20px; color:#071b38; gap:8px; }
+.client-reference-list .client-filters>.client-search { display:flex; align-items:center; gap:8px; height:50px; min-height:50px; padding:0 12px; border:1px solid #c8c8cd; border-radius:28px; background:white; }
+.client-reference-list .client-filters>.client-search svg { flex-shrink:0; color:#aaa8a8; }
+.client-reference-list .client-filters>.client-search input { min-width:0; height:46px; width:100%; padding:0; border:0; border-radius:0; background:transparent; outline:none; font:inherit; font-size:18px; }
+.client-reference-list .client-filters>.client-search:focus-within { outline:2px solid #c5b8ff; outline-offset:1px; }
+.client-reference-list .client-filters>.client-search input::placeholder { color:#a8adb6; }
+.client-reference-list .client-advanced-filter select { width:100%; height:50px; padding:0 12px; border:1px solid #c8c8cd; border-radius:5px; background:white; color:#071b38; font-size:18px; }
+.client-reference-list .client-visit-filter { display:grid; min-width:0; gap:8px; font-size:16px; line-height:20px; }
+.client-reference-list .client-date-range { display:grid; grid-template-columns:minmax(0,1fr) 53px minmax(0,1fr); gap:0; height:50px; overflow:hidden; border:1px solid #c8c8cd; border-radius:5px; background:white; }
+.client-reference-list .client-date-range input { min-width:0; width:100%; height:48px; border:0; padding:0 9px; background:white; color:#071b38; font:inherit; font-size:13px; }
+.client-reference-list .client-date-range input::-webkit-calendar-picker-indicator { box-sizing:content-box; width:20px; height:20px; padding:14px; margin:0 -9px 0 0; border-left:1px solid #c8c8cd; background-position:center; background-size:20px; }
+.client-reference-list .client-date-range input[value=""]:not(:focus)::-webkit-datetime-edit { color:transparent; }
+.client-reference-list .client-date-range i { display:grid; place-items:center; align-self:stretch; border-inline:1px solid #c8c8cd; color:#626a76; font-size:18px; font-weight:600; font-style:normal; }
+.client-reference-list .client-filter-actions { display:flex; align-items:stretch; height:50px; }
+.client-reference-list .client-filter-button { flex:1; height:50px; border:1px solid #704cff; border-radius:7px 0 0 7px; background:white; color:#704cff; font-size:20px; }
+.client-reference-list .client-reset { width:50px; height:50px; border:1px solid #704cff; border-left:0; border-radius:0 7px 7px 0; background:white; color:#172b46; }
+.client-reference-list .client-results { padding-top:0; }
+.client-reference-list .client-results-head { display:flex; align-items:center; gap:7px; min-height:64px; padding:14px 24px; color:#071b38; font-size:18px; }
+.client-reference-list .client-table { width:100%; max-width:none; margin:0; border:1px solid #d5d6dd; overflow-x:auto; }
+.client-reference-list .client-records-table { width:100%; min-width:1060px; table-layout:fixed; border-collapse:collapse; font-size:16px; }
+.client-reference-list .client-records-table th { height:46px; padding:10px 12px; border-bottom:1px solid #d5d6dd; background:#f8f7fb; color:#071b38; font-size:14px; font-weight:600; text-align:left; text-transform:uppercase; }
+.client-reference-list .client-records-table th button { display:flex; align-items:center; gap:12px; padding:0; border:0; background:transparent; color:inherit; font:inherit; text-transform:inherit; cursor:pointer; }
+.client-reference-list .client-records-table th[aria-sort=ascending] svg,.client-reference-list .client-records-table th[aria-sort=descending] svg { color:#704cff; }
+.client-reference-list .client-records-table td { height:62px; padding:14px 12px; border-bottom:1px solid #d5d6dd; color:#071b38; vertical-align:middle; overflow-wrap:anywhere; }
+.client-reference-list .client-records-table tr:last-child td { border-bottom:0; }
+.client-reference-list .client-records-table tr[data-client-id] { cursor:pointer; }
+.client-reference-list .client-records-table tr[data-client-id]:hover { background:#faf9ff; }
+.client-reference-list .client-name-button { display:inline-flex; align-items:center; gap:5px; border:0; padding:0; background:transparent; color:inherit; font:inherit; text-align:left; cursor:pointer; }
+.client-reference-list .client-table time { color:#071b38; font-size:16px; white-space:nowrap; }
+.client-reference-list .client-table-empty { height:110px!important; text-align:center; color:#718096!important; }
+.client-reference-list :is(button,select,input):focus-visible { outline:2px solid #a68cff; outline-offset:3px; }
+@media(max-width:1550px) { .client-reference-list .client-filters { grid-template-columns:minmax(240px,1.5fr) minmax(170px,1fr) minmax(290px,1.4fr) 140px; gap:18px; }.client-reference-list .client-segment-cards { gap:16px; }.client-reference-list .client-segment-card { grid-template-columns:40px max-content; column-gap:6px; }.client-reference-list .client-segment-card>span { width:40px; height:40px; }.client-reference-list .client-segment-card>b { font-size:15px; } }
+@media(max-width:1200px) { .client-reference-list .client-filters { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }.client-reference-list .client-filter-actions { width:160px; }.client-reference-list .client-segment-cards { grid-template-columns:repeat(3,minmax(0,1fr)); }.client-reference-list .client-segment-card { grid-template-columns:50px max-content; }.client-reference-list .client-segment-card>span { width:50px; height:50px; }.client-reference-list .client-segment-card>b { font-size:18px; } }
+@media(max-width:700px) {
+  .client-reference-list { padding:0 14px 24px; }
+  .client-reference-list .clients-heading { padding:14px 0; }
+  .client-reference-list .clients-heading-content { flex-wrap:wrap; gap:14px; }
+  .client-reference-list .clients-heading-actions { gap:12px; }
+  .client-reference-list .clients-heading :is(.data-options-trigger,.clients-add) { min-height:44px; font-size:16px; }
+  .client-reference-list .clients-heading .clients-add { min-width:130px; }
+  .client-reference-list .client-tabs { padding:0; gap:0; }
+  .client-reference-list .client-tabs button { padding:0 10px; font-size:16px; }
+  .client-reference-list .client-segment-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; width:100%; margin:22px 0; }
+  .client-reference-list .client-segment-card { grid-template-columns:36px max-content; grid-template-rows:44px 32px; gap:10px 6px; padding:12px 6px; min-height:110px; }
+  .client-reference-list .client-segment-card>span { width:36px; height:36px; }
+  .client-reference-list .client-segment-card>span svg { width:23px; }
+  .client-reference-list .client-segment-card>b { font-size:13px; }
+  .client-reference-list .client-segment-description { margin:0 0 8px; font-size:15px; }
+  .client-reference-list .client-filters { grid-template-columns:minmax(0,1fr); padding:16px 12px; gap:16px; }
+  .client-reference-list .client-filters>label { min-width:0; }
+  .client-reference-list .client-filters>.client-search input { font-size:14px; }
+  .client-reference-list .client-results-head { padding:14px 0; font-size:16px; }
+  .client-reference-list .client-date-range input { font-size:14px; }
+}
+@media(max-width:360px) { .client-reference-list .client-segment-cards { grid-template-columns:minmax(0,1fr); }.client-reference-list .client-segment-card>b { font-size:17px; } }
+
+/* Upcoming wishes follows the client list reference, with explicit Search. */
+.client-reference-list .wishes-panel { display:block; width:100%; min-height:0; place-content:normal; justify-items:normal; margin:24px 0 0; padding:0; border:0; border-radius:0; text-align:left; }
+.client-reference-list .wishes-panel :is(.wish-filters,.client-results-head) { width:100%; justify-content:flex-start; }
+.wish-filters { display:flex; flex-wrap:wrap; align-items:end; gap:30px; padding:18px 26px; background:#f7f7fb; }
+.wish-filters label { display:grid; gap:7px; min-width:0; font-size:15px; color:#071b38; }
+.wish-filters select { width:225px; max-width:100%; height:50px; border:1px solid #d4d7dd; border-radius:5px; padding:10px 12px; background:#fff; font-size:17px; color:#071b38; }
+.wish-filters>button { height:50px; padding:8px 28px; border:1px solid #7150ff; border-radius:6px; background:#fff; color:#7150ff; font-size:19px; }
+.wish-table { overflow-x:auto; border:1px solid #d5d6dd; }
+.wish-table table { width:100%; min-width:700px; border-collapse:collapse; table-layout:fixed; color:#071b38; }
+.wish-table th { padding:13px 12px; background:#f7f7fb; border-bottom:1px solid #d5d6dd; text-align:left; text-transform:uppercase; font-size:14px; font-weight:500; }
+.wish-table td { padding:18px 12px; border-bottom:1px solid #d5d6dd; font-size:16px; overflow-wrap:anywhere; }
+.wish-table tbody tr:last-child td { border:0; }.wish-table td[colspan] { text-align:center; }
+@media(max-width:700px) { .wish-filters { gap:16px; padding:16px; }.wish-filters label,.wish-filters select { width:100%; }.wish-filters>button { height:44px; font-size:16px; }.client-reference-list .clients-heading-actions { flex-wrap:wrap; } }

@@ -32,6 +32,7 @@ yarn-error.log*
 
 # env files (can opt-in for committing if needed)
 .env*
+!.env.example
 
 # vercel
 .vercel
@@ -39,3 +40,10 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# Project-local PostgreSQL cluster, logs and generated development credentials
+/.local-postgres/
+
+# Local browser sessions and verification screenshots
+/.chrome-preview-profile/
+/staff-dashboard-preview*.png

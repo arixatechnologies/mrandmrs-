@@ -1,0 +1,1 @@
+ALTER TABLE "MarketingSettings" ADD COLUMN "plannerCursor" INTEGER NOT NULL DEFAULT 0;

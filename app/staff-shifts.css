@@ -1,0 +1,45 @@
+.staff-shift-timings { min-width:0; padding:40px 36px; }
+.shift-timings-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:0 22px 12px; margin-bottom:16px; border-bottom:1px solid #d4d7dd; }
+.shift-timings-toolbar p { margin:0; font-size:16px; }
+.shift-timings-toolbar .ops-primary { min-height:50px; border-radius:9px; padding:12px 22px; font-size:16px; }
+.shift-timings-scroll { @apply max-w-full overflow-x-auto; }
+.shift-timings-table { width:100%; min-width:800px; table-layout:fixed; border:1px solid #d4d7dd; border-collapse:collapse; font-size:14px; text-align:center; }
+.shift-timings-table :is(th,td) { border-bottom:1px solid #d4d7dd; padding:12px 0; }
+.shift-timings-table th { height:40px; background:#f7f7fa; color:#101e32; font-size:14px; font-weight:500; white-space:nowrap; }
+.shift-timings-table td { height:68px; font-size:16px; }
+.shift-timings-table :is(th,td):nth-child(3) { text-align:left; }
+.shift-timings-table :is(th,td):nth-child(3)>span { display:inline-block; width:33.333333%; text-align:center; }
+.shift-timings-table td small { @apply mt-1 block text-xs text-muted; }
+.shift-timings-table td .shift-name-edit { max-width:100%; padding:4px 10px; border:0; background:transparent; color:#101e32; font-size:16px; font-weight:400; }
+.shift-name-edit:hover { color:#6851ff; text-decoration:underline; }
+.shift-name-edit:focus-visible { outline:2px solid #6851ff; outline-offset:3px; }
+.shift-timings-table .shift-timings-empty { @apply py-10 text-center text-muted; }
+.shift-timings-empty svg { @apply mx-auto; }
+.shift-timing-overlay { @apply fixed inset-0 z-150 flex items-center justify-center bg-black/40 p-4; }
+.shift-timing-dialog { @apply flex w-full max-w-[770px] flex-col overflow-hidden rounded-lg border border-line bg-white text-ink shadow-lg; max-height:calc(100dvh - 32px); }
+.shift-timing-dialog>header { @apply flex min-h-15 shrink-0 items-center justify-between gap-4 border-b border-line px-6 py-4; }
+.shift-timing-dialog h2 { @apply m-0 text-xl font-semibold; }
+.shift-timing-dialog>header button { @apply inline-flex size-8 shrink-0 items-center justify-center rounded border-0 bg-transparent text-muted hover:bg-surface; }
+.shift-timing-fields { @apply min-h-0 overflow-y-auto px-9 py-9; }
+.shift-timing-fields label { @apply block text-lg font-normal leading-6; }
+.shift-timing-fields sup { @apply text-red-600; }
+.shift-timing-name { @apply w-full max-w-[418px]; }
+.shift-timing-fields :is(input,select) { @apply mt-1 block h-[50px] w-full min-w-0 rounded border border-line bg-white px-3 text-lg font-normal text-ink outline-none placeholder:text-neutral-400 focus:border-brand focus:ring-1 focus:ring-brand; }
+.shift-timing-time-row { @apply mt-6 grid w-full max-w-[400px] grid-cols-2 gap-5; }
+.shift-timing-select { @apply relative block; }
+.shift-timing-fields select { @apply appearance-none pr-9; }
+.shift-timing-fields select[data-empty=true] { @apply text-neutral-400; }
+.shift-timing-select svg { @apply pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-neutral-500; }
+.shift-timing-error { @apply mt-4 mb-0 text-sm text-red-700; }
+.shift-timing-dialog>footer { @apply flex shrink-0 justify-end gap-4 border-t border-line px-6 py-4; }
+.shift-timing-dialog>footer button { @apply h-[58px] w-36 rounded-lg border border-line bg-white text-lg font-normal text-ink hover:bg-surface; }
+.shift-timing-dialog>footer button[type=submit] { @apply w-35 border-success bg-success font-semibold text-white hover:bg-emerald-600; }
+.shift-timing-dialog>footer .shift-timing-delete { margin-right:auto; width:auto; padding-inline:16px; border-color:#e6b9c2; color:#be304b; }
+.shift-timing-dialog :is(button,input,select):focus-visible { @apply outline-2 outline-offset-2 outline-brand; }
+@media(max-width:480px) {
+  .staff-shift-timings { @apply px-4; }
+  .shift-timing-fields { @apply px-6 py-6; }
+  .shift-timing-time-row { @apply grid-cols-1; }
+  .shift-timing-fields label,.shift-timing-fields :is(input,select) { @apply text-base; }
+  .shift-timing-dialog>footer button { @apply min-w-0 flex-1; }
+}

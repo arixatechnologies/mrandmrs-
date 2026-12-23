@@ -1,0 +1,78 @@
+/* Keep the reference layouts in one component layer so Tailwind utilities can
+   intentionally override them. Import order is the same in dev and production,
+   including the compact campaign and report layouts. */
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/preflight.css" layer(base);
+@import "./globals.css" layer(components);
+@import "./dashboard.css" layer(components);
+@import "./transactions.css" layer(components);
+@import "./multi-location.css" layer(components);
+@import "./settings.css" layer(components);
+@import "./account-menu.css" layer(components);
+@import "./theme.css" layer(components);
+@import "./workspace-layout.css" layer(components);
+@import "./sidebar.css" layer(components);
+@import "./staff-shifts.css" layer(components);
+@import "./management-forms.css" layer(components);
+@import "./staff-schedule.css" layer(components);
+@import "./staff-policies.css" layer(components);
+@import "./staff-access.css" layer(components);
+@import "./gift-cards.css" layer(components);
+@import "./service-catalogue.css" layer(components);
+@import "./appointment-calendar.css" layer(components);
+@import "./workspace-header.css" layer(components);
+@import "./client-picker.css" layer(components);
+@import "./dashboard-analytics.css" layer(components);
+@import "./revenue-report.css" layer(components);
+@import "./cart-items.css" layer(components);
+@import "./tax-report.css" layer(components);
+@import "./dashboard-updates.css" layer(components);
+@import "./clients.css" layer(components);
+@import "./booking-marketing.css" layer(components);
+@import "./whatsapp-campaigns.css" layer(components);
+@import "./advanced-marketing.css" layer(components);
+@import "./sms-campaigns.css" layer(components);
+@import "./reference-reports.css" layer(components);
+@import "./appointment-reference.css" layer(components);
+@import "./online-booking.css" layer(components);
+@import "./ui-consistency.css" layer(components);
+@import "./workflow-updates.css" layer(components);
+@import "./automation-reference.css" layer(components);
+@import "./settings-reference.css" layer(components);
+@import "./operational-settings.css" layer(components);
+@import "./cash-security-settings.css" layer(components);
+@import "./reference-business-settings.css" layer(components);
+@import "./login-reference.css" layer(components);
+@import "./loyalty.css" layer(components);
+@import "tailwindcss/utilities.css" layer(utilities);
+/* App-wide presentation policy follows legacy page styles and utility classes. */
+@import "./design-system.css";
+
+@theme {
+  --font-sans: "Segoe UI", Arial, sans-serif;
+  --color-brand: #6851ff;
+  --color-ink: #172b46;
+  --color-muted: #65748a;
+  --color-line: #dfe3e9;
+  --color-surface: #f7f8fc;
+  --color-success: #12845a;
+}
+
+/* Popup data entry uses an inset color cue, not an outer outline/ring.
+   Keep button, checkbox and radio keyboard indicators unchanged. */
+@layer components {
+  :is(dialog,[role=dialog],[role=alertdialog]) :is(input:not(:is([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden],[type=button],[type=submit],[type=reset],[type=image])),select,textarea):is(:focus,:focus-visible) {
+    outline:none;
+    box-shadow:none;
+    --tw-ring-color:transparent;
+    border-color:var(--line);
+    background-color:#f5f2ff;
+  }
+  :is(dialog,[role=dialog],[role=alertdialog]) :is(.formatted-date-input,.wa-date-input,.entry-prefixed,.prepaid-amount,.denomination-currency-input,.client-search,.wa-search):focus-within {
+    outline:none;
+    box-shadow:none;
+    border-color:var(--line);
+    background-color:#f5f2ff;
+  }
+}

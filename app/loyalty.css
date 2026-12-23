@@ -1,0 +1,56 @@
+.loyalty-page { min-width:0; color:var(--ink); background:#fff; }
+.loyalty-heading { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:16px; padding:22px 28px; border-bottom:1px solid var(--line); }
+.loyalty-heading h1 { margin:0; font-size:24px; font-weight:600; }
+.loyalty-heading p { margin:4px 0 0; color:var(--muted); font-size:14px; }
+.loyalty-actions { display:flex; flex-wrap:wrap; gap:10px; }
+.loyalty-actions :is(a,button) { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:40px; padding:9px 14px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); font-size:14px; text-decoration:none; cursor:pointer; }
+.loyalty-actions>button { border-color:var(--success); background:var(--success); color:white; font-weight:600; }
+.loyalty-content { display:grid; gap:20px; min-width:0; padding:24px 28px; }
+.loyalty-summary { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:16px; }
+.loyalty-summary>article { display:flex; align-items:center; gap:14px; min-width:0; padding:20px; border:1px solid #e2e3eb; border-radius:8px; }
+.loyalty-summary>article>span { display:grid; place-items:center; flex-shrink:0; width:42px; height:42px; border-radius:10px; background:#f0edff; color:var(--violet); }
+.loyalty-summary>article>div { min-width:0; }
+.loyalty-summary p { margin:0 0 6px; color:var(--muted); font-size:13px; }
+.loyalty-summary strong { font-size:25px; line-height:1.2; font-weight:600; overflow-wrap:anywhere; font-variant-numeric:tabular-nums; }
+.loyalty-info { display:flex; align-items:flex-start; gap:11px; padding:14px 16px; border:1px solid #e4e4ef; border-radius:7px; background:#f7f8ff; font-size:13px; line-height:1.6; }
+.loyalty-info>svg { flex-shrink:0; margin-top:2px; color:var(--violet); }
+.loyalty-info p { margin:0; }.loyalty-info p+p { margin-top:3px; color:var(--muted); }
+.loyalty-records { min-width:0; overflow:hidden; border:1px solid var(--line); border-radius:8px; }
+.loyalty-tabs { display:flex; gap:8px; padding:0 16px; overflow-x:auto; border-bottom:1px solid var(--line); }
+.loyalty-tabs>button { display:flex; align-items:center; flex-shrink:0; gap:8px; min-height:50px; padding:13px 12px; border:0; border-bottom:2px solid transparent; background:transparent; color:var(--muted); font-size:14px; font-weight:500; cursor:pointer; }
+.loyalty-tabs>button[aria-selected=true] { border-bottom-color:var(--violet); color:var(--violet); }
+.loyalty-filters { display:flex; align-items:center; flex-wrap:wrap; gap:12px; padding:18px; }
+.loyalty-search { display:flex; align-items:center; gap:9px; flex:0 1 350px; min-width:0; padding:0 12px; border:1px solid var(--line); border-radius:6px; color:var(--muted); }
+.loyalty-search>svg { flex-shrink:0; }
+.loyalty-search>input { width:100%; min-width:0; min-height:40px; padding:8px 0; border:0; outline:0; background:transparent; font-size:14px; }
+.loyalty-search:focus-within { border-color:#a48ae9; background:#f8f5ff; }
+.loyalty-filters>select { min-width:160px; min-height:40px; padding:8px 12px; border:1px solid var(--line); border-radius:6px; background:#fff; font-size:14px; }
+.loyalty-filters>[role=status] { margin-left:auto; color:var(--muted); font-size:13px; }
+.loyalty-table-scroll { max-width:100%; overflow:auto; }
+.loyalty-table { width:100%; min-width:720px; border-collapse:collapse; font-size:13px; }
+.loyalty-table th,.loyalty-table td { padding:13px 16px; border-top:1px solid var(--line); text-align:left; vertical-align:middle; white-space:nowrap; }
+.loyalty-table th { background:#f8f8fc; color:#53627a; font-size:12px; font-weight:600; text-transform:uppercase; }
+.loyalty-table .loyalty-number { text-align:right; font-variant-numeric:tabular-nums; }
+.loyalty-table .loyalty-balance { color:var(--violet); font-weight:600; }
+.loyalty-page .negative { color:#b2364e; }
+.loyalty-client-name { display:block; max-width:250px; white-space:normal; overflow-wrap:anywhere; }
+.loyalty-table small { display:block; margin-top:3px; color:var(--muted); font-size:11px; }
+.loyalty-table .loyalty-empty { height:100px; padding:24px; color:var(--muted); text-align:center; white-space:normal; }
+.loyalty-history-table { min-width:940px; }
+.loyalty-activity-type { display:inline-block; padding:3px 9px; border-radius:20px; background:#eaf8f1; color:#15724b; font-size:12px; }
+.loyalty-activity-type.redemption { background:#fff0f2; color:#a33a4c; }
+.loyalty-table .loyalty-notes { min-width:180px; max-width:320px; white-space:normal; overflow-wrap:anywhere; }
+.loyalty-help { margin:0; color:var(--muted); font-size:12px; line-height:1.6; }
+.loyalty-help a { color:var(--violet); text-decoration:underline; }
+.loyalty-page :is(button,a,select,.loyalty-table-scroll):focus-visible { outline:2px solid #9c80ee; outline-offset:2px; }
+@media(max-width:1150px) { .loyalty-summary { grid-template-columns:repeat(2,minmax(0,1fr)); } }
+@media(max-width:600px) {
+  .loyalty-heading { padding:20px 16px; }.loyalty-heading h1 { font-size:22px; }
+  .loyalty-content { gap:16px; padding:18px 16px; }.loyalty-summary { gap:10px; }
+  .loyalty-summary>article { align-items:flex-start; gap:10px; padding:14px 12px; }
+  .loyalty-summary>article>span { width:30px; height:30px; }.loyalty-summary>article>span>svg { width:18px; height:18px; }
+  .loyalty-summary strong { font-size:22px; }.loyalty-summary p { font-size:12px; }
+  .loyalty-tabs { gap:0; padding:0 8px; }.loyalty-tabs>button { gap:6px; padding:12px 9px; font-size:13px; }
+  .loyalty-filters { padding:14px; }.loyalty-search { flex-basis:100%; }.loyalty-filters>select { flex:1; }
+}
+@media(max-width:360px) { .loyalty-summary { grid-template-columns:minmax(0,1fr); } }

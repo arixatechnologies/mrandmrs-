@@ -1,0 +1,151 @@
+/* Shared Tailwind layout repairs; page-specific reference styling is retained. */
+.shell { @apply min-w-0; }
+.sidebar { @apply shrink-0; }
+.main { @apply min-w-0; }
+.quick-sale-items-title { display:flex; align-items:center; gap:10px; margin:0 0 16px; font-size:18px; font-weight:600; }
+.quick-sale-items-title>small { color:var(--muted); font-size:13px; font-weight:400; }
+.quick-sale-page .pos-grid { grid-template-columns:minmax(0,1fr) minmax(0,1fr); }
+.quick-sale-page .catalogue-grid { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.quick-sale-page .catalogue-item { min-width:0; min-height:155px; gap:8px; }
+.quick-sale-page .catalogue-item>small { align-self:flex-start; padding:3px 6px; margin:0; border-radius:4px; background:var(--violet-soft); color:var(--violet); font-size:10px; text-transform:uppercase; }
+.quick-sale-page .catalogue-item>b { overflow-wrap:anywhere; font-size:14px; line-height:1.4; }
+.quick-sale-page .catalogue-item>.quick-item-duration { margin:6px 0 0; color:var(--muted); font-size:12px; }
+.quick-sale-page .catalogue-item>strong { margin-top:auto; }
+@media(max-width:1150px) {
+  .quick-sale-page .pos-grid { grid-template-columns:minmax(0,1fr); }
+  .quick-sale-page .catalogue-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:500px) {
+  .quick-sale-page .catalogue-grid { grid-template-columns:minmax(0,1fr); }
+}
+.topbar { @apply min-w-0; }
+.mobile-navigation-toggle,.mobile-navigation-close,.navigation-backdrop { @apply hidden; }
+.sidebar-bottom { @apply mt-6; }
+:is(.ops-heading,.management-heading,.clients-heading,.marketing-heading) { @apply h-auto min-h-17 flex-wrap gap-3 py-3; }
+:is(.ops-heading,.management-heading,.clients-heading)>div { @apply min-w-0 flex-wrap; }
+:is(.inventory-tabs,.management-tabs,.client-tabs,.channel-tabs) { @apply h-auto min-h-12 overflow-x-auto; }
+:is(.inventory-tabs,.management-tabs,.client-tabs,.channel-tabs)>button { @apply shrink-0 whitespace-nowrap py-3; }
+:is(.inventory-layout,.reports-layout,.channel-layout,.booking-layout)>section { @apply min-w-0; }
+:is(.inventory-table,.management-table,.ops-table) :is(header,article)>* { @apply min-w-0 break-words; }
+.inventory-table :is(header,article) { @apply gap-3; }
+.inventory-workspace:has(.inventory-tabs) .inventory-table :is(header,article) { min-width:1010px; }
+.inventory-workspace:not(:has(.inventory-tabs)) .inventory-table :is(header,article) { min-width:760px; }
+.management-table :is(header,article) { @apply gap-3; }
+.management-table.staff-table :is(header,article) { min-width:980px; }
+.management-table.gift-cards :is(header,article) { min-width:1080px; }
+.management-table.packages :is(header,article) { min-width:1040px; }
+.management-table.discounts :is(header,article) { min-width:1100px; grid-template-columns:1.2fr 1fr .8fr 1fr 1fr 1fr 1fr .6fr; }
+.management-status { @apply relative; }
+.management-status input { @apply top-0 left-0 h-6 w-10; }
+.management-status>span { @apply shrink-0; }
+.management-status:focus-within>span { @apply outline-2 outline-offset-2 outline-brand; }
+.appointments-toolbar { @apply min-w-0 flex-wrap; }
+.appointments-actions { @apply min-w-0 max-w-full flex-1; }
+.appointment-view-tabs { @apply max-w-full flex-wrap; }
+.staff-table article>span { @apply break-words; }
+.catalogue-management-grid { @apply w-full max-w-none grid-cols-1 gap-6 p-6 md:grid-cols-2 xl:grid-cols-3; }
+.catalogue-management-grid>a { @apply min-w-0 rounded-lg p-3; }
+.catalogue-management-grid>a>span { @apply shrink-0; }
+.expense-filters { @apply flex flex-wrap items-end gap-4; }
+.expense-filters>label { @apply min-w-0 flex-1; min-width:min(160px,100%); }
+.report-filters { @apply grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4; }
+:is(.expense-filters,.report-filters) label { @apply text-sm; }
+:is(.expense-filters,.report-filters) :is(input,select) { @apply h-10 min-w-0 w-full rounded border border-line bg-white px-3; }
+.client-filters { @apply flex flex-wrap items-end gap-4; }
+.client-filters>label { @apply min-w-0 flex-1; min-width:min(180px,100%); }
+.lead-table { @apply min-w-0 w-full max-w-full; }
+.lead-tools { @apply flex-wrap; }
+.lead-tools label,.lead-tools input { @apply min-w-0 max-w-full; }
+.staff-tools { @apply flex flex-row flex-wrap items-center gap-4; }
+.staff-tools .management-search { @apply min-w-0; max-width:100%; }
+.booking-layout { grid-template-columns:150px minmax(0,1fr) minmax(280px,350px); }
+.booking-layout input,.booking-layout textarea { @apply min-w-0 max-w-full; }
+.service-checkout-page { @apply min-w-0; grid-template-columns:minmax(320px,40%) minmax(0,1fr); }
+.service-catalogue-pane { @apply min-w-0; }
+.service-cart-pane { @apply min-w-0; grid-template-columns:minmax(0,1fr) minmax(0,1fr); grid-template-rows:64px minmax(250px,1fr) auto auto; }
+.service-cart-pane>header { @apply col-span-2 min-w-0 flex-wrap gap-1 px-2; }
+.service-cart-body { @apply col-span-2 min-w-0; }
+.service-cart-tools { @apply w-full max-w-none gap-2 p-3; }
+.service-summary { @apply m-0 w-full min-w-0 self-stretch border-l border-line px-4 py-3; }
+.service-summary>span { @apply min-w-0 flex-wrap gap-2 text-sm; }
+.service-cart-pane>footer { @apply col-span-2 grid-cols-2; }
+.service-cart-pane>footer .service-total-button { @apply col-span-2 min-w-0 gap-3 px-4; }
+.service-cart-pane>footer>button { @apply min-w-0; }
+.service-card { @apply gap-2 p-3; grid-template-columns:22px minmax(0,1fr) auto; }
+.service-card-price { @apply min-w-0; max-width:130px; }
+.service-card-copy b { @apply break-words leading-snug; }
+.product-checkout-page .service-card-price .product-stock { @apply whitespace-normal text-right text-sm; }
+.package-checkout-page .service-list { grid-template-columns:repeat(2,minmax(0,1fr)); grid-auto-rows:max-content; }
+.package-checkout-page .package-card { min-width:0; min-height:195px; height:auto; padding:12px; grid-template-rows:repeat(4,max-content); align-content:start; row-gap:6px; }
+.package-checkout-page .package-card-heading { gap:6px; }
+.package-checkout-page .package-card-heading b { font-size:14px; }
+.package-checkout-page .package-card-heading small { font-size:10px; }
+.package-checkout-page .package-card-price { margin-top:10px; }
+.package-checkout-page .package-card-price strong { font-size:16px; }
+.package-checkout-page :is(.package-card-price small,.package-card-discount s,.package-card-detail small,.package-card-detail b) { font-size:12px; }
+.package-checkout-page .package-card-discount { padding-bottom:6px; }
+.package-checkout-page .package-card-discount b { font-size:11px; padding:3px 6px; }
+.package-checkout-page .package-card-detail { gap:6px; padding-top:6px; }
+.package-checkout-page :is(.package-card-price,.package-card-discount) { flex-wrap:wrap; gap:6px; }
+.package-checkout-page .package-card-detail { grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr); }
+.package-checkout-page .package-card-detail b { min-width:0; overflow-wrap:anywhere; }
+.client-segment-card { display:grid; grid-template-columns:35px minmax(0,1fr); row-gap:10px; min-height:108px; border:1px solid #dce0e8; background:#fff; box-shadow:0 2px 6px #172b4608; }
+.client-segment-card.selected { background:#f5f2ff; border-color:#7052f5; box-shadow:0 0 0 1px #7052f5; }
+.client-segment-card:focus-visible { outline:2px solid #7052f5; outline-offset:3px; }
+.client-segment-card>span { position:absolute; left:10px; top:10px; }
+.client-segment-card>b { grid-column:1/-1; min-width:0; padding-inline:35px; text-align:center; }
+.client-segment-card>small { position:static; grid-column:1/-1; justify-self:center; color:#172b46; font-size:26px; font-weight:700; line-height:1.2; text-align:center; }
+.sale-dialog:not(.prepaid-dialog) { @apply max-h-[calc(100dvh-32px)] overflow-y-auto; }
+.inventory-dialog label { @apply min-w-0; }
+.inventory-dialog :is(input,select,textarea) { @apply min-w-0 w-full; }
+.connected-editor textarea { @apply rounded border border-line p-3; }
+.service-cart-lines article { @apply min-w-0 gap-3; }
+.service-cart-lines article>div:first-child { @apply min-w-0 break-words; }
+.staff-dashboard .performer-chart { @apply block min-w-0 p-5; }
+.staff-dashboard .staff-summary-panel>header { @apply flex-wrap justify-between gap-3 p-4; }
+.staff-dashboard .export-button { @apply static shrink-0; }
+.staff-dashboard .commission-empty { @apply content-center gap-3 px-6 text-center text-sm; }
+.client-lifetime { @apply p-5; }
+.client-stat-grid { @apply grid-cols-1 gap-4 lg:grid-cols-3; }
+.client-stat { @apply min-h-0 grid-cols-[44px_minmax(0,1fr)] p-4; }
+.client-stat h3 { @apply mt-0 text-sm; }
+.client-stat strong { @apply mt-3 text-left text-2xl; }
+@media(min-width:1440px) {
+  .service-cart-pane>footer { grid-template-columns:145px 100px minmax(0,1fr); }
+  .service-cart-pane>footer .service-total-button { @apply col-span-1; }
+}
+@media(min-width:1101px) {
+  .service-checkout-page { height:calc(100dvh - 104px); min-height:600px; }
+  .service-catalogue-pane,.service-cart-pane { @apply min-h-0; }
+  .service-cart-body { @apply overflow-y-auto; }
+}
+@media(max-width:1100px) {
+  .service-checkout-page { @apply grid-cols-1; }
+  .service-catalogue-pane { @apply h-auto min-h-0; grid-template-rows:64px 80px auto; }
+  .service-list { max-height:460px; }
+  .service-cart-pane { @apply min-h-[620px]; }
+  .booking-layout { grid-template-columns:135px minmax(0,1fr); }
+}
+@media(max-width:650px) {
+  .service-cart-pane { @apply min-h-[600px]; }
+  .service-cart-tools { @apply p-2; }
+  .service-cart-tools button { @apply min-h-16 text-sm; }
+  .service-summary { @apply px-3; }
+  .service-cart-pane>header>select { max-width:45%; }
+  .add-client-button { @apply min-w-0 max-w-[50%] gap-2 text-base; }
+  .booking-layout { @apply grid-cols-1; }
+  .client-filters>label { @apply basis-full; }
+  .channel-layout { @apply grid-cols-1; }
+  .catalogue-management-grid { @apply p-4; }
+}
+@media(max-width:950px) {
+  .sidebar { @apply hidden; }
+  .mobile-navigation-toggle { @apply mr-auto inline-flex size-10 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink; }
+  .navigation-backdrop { @apply fixed inset-0 z-90 block border-0 bg-slate-950/40; }
+  .sidebar.mobile-open { @apply fixed top-0 left-0 z-100 flex h-dvh w-64 min-h-0; }
+  .sidebar.mobile-open .brand span:not(.brand-mark),.sidebar.mobile-open .sidebar-bottom span { @apply flex; }
+  .sidebar.mobile-open .nav-link span,.sidebar.mobile-open .nav-group p { @apply block; }
+  .sidebar.mobile-open .brand>button { @apply hidden; }
+  .sidebar.mobile-open .brand { @apply pr-7; }
+  .mobile-navigation-close { @apply absolute top-5 right-3 inline-flex size-8 items-center justify-center rounded border-0 bg-transparent text-white; }
+}

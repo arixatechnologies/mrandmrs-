@@ -1,5 +1,6 @@
 generator client {
   provider = "prisma-client-js"
+  engineType = "client"
 }
 
 datasource db {
@@ -7,13 +8,65 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-enum BusinessUserRole { PLATFORM_ADMIN OWNER ADMIN BRANCH_MANAGER RECEPTIONIST BILLING_EXECUTIVE STYLIST ACCOUNTANT MARKETING }
-enum InvoiceStatus { DRAFT FINALIZED CANCELLED REFUNDED PARTIALLY_REFUNDED }
-enum PaymentMethod { CASH CARD UPI BANK_TRANSFER WALLET GIFT_CARD PACKAGE CREDIT }
-enum PaymentStatus { PENDING COMPLETED FAILED REFUNDED PARTIALLY_REFUNDED }
-enum AppointmentStatus { BOOKED CHECKED_IN IN_SERVICE COMPLETED CANCELLED NO_SHOW }
-enum StockMovementType { OPENING PURCHASE SALE SERVICE_CONSUMPTION ADJUSTMENT TRANSFER_OUT TRANSFER_IN RETURN DAMAGE }
-enum CustomerKind { REGULAR WALK_IN LEAD }
+enum BusinessUserRole {
+  PLATFORM_ADMIN
+  OWNER
+  ADMIN
+  BRANCH_MANAGER
+  RECEPTIONIST
+  BILLING_EXECUTIVE
+  STYLIST
+  ACCOUNTANT
+  MARKETING
+}
+enum InvoiceStatus {
+  DRAFT
+  FINALIZED
+  CANCELLED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+enum PaymentMethod {
+  CASH
+  CARD
+  UPI
+  BANK_TRANSFER
+  WALLET
+  GIFT_CARD
+  PACKAGE
+  CREDIT
+}
+enum PaymentStatus {
+  PENDING
+  COMPLETED
+  FAILED
+  REFUNDED
+  PARTIALLY_REFUNDED
+}
+enum AppointmentStatus {
+  BOOKED
+  CHECKED_IN
+  IN_SERVICE
+  COMPLETED
+  CANCELLED
+  NO_SHOW
+}
+enum StockMovementType {
+  OPENING
+  PURCHASE
+  SALE
+  SERVICE_CONSUMPTION
+  ADJUSTMENT
+  TRANSFER_OUT
+  TRANSFER_IN
+  RETURN
+  DAMAGE
+}
+enum CustomerKind {
+  REGULAR
+  WALK_IN
+  LEAD
+}
 
 model Business {
   id String @id @default(cuid())
@@ -26,11 +79,20 @@ model Business {
   locations Location[]
   users BusinessUser[]
   customers Customer[]
+  staff StaffMember[]
   services Service[]
   products Product[]
+  appointments Appointment[]
   sales Sale[]
   invoices Invoice[]
   auditLogs AuditLog[]
+  sessions AuthSession[]
+  workspace WorkspaceSnapshot?
+  invoiceReceipts InvoiceReceipt[]
+  marketingSettings MarketingSettings?
+  marketingEvents MarketingEvent[]
+  marketingDeliveries MarketingDelivery[]
+  marketingSuppressions MarketingSuppression[]
 }
 
 model Location {
@@ -62,6 +124,7 @@ model User {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
   memberships BusinessUser[]
+  sessions AuthSession[]
 }
 
 model BusinessUser {
@@ -70,10 +133,13 @@ model BusinessUser {
   userId String
   role BusinessUserRole @default(RECEPTIONIST)
   permittedLocationIds String[]
+  staffRecordId Int?
+  loginEnabled Boolean @default(true)
   createdAt DateTime @default(now())
   business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([businessId, userId])
+  @@unique([businessId, staffRecordId])
   @@index([businessId, role])
 }
 
@@ -311,4 +377,101 @@ model AuditLog {
   createdAt DateTime @default(now())
   business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
   @@index([businessId, entityType, entityId, createdAt])
+}
+
+model AuthSession {
+  tokenHash String @id
+  userId String
+  businessId String
+  expiresAt DateTime
+  lastActivityAt DateTime @default(now())
+  checkoutOnly Boolean @default(false)
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  @@index([userId, expiresAt])
+}
+
+model WorkspaceSnapshot {
+  businessId String @id
+  revision Int @default(0)
+  data Json
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+}
+
+// Separate from browser snapshots: clients cannot edit delivery state or tokens.
+model InvoiceReceipt {
+  id String @id @default(cuid())
+  businessId String
+  transactionId String
+  invoiceNumber String
+  customerPhone String
+  document Json
+  status String @default("PENDING")
+  error String?
+  providerMessageId String? @unique
+  attempts Int @default(0)
+  claimedAt DateTime?
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields: [businessId], references: [id], onDelete: Cascade)
+  @@unique([businessId, transactionId])
+  @@index([businessId, status, createdAt])
+}
+
+model MarketingSettings {
+  businessId String @id
+  revision Int @default(1)
+  plannerCursor Int @default(0)
+  config Json
+  enabledAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields:[businessId], references:[id], onDelete:Cascade)
+}
+
+model MarketingEvent {
+  id String @id @default(cuid())
+  businessId String
+  sourceKey String
+  discountId Int
+  payload Json
+  createdAt DateTime @default(now())
+  business Business @relation(fields:[businessId], references:[id], onDelete:Cascade)
+  @@unique([businessId,sourceKey])
+}
+
+model MarketingDelivery {
+  id String @id @default(cuid())
+  businessId String
+  dedupeKey String
+  clientId Int
+  phone String
+  kind String
+  ruleId String?
+  eventId String?
+  payload Json
+  status String @default("PENDING")
+  error String?
+  attempts Int @default(0)
+  providerMessageId String? @unique
+  claimedAt DateTime?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  business Business @relation(fields:[businessId], references:[id], onDelete:Cascade)
+  @@unique([businessId,dedupeKey])
+  @@index([businessId,status,createdAt])
+  @@index([businessId,phone,claimedAt])
+}
+
+model MarketingSuppression {
+  id String @id @default(cuid())
+  businessId String
+  phone String
+  reason String
+  createdAt DateTime @default(now())
+  business Business @relation(fields:[businessId], references:[id], onDelete:Cascade)
+  @@unique([businessId,phone])
 }
