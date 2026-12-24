@@ -6,6 +6,11 @@ import { createSession, sessionCookie } from "../services/session";
 import { createTransaction, applyTransactionPayment, type Transaction } from "../lib/transactions";
 import { processInvoiceReceipt } from "../services/invoice-receipts";
 import { POST as webhook } from "../app/api/whatsapp/webhook/route";
+import { mkdtemp, writeFile } from "node:fs/promises";
+import os from "node:os";
+import path from "node:path";
+import { receiptLink } from "../services/invoice-receipts";
+import type { ReceiptDocument } from "../lib/invoice-receipts";
 
 async function main(){
   const target=new URL(process.env.DATABASE_URL||"http://unconfigured"),origin=process.env.NEXTAUTH_URL||"http://localhost:3000";
@@ -31,8 +36,15 @@ async function main(){
     }
     assert.equal((await http('/api/sales/checkout',first.cookie,'POST',{locationId:'c123456789012345678901234',items:[{serviceId:'c223456789012345678901234',quantity:1}],payments:[{method:'CASH',amount:100,idempotencyKey:randomUUID()}]})).status,422,'Alternate checkout API also requires a customer');
     console.log('PASS: direct snapshot payments without a client or with an unsaved client are rejected without a revision change; alternate checkout API rejects a missing customer.');
-    await add(sale(randomUUID(),false));assert.equal(await prisma.invoiceReceipt.count({where:{businessId:first.businessId}}),0,'No consent means no receipt or message');
+    const noConsent=sale(randomUUID(),false);await add(noConsent);assert.equal(await prisma.invoiceReceipt.count({where:{businessId:first.businessId}}),0,'No consent means no receipt or message');
+    const privatePath='/api/invoices/pdf?transactionId='+encodeURIComponent(noConsent.id);
+    assert.equal((await http(privatePath)).status,401,'Staff download requires login');
+    assert.equal((await http(privatePath,other.cookie)).status,404,'Cannot download another tenant invoice');
+    assert.equal((await http(privatePath,first.cookie)).headers.get('content-type'),'application/pdf','Paid invoice downloads even without WhatsApp permission');
+    const preview=await (await http(privatePath+'&format=json',first.cookie)).json();assert.equal(preview.document.total,248);assert.equal(preview.document.customerPhone,'+91 9876543210');assert.ok(!JSON.stringify(preview.document).includes('Internal cashier note'));
+    assert.equal(await prisma.invoiceReceipt.count({where:{businessId:first.businessId}}),0,'Preview/download never grants consent or queues a message');
     const partial=sale(randomUUID(),true,100);await add(partial);assert.equal(await prisma.invoiceReceipt.count({where:{businessId:first.businessId}}),0,'Partial payments do not queue a paid bill');
+    assert.equal((await http('/api/invoices/pdf?transactionId='+partial.id,first.cookie)).status,409,'Partial bill is not labelled Paid');
     const final=applyTransactionPayment(partial,{method:'Cash',paid:148});snapshot.data['arixa-checkout-transactions']=snapshot.data['arixa-checkout-transactions'].map((row:Transaction)=>row.id===final.id?final:row);await save();
     let receipt=await prisma.invoiceReceipt.findUniqueOrThrow({where:{businessId_transactionId:{businessId:first.businessId,transactionId:final.id}}});
     assert.equal(receipt.status,'BLOCKED','The real server cannot send from this unconfigured QA business');assert.equal(receipt.attempts,0);
@@ -42,7 +54,27 @@ async function main(){
     const statusResponse=await http('/api/invoice-receipts?transactionId='+final.id,first.cookie);assert.equal(statusResponse.status,200);assert.equal(statusResponse.headers.get('cache-control'),'no-store');
     const status=await statusResponse.json();assert.ok(status.receipt.url,'Configured AUTH_SECRET can sign the PDF link');
     const downloadPath=new URL(status.receipt.url).pathname;
-    const pdf=await http(downloadPath);assert.equal(pdf.status,200);assert.equal(pdf.headers.get('content-type'),'application/pdf');assert.match(pdf.headers.get('content-disposition')!,/^attachment; filename=".*\.pdf"$/);assert.equal(pdf.headers.get('referrer-policy'),'no-referrer');assert.equal(Buffer.from(await pdf.arrayBuffer()).subarray(0,5).toString(),'%PDF-');
+    const pdf=await http(downloadPath);assert.equal(pdf.status,200);assert.equal(pdf.headers.get('content-type'),'application/pdf');assert.match(pdf.headers.get('content-disposition')!,/^attachment; filename=".*\.pdf"$/);assert.equal(pdf.headers.get('referrer-policy'),'no-referrer');const bytes=Buffer.from(await pdf.arrayBuffer());assert.equal(bytes.subarray(0,5).toString(),'%PDF-');assert.ok(bytes.toString('latin1').includes('Roboto'));
+    const ownerPreview=await (await http('/api/invoices/pdf?transactionId='+final.id+'&format=json',first.cookie)).json();assert.deepEqual(ownerPreview.document,receipt.document,'Owner preview and customer PDF use the same frozen document');
+    const historical={...(receipt.document as object),customerPhone:'+91 98••••3210'};
+    await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{document:historical}});
+    const historicalPreview=await (await http('/api/invoices/pdf?transactionId='+final.id+'&format=json',first.cookie)).json();
+    assert.equal(historicalPreview.document.customerPhone,'+91 9876543210','Older receipts display their original full phone');
+    const historicalPdf=await http(downloadPath);assert.equal(historicalPdf.status,200);
+    const historicalBytes=Buffer.from(await historicalPdf.arrayBuffer());
+    assert.deepEqual((await prisma.invoiceReceipt.findUniqueOrThrow({where:{id:receipt.id}})).document,historical,'Downloading never rewrites the saved document');
+    await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{document:receipt.document!}});
+    const artifacts=await mkdtemp(path.join(os.tmpdir(),'arixa-invoice-template-'));await writeFile(path.join(artifacts,'paid.pdf'),bytes);await writeFile(path.join(artifacts,'historical.pdf'),historicalBytes);
+    // Synthetic reference/long/legacy fixtures exercise the real signed PDF endpoint.
+    const reference:ReceiptDocument={business:{name:'SALON Aniq TATTOOS',address:'Krishna College Road, Opp. Alliance Hotel Management\nCollege, Maddilapalem, Visakhapatnam',phone:'7733884221',email:'aniqstudiovizag@gmail.com'},invoice:'VINV11395/2026',createdAt:'2026-11-07T07:01:00Z',customer:'Sample Customer',customerPhone:'+91 90••••7678',paymentMethod:'Digital (UPI)',paidAt:'2026-11-07T07:01:00Z',lines:[{name:'Hair Cut',staff:'Kasib',quantity:1,price:199,amount:199},{name:'Shaving / Trimming',staff:'Kasib',quantity:1,price:99,amount:99}],subtotal:298,discount:0,tax:0,tips:0,charges:0,roundOff:0,total:298,paid:298,outstanding:0,gstNumber:'',footer:[]};
+    for(const [name,doc] of [['reference',{...reference,business:{...reference.business,headerArtwork:'aniq'}}],['long',{...reference,business:{...reference.business,headerArtwork:'aniq'},lines:Array.from({length:65},(_,i)=>({...reference.lines[0],name:`Service ${i+1}: Hair treatment with conditioner`}))}],['legacy',{...reference,customerPhone:undefined,paymentMethod:undefined,paidAt:undefined,lines:reference.lines.map(({staff,...line})=>{void staff;return line;})}]] as const){
+      const testReceipt=await prisma.invoiceReceipt.create({data:{businessId:first.businessId,transactionId:randomUUID(),invoiceNumber:reference.invoice,customerPhone:'919876543210',document:JSON.parse(JSON.stringify(doc)),status:'CANCELLED',expiresAt:new Date(Date.now()+60000)}});
+      const link=await receiptLink(testReceipt),response=await http(new URL(link).pathname);assert.equal(response.status,200,name+' template renders');const rendered=Buffer.from(await response.arrayBuffer());assert.ok(rendered.length>10_000);
+      if(name==='long')assert.ok((rendered.toString('latin1').match(/\/Type \/Page\b/g)??[]).length>1,'Long bill paginates');
+      if(name!=='legacy')assert.ok(rendered.toString('latin1').includes('/Subtype /Image'),'The supplied header is embedded in the PDF, not just an empty image box');
+      await writeFile(path.join(artifacts,name+'.pdf'),rendered);await prisma.invoiceReceipt.delete({where:{id:testReceipt.id}});
+    }
+    console.log('PDF template artifacts: '+artifacts);
     assert.equal((await http(downloadPath+'x')).status,404);
     await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{revokedAt:new Date()}});assert.equal((await http(downloadPath)).status,404);await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{revokedAt:null}});
     await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{expiresAt:new Date(Date.now()-1000)}});assert.equal((await http(downloadPath)).status,404);await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{expiresAt:receipt.expiresAt}});

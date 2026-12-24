@@ -44,7 +44,7 @@ export function ClientList() {
   function save(values: EntryValues) {
     if (!editor) throw new Error("Select a client to edit.");
     const original = editor === "new" ? undefined : savedClients.find(client => client.id === editor.id);
-    const record = clientRecord(values, original?.id ?? nextId(clients), original?.lastVisit ?? "Never");
+    const record = clientRecord({...values,createdAt:original?.createdAt??(editor==="new"?new Date().toISOString():"")}, original?.id ?? nextId(clients), original?.lastVisit ?? "Never");
     if (clients.some(client => client.id !== original?.id && phoneKey(client.phone) === phoneKey(record.phone))) throw new Error("A client with this mobile number already exists. Open their details from the client list.");
     if (!setClients(current => { const archived=!original?current.find(client=>client.archived===true&&phoneKey(client.phone)===phoneKey(record.phone)):undefined;if(archived)return current.map(client=>client.id===archived.id?{...record,id:archived.id}:client); if (current.some(client => client.id !== original?.id && phoneKey(client.phone) === phoneKey(record.phone))) throw new Error("A client with this mobile number already exists."); return original ? current.map(client => client.id === original.id ? record : client) : [{ ...record, id: nextId(current) }, ...current]; })) throw new Error("Client could not be saved. Check the fields and try again.");
     setEditor(null); setNotice(original ? "Client updated." : "Client added successfully.");

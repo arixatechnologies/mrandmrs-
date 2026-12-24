@@ -2,14 +2,27 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { randomBytes } from "node:crypto";
 import { applyTransactionPayment, createTransaction } from "./transactions";
-import { completedReceiptTransactions, invoiceWhatsAppEnabled, receiptDocument, receiptPhone } from "./invoice-receipts";
+import { completedPaidTransactions, completedReceiptTransactions, invoiceWhatsAppEnabled, maskedReceiptPhone, receiptDate, receiptDisplayPhone, receiptDocument, receiptInvoiceScale, receiptLogo, receiptMoney, receiptPaymentLabel, receiptPhone, receiptServiceDisplayName, receiptTotals, receiptWithCustomerPhone } from "./invoice-receipts";
 import { receiptToken, verifyReceiptToken } from "./invoice-receipt-token";
 import { invoiceWhatsAppConfig, submitWhatsAppInvoice } from "../services/whatsapp-invoice";
 import { validateSnapshot } from "./workspace-snapshot";
+import { applyInvoiceBranding } from "../services/invoice-branding";
 
 const sale=()=>createTransaction({idempotencyKey:"receipt-test",route:"/catalogue/services",checkoutType:"service",customer:{name:"Receipt QA",phone:"9876543210"},lines:[{id:"service-1",name:"Haircut",category:"Service",duration:"30 mins",quantity:1,price:248,original:248}],discount:0,tips:0,charges:0,note:"Internal note must not reach the receipt",subtotal:248,tax:0,total:248,method:"Cash",paid:100,whatsappReceiptConsent:true},1,new Date("2026-12-20T09:00:00Z"));
 const document=()=>receiptDocument(applyTransactionPayment(sale(),{method:"Cash",paid:148}),{},"Receipt Salon");
 const env={WHATSAPP_WORKSPACE_BUSINESS_ID:"qa-business",WHATSAPP_ACCESS_TOKEN:"test-only-token",WHATSAPP_PHONE_NUMBER_ID:"12345",WHATSAPP_API_VERSION:"v27.0",WHATSAPP_INVOICE_TEMPLATE:"invoice_receipt",WHATSAPP_INVOICE_LANGUAGE:"en",INVOICE_PUBLIC_URL:"https://receipts.example.com"};
+
+test("invoice presentation follows the supplied template without changing saved values",()=>{
+  const name="Shaving / Trimming";
+  assert.equal(receiptServiceDisplayName(name),"Shaving /\nTrimming");
+  assert.equal(name,"Shaving / Trimming");
+  assert.equal(receiptServiceDisplayName("Cut/Style"),"Cut/Style");
+  assert.equal(receiptPaymentLabel("Digital (UPI)"),"Digital Payment");
+  assert.equal(receiptPaymentLabel("Cash"),"Cash Payment");
+  assert.equal(receiptInvoiceScale("VINV11395/2026"),1);
+  assert.ok(receiptInvoiceScale("ARX/20261224/000002")<1);
+  assert.equal(receiptInvoiceScale("A".repeat(100)),.6);
+});
 
 test("receipt phone formatting normalizes Indian numbers and rejects non-phone input",()=>{
   assert.equal(receiptPhone("98765 43210"),"919876543210");assert.equal(receiptPhone("+91 (98765) 43210"),"919876543210");assert.equal(receiptPhone("+44 7700 900123"),"447700900123");
@@ -41,11 +54,57 @@ test("a customer may withdraw bill permission on settlement without changing ear
   assert.throws(()=>validateSnapshot({"arixa-checkout-transactions":[{...paid,whatsappReceiptConsent:true}]},{"arixa-checkout-transactions":[paid]},false),/new payment/);
   assert.equal(completedReceiptTransactions({"arixa-checkout-transactions":[paid]},{"arixa-checkout-transactions":[partial]}).length,0);
 });
-test("receipt contents use the invoice values and exclude internal notes, staff and private client records",()=>{
+test("receipt contents use invoice values and exclude cashier notes, staff IDs and private client records",()=>{
   const receipt=document();assert.equal(receipt.total,248);assert.equal(receipt.paid,248);assert.equal(receipt.outstanding,0);assert.equal(receipt.lines[0].amount,248);
   assert.ok(!("note" in receipt));assert.ok(!("staff" in receipt));assert.ok(!("phone" in receipt));
   assert.equal(invoiceWhatsAppEnabled({}),false);assert.equal(invoiceWhatsAppEnabled({"arixa-data:notificationSettings":[{id:"client:WhatsApp:invoice",enabled:true}]}),true);
 });
+
+test("reference bill uses line staff names, full customer phone and actual settlement time without rewriting the sale",()=>{
+  const partial=sale(),at=new Date("2026-12-23T07:01:00Z");
+  const paid=applyTransactionPayment({...partial,lines:[{...partial.lines[0],staffId:7,staffName:"Kasib"}]},{method:"UPI",paid:148},at);
+  const before=structuredClone(paid),receipt=receiptDocument(paid,{},"Receipt Salon");
+  assert.equal(receipt.lines[0].staff,"Kasib");assert.equal(receipt.customerPhone,"+91 9876543210");
+  assert.equal(receipt.paidAt,at.toISOString());assert.equal(receipt.paymentMethod,"Cash + Digital (UPI)");
+  assert.equal(receiptDate(receipt.paidAt!,true),"23 Dec 2026, 12:31 PM");
+  assert.equal(receiptMoney(298),"₹298.00");assert.equal(receiptMoney(25000.5),"₹25,000.50");
+  assert.deepEqual(receiptTotals(receipt),[["Subtotal",248],["Discount",0]]);
+  assert.deepEqual(paid,before);assert.ok(!JSON.stringify(receipt).includes("Internal note"));
+  assert.ok(!JSON.stringify(receipt).includes('"staffId"'));assert.ok(JSON.stringify(receipt).includes("9876543210"));
+  assert.deepEqual(completedPaidTransactions({"arixa-checkout-transactions":[{...paid,whatsappReceiptConsent:false}]},{}).map(row=>row.id),[paid.id]);
+  assert.equal(completedReceiptTransactions({"arixa-checkout-transactions":[{...paid,whatsappReceiptConsent:false}]},{}).length,0);
+});
+
+test("full invoice phone formatting supports old masked receipts without mutating saved data",()=>{
+  assert.equal(receiptDisplayPhone("98765 43210"),"+91 9876543210");
+  assert.equal(receiptDisplayPhone("+44 7700 900123"),"+447700900123");
+  assert.equal(receiptDisplayPhone("invalid"),"");assert.equal(receiptDisplayPhone(),"");
+  const frozen={...document(),customerPhone:"+91 98••••3210"},before=structuredClone(frozen);
+  const displayed=receiptWithCustomerPhone(frozen,"919876543210");
+  assert.equal(displayed.customerPhone,"+91 9876543210");
+  assert.deepEqual({...displayed,customerPhone:frozen.customerPhone},frozen);
+  assert.deepEqual(frozen,before);
+  assert.equal(receiptWithCustomerPhone(frozen,"invalid"),frozen);
+  assert.equal(receiptWithCustomerPhone(frozen),frozen);
+});
+
+test("invoice logos never resolve remote URLs or local files and totals keep real tax/charges",()=>{
+  for(const value of ["https://example.com/logo.png","file:///secret","C:/secret.png","data:image/svg+xml;base64,PHN2Zz4=",undefined])assert.equal(receiptLogo(value),undefined);
+  const valid="data:image/png;base64,iVBORw0KGgo=";assert.equal(receiptLogo(valid),valid);
+  assert.equal(maskedReceiptPhone("not a phone"),"");assert.ok(!maskedReceiptPhone("+44 7700 900123").includes("447700900123"));
+  assert.deepEqual(receiptTotals({...document(),tax:10,tips:5,charges:2,roundOff:-.25}),[["Subtotal",248],["Discount",0],["Tax",10],["Tips",5],["Charges",2],["Round off",-.25]]);
+});
+
+test("the supplied invoice header applies only to its bound workspace and never changes financial/customer data",()=>{
+  const original=document(),before=structuredClone(original),config={INVOICE_HEADER_WORKSPACE_BUSINESS_ID:"qa-aniq"};
+  assert.equal(applyInvoiceBranding(original,"other",config),original);
+  assert.equal(applyInvoiceBranding(original,"qa-aniq",{}),original);
+  const branded=applyInvoiceBranding(original,"qa-aniq",config);
+  assert.equal(branded.business.headerArtwork,"aniq");assert.deepEqual(original,before);
+  const {headerArtwork,...identity}=branded.business;void headerArtwork;
+  assert.deepEqual({...branded,business:identity},original);
+});
+
 test("settlement ignores JSONB object-key ordering but still protects invoice contents and payment history",()=>{
   const reorder=(value:unknown):unknown=>Array.isArray(value)?value.map(reorder):value&&typeof value==='object'?Object.fromEntries(Object.entries(value).reverse().map(([key,item])=>[key,reorder(item)])):value;
   const partial=sale(),paid=applyTransactionPayment(partial,{method:'Cash',paid:148}),previous={'arixa-checkout-transactions':[reorder(partial)]};

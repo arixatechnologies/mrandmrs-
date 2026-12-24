@@ -102,6 +102,14 @@ try {
   }
   const sale = { idempotencyKey: prefix + "-invoice", route: "/catalogue/products", checkoutType: "product", customer: { name: "QA Client", phone: "9876543210" }, lines: [{ id: "product-1", name: "QA Product", category: "Product", duration: "", price: 100, original: 100, quantity: 2 }], discount: 0, tips: 0, charges: 0, subtotal: 200, tax: 0, total: 200, note: "QA only", method: "Cash" as const, paid: 200, staff: "QA Staff" };
   data["arixa-checkout-transactions"] = [createTransaction(sale, 1)];
+  if(process.argv.includes('--client-profile')) {
+    const day=indiaDate(new Date().toISOString());
+    Object.assign(data['arixa-data:clients'][0],{createdAt:'2025-02-03',gender:'Male',email:'profile@example.invalid',notes:'QA allergy note',appointmentWhatsAppNotification:true,marketingNotification:false});
+    data['arixa-data:reportEntries']=[{id:1,kind:'Reward Points',date:day,reference:'QA-PROFILE-POINTS',phone:'9876543210',staffId:'',notes:'Earned',points:20},{id:2,kind:'Reward Points',date:day,reference:'QA-PROFILE-REDEEM',phone:'9876543210',staffId:'',notes:'Redeemed',points:-5},{id:3,kind:'Feedback',date:day,reference:'QA-PROFILE-FEEDBACK',phone:'9876543210',staffId:'',notes:'Good',rating:4}];
+    const gift={...emptyGiftCard,name:'QA Profile Gift',saleValue:200,cardValue:200,code:'QA_'+prefix};
+    const assetLines=[{id:'membership-1',name:'QA Profile Membership',category:'memberships',duration:'30 days',price:399,original:399,quantity:1},{id:'package-1',name:'QA Profile Package',category:'packages',duration:'30 days',price:120,original:120,quantity:1},{id:'prepaid-1',name:'QA Profile Prepaid',category:'Prepaid',duration:'',price:500,original:500,quantity:1,prepaid:{date:day,source:'Add Prepaid',amount:500,bonus:0,credit:500,description:'QA'}},{id:'gift-1',name:gift.name,category:'gift-cards',duration:'30 days',price:200,original:200,quantity:1,giftCard:gift}];
+    for(const [index,line] of assetLines.entries())data['arixa-checkout-transactions'].push(createTransaction({...sale,idempotencyKey:prefix+'-profile-'+index,lines:[line],subtotal:line.price,total:line.price,paid:line.price},index+2));
+  }
   if(process.argv.includes("--client-reports")) {
     const day=indiaDate(new Date().toISOString()),month=day.slice(0,7),first=month+"-01",previous=shiftDate(first,-1);
     data["arixa-data:clients"][0]={...data["arixa-data:clients"][0],gender:"Female",birthday:"2000-01-01"};

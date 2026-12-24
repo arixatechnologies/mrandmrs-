@@ -9,6 +9,7 @@ import { receiptToken } from "@/lib/invoice-receipt-token";
 import type { WorkspaceSnapshotData } from "@/lib/workspace-snapshot";
 import { invoiceWhatsAppConfig, submitWhatsAppInvoice } from "./whatsapp-invoice";
 import { requireSession } from "./session";
+import { applyInvoiceBranding } from "./invoice-branding";
 
 export async function requireReceiptSession(headers:Headers) {
   const session=await requireSession(headers);
@@ -27,7 +28,7 @@ export async function enqueueInvoiceReceipts(tx:Prisma.TransactionClient,busines
   if(!completed.length)return [];
   const configuration=invoiceWhatsAppConfig(businessId),enabled=invoiceWhatsAppEnabled(data);
   const error=!enabled?"Enable Digital Invoice / Receipt via WhatsApp in Settings → Automated messages → Client.":configuration.error;
-  await tx.invoiceReceipt.createMany({skipDuplicates:true,data:completed.map(record=>({id:"c"+randomBytes(12).toString("hex"),businessId,transactionId:record.id,invoiceNumber:record.invoice,customerPhone:receiptPhone(record.customer!.phone)!,document:receiptDocument(record,data,businessName) as unknown as Prisma.InputJsonValue,status:error?"BLOCKED":"PENDING",error,expiresAt:new Date(Date.now()+30*86400000)}))});
+  await tx.invoiceReceipt.createMany({skipDuplicates:true,data:completed.map(record=>({id:"c"+randomBytes(12).toString("hex"),businessId,transactionId:record.id,invoiceNumber:record.invoice,customerPhone:receiptPhone(record.customer!.phone)!,document:applyInvoiceBranding(receiptDocument(record,data,businessName),businessId) as unknown as Prisma.InputJsonValue,status:error?"BLOCKED":"PENDING",error,expiresAt:new Date(Date.now()+30*86400000)}))});
   return tx.invoiceReceipt.findMany({where:{businessId,transactionId:{in:completed.map(row=>row.id)}},select:{id:true,transactionId:true,status:true,error:true}});
 }
 

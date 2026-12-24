@@ -33,7 +33,7 @@ export function CustomerPicker({ onClose, onChoose, onCreated, onWalkIn, inline 
   useEffect(() => { if (!creating) searchInput.current?.focus(); }, [creating]);
 
   function save(values: EntryValues) {
-    let record = clientRecord(values, nextId(customers));
+    let record = clientRecord({...values,createdAt:new Date().toISOString()}, nextId(customers));
     if (customers.some(client => client.archived!==true&&phoneKey(client.phone) === phoneKey(record.phone))) throw new Error("A client with this mobile number already exists. Select the existing customer instead.");
     if (!setCustomers(current => {
       const archived=current.find(client=>client.archived===true&&phoneKey(client.phone)===phoneKey(record.phone));
@@ -42,8 +42,7 @@ export function CustomerPicker({ onClose, onChoose, onCreated, onWalkIn, inline 
       record = { ...record, id: nextId(current) };
       return [record, ...current];
     })) throw new Error("Customer could not be saved. Check the fields and try again.");
-    (onCreated ?? onChoose)(record);
-    onClose();
+    (onCreated ?? onChoose)(record);onClose();
   }
 
   const term = query.trim().toLowerCase();
@@ -60,7 +59,7 @@ export function CustomerPicker({ onClose, onChoose, onCreated, onWalkIn, inline 
       {!inline && <p>{description}</p>}
       <label className="client-search"><Search size={19}/><input ref={searchInput} type="search" aria-label="Search client" placeholder="Search client" value={query} onChange={event => setQuery(event.target.value)}/></label>
       <div className="client-picker-actions"><button type="button" onClick={() => setCreating(true)}><UserPlus size={19}/>Add New Client</button>{onWalkIn && <button type="button" onClick={() => { onWalkIn(); onClose(); }}><Users size={19}/>Continue as Walk-in</button>}</div>
-      <div className="customer-options">{matching.map(client => <button type="button" key={client.id} onClick={() => { onChoose(client); onClose(); }}><span>{client.name.slice(0, 1)}</span><div><b>{client.name}</b><small>{client.phone ? `+91 ${phoneKey(client.phone)}` : "No mobile number"}</small></div></button>)}{!matching.length && <p role="status">{customers.length ? "No matching clients." : "No saved clients yet. Add your first client above."}</p>}</div>
+      <div className="customer-options">{matching.map(client => <button type="button" key={client.id} onClick={() => { onChoose(client);onClose(); }}><span>{client.name.slice(0, 1)}</span><div><b>{client.name}</b><small>{client.phone ? `+91 ${phoneKey(client.phone)}` : "No mobile number"}</small></div></button>)}{!matching.length && <p role="status">{customers.length ? "No matching clients." : "No saved clients yet. Add your first client above."}</p>}</div>
     </section>;
   return <>{inline ? panel : <div className="sale-overlay" role="presentation" onClick={onClose}>{panel}</div>}{creating && <ClientDetailsDialog onClose={() => setCreating(false)} onSave={save}/>}</>;
 }

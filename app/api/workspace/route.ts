@@ -11,6 +11,7 @@ import { requireSession, sessionBusiness, assertSameOrigin } from "@/services/se
 import { checkoutProjection, mergeCheckoutChanges, ownerRole } from "@/lib/staff-access";
 import { enqueueInvoiceReceipts, processPendingInvoiceReceipts } from "@/services/invoice-receipts";
 import { captureDiscountEvents } from "@/services/advanced-marketing";
+import { completedPaidTransactions } from "@/lib/invoice-receipts";
 async function context(request:NextRequest) {const session=await requireSession(request.headers);if(!ownerRole(session.membership.role)&&!session.checkoutOnly)throw new ApiError(403,"Owner or administrator access is required for this workspace.");const allowed=session.membership.permittedLocationIds;if(allowed.length){const locations=await prisma.location.findMany({where:{businessId:session.businessId},select:{id:true}});if(locations.some(location=>!allowed.includes(location.id)))throw new ApiError(403,"This aggregate workspace requires access to every business location. Location-restricted workspaces are not implemented yet.");}return session;}
 export async function GET(request:NextRequest) {
  try {const session=await context(request);const existing=await prisma.workspaceSnapshot.findUnique({where:{businessId:session.businessId}});if(existing)return NextResponse.json({revision:existing.revision,data:session.checkoutOnly?checkoutProjection(existing.data as WorkspaceSnapshotData):existing.data},{headers:{"Cache-Control":"no-store"}});
@@ -46,7 +47,8 @@ export async function PUT(request:NextRequest) {
    }
    const receipts=await enqueueInvoiceReceipts(tx,session.businessId,primary?.name??"Your business",data,(current?.data??{}) as WorkspaceSnapshotData);
    await captureDiscountEvents(tx,session.businessId,data,(current?.data??{}) as WorkspaceSnapshotData);
-   await tx.auditLog.create({data:{businessId:session.businessId,actorId:session.userId,action:"WORKSPACE_SAVED",entityType:"WorkspaceSnapshot",entityId:session.businessId,metadata:{revision:nextRevision}}});return {revision:nextRevision,receipts};
+   const paidInvoices=completedPaidTransactions(data,(current?.data??{}) as WorkspaceSnapshotData).map(record=>record.id);
+   await tx.auditLog.create({data:{businessId:session.businessId,actorId:session.userId,action:"WORKSPACE_SAVED",entityType:"WorkspaceSnapshot",entityId:session.businessId,metadata:{revision:nextRevision}}});return {revision:nextRevision,receipts,paidInvoices};
   },serializableTransactionOptions));
   if(result.receipts.some(row=>row.status==="PENDING"))after(async()=>{try{await processPendingInvoiceReceipts(session.businessId,result.receipts.map(row=>row.id));}catch{console.warn("Invoice delivery deferred. The paid invoice and receipt remain saved; check receipt status before retrying.");}});
   return NextResponse.json(result);

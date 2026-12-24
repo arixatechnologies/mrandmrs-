@@ -7,6 +7,8 @@ import path from "node:path";
 import { unzipSync, strFromU8 } from "fflate";
 import { checkDesignSystem, checkBookingFeedback, checkLegacyAppointment } from "./check-design-system.mjs";
 import { checkBusyRetry } from "./check-busy-retry.mjs";
+import { checkInvoiceReference } from "./check-invoice-reference.mjs";
+import { checkCheckoutClientProfile } from './check-checkout-client-profile.mjs';
 
 // Runs only against a temporary QA account supplied by verify-local-database.ts.
 // No password, session cookie, or real business records are logged.
@@ -333,6 +335,11 @@ export async function runBrowserSmoke({ origin, email, password, headerShortcuts
       assert.deepEqual(exceptions,[]);assert.deepEqual(consoleErrors,[]);assert.deepEqual(serverErrors,[]);
       console.log('PASS browser: Quick Sale, service and product payments are blocked until a saved client is selected; then each records the correct customer invoice.');return;
     }
+    if(uiOnly&&process.argv.includes('--client-profile')) {
+      stage='Checkout client profiles';
+      await checkCheckoutClientProfile({evaluate,until,go,click,fill,send,screenshot,synced,workspace});
+      assert.deepEqual(exceptions,[]);assert.deepEqual(consoleErrors,[]);assert.deepEqual(serverErrors,[]);return;
+    }
     if (uiOnly && process.argv.includes('--invoice-receipt')) {
       stage='WhatsApp PDF bill after full settlement';
       await go('/catalogue/services');
@@ -356,13 +363,37 @@ export async function runBrowserSmoke({ origin, email, password, headerShortcuts
       assert.equal(await evaluate(`document.querySelector('[name=whatsapp-receipt-consent]').checked`),true,'Settlement automatically uses saved customer permission');await payment('Cash');
       await until(`!!document.querySelector('.invoice-receipt-status a')`);
       const paid=(await workspace())['arixa-checkout-transactions'].find(row=>row.id===partial.id);assert.equal(paid.paymentStatus,'Paid');
+      if(process.argv.includes('--invoice-html')){
+        const {prisma}=await import('../lib/prisma.ts'),session=await evaluate(`fetch('/api/session').then(r=>r.json())`);
+        const tenant=await prisma.business.findFirst({where:{id:session.business.id,slug:{startsWith:'qa-'}},select:{id:true}});assert.ok(tenant,'Header fixture only modifies a temporary QA tenant');
+        const receipt=await prisma.invoiceReceipt.findUniqueOrThrow({where:{businessId_transactionId:{businessId:tenant.id,transactionId:partial.id}}});
+        await prisma.invoiceReceipt.update({where:{id:receipt.id},data:{document:{...receipt.document,business:{...receipt.document.business,headerArtwork:'aniq'}}}});
+        await evaluate(`document.querySelector('[aria-label="Close bill preview"]').click()`);await click('View bill',`document.querySelector('.invoice-receipt-status')`);
+        await until(`document.querySelector('.invoice-bill-artwork img')?.naturalWidth===1999`);await evaluate(`document.fonts.ready.then(()=>true)`);
+        assert.equal(await evaluate(`document.querySelectorAll('.invoice-bill-brand p').length`),0,'Header image already includes the contact details');
+        assert.equal(await evaluate(`getComputedStyle(document.querySelector('.invoice-bill-dialog')).fontFamily`),'"Invoice Roboto", Arial, sans-serif');
+        await checkInvoiceReference({evaluate,send,screenshot});
+      }
       assert.ok(await evaluate(`document.querySelector('.invoice-receipt-status').textContent.includes('WhatsApp bill not sent')`),'Unconfigured account is not reported as sent');
-      const link=await evaluate(`document.querySelector('.invoice-receipt-status a').href`);
+      await until(`!!document.querySelector('.invoice-bill-card')`);
+      assert.equal(await evaluate(`getComputedStyle(document.querySelector('.invoice-bill-overlay')).position`),'fixed','Reference bill stylesheet is loaded');
+      assert.deepEqual(await evaluate(`[...document.querySelectorAll('.invoice-bill-table th')].map(el=>el.textContent)`),['Service','Staff','Qty','Amount']);
+      assert.equal(await evaluate(`document.querySelector('.invoice-bill-details section:first-child p').textContent`),'+91 9876543210','Bill preview shows the full saved client phone');
+      assert.ok(await evaluate(`document.querySelector('.invoice-bill-grand-total').textContent.includes('₹100.00')`));
+      for(const width of [390,768,1280]){await send('Emulation.setDeviceMetricsOverride',{width,height:900,deviceScaleFactor:1,mobile:false});assert.ok(await evaluate(`document.querySelector('.invoice-bill-dialog').scrollWidth<=document.querySelector('.invoice-bill-dialog').clientWidth&&document.documentElement.scrollWidth<=innerWidth`),'Bill fits '+width);assert.ok(await evaluate(`(()=>{const el=document.querySelector('.invoice-bill-close'),r=el.getBoundingClientRect();return document.elementFromPoint(r.x+r.width/2,r.y+r.height/2)?.closest('.invoice-bill-dialog')!==null})()`),'Bill controls are above other dialogs at '+width);await screenshot('reference-bill-'+width);}
+      const link=await evaluate(`fetch('/api/invoice-receipts?transactionId='+${JSON.stringify(partial.id)}).then(r=>r.json()).then(r=>r.receipt.url)`);
       const anonymous=await fetch(origin+new URL(link).pathname);assert.equal(anonymous.status,200);assert.equal(anonymous.headers.get('content-type'),'application/pdf');assert.equal(Buffer.from(await anonymous.arrayBuffer()).subarray(0,5).toString(),'%PDF-');
-      await click('Download PDF bill',`document.querySelector('.invoice-receipt-status')`);
+      await click('Download PDF',`document.querySelector('.invoice-bill-dialog')`);
       const filename=paid.invoice.replaceAll('/','-')+'.pdf';let pdf;
       for(let attempt=0;attempt<100;attempt++){try{pdf=await readFile(path.join(artifacts,filename));break;}catch{await pause(100);}}
       assert.ok(pdf,'Clicking the customer link downloads the PDF');assert.equal(pdf.subarray(0,5).toString(),'%PDF-');
+      await evaluate(`Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>true});Object.defineProperty(navigator,'share',{configurable:true,value:async data=>{const file=data.files[0];window.__billShare={name:file.name,type:file.type,size:file.size,signature:new TextDecoder().decode((await file.arrayBuffer()).slice(0,5))};}})`);
+      await click('Share',`document.querySelector('.invoice-bill-dialog')`);await until(`window.__billShare?.signature==='%PDF-'`);assert.equal(await evaluate(`window.__billShare.type`),'application/pdf');assert.ok(await evaluate(`window.__billShare.size>10000`));
+      await evaluate(`Object.defineProperty(navigator,'canShare',{configurable:true,value:()=>false});window.__originalBillOpen=window.open;window.open=(url)=>{window.__billWhatsApp=url;return null;};`);
+      await click('Share',`document.querySelector('.invoice-bill-dialog')`);await until(`!!window.__billWhatsApp`);
+      assert.ok(await evaluate(`window.__billWhatsApp.startsWith('https://wa.me/919876543210?text=')&&document.querySelector('.invoice-bill-notice a').href===window.__billWhatsApp`),'Fallback targets this customer and provides a real link when popups are blocked');
+      await evaluate(`window.open=window.__originalBillOpen;delete window.__originalBillOpen`);
+      await evaluate(`document.querySelector('[aria-label="Close bill preview"]').click()`);
       await screenshot('whatsapp-bill-download-status');
       // A second visit must not require the cashier to select WhatsApp again.
       await go('/catalogue/services');await until(`!!document.querySelector('.service-card b')`);
@@ -390,6 +421,8 @@ export async function runBrowserSmoke({ origin, email, password, headerShortcuts
       const revoked=await workspace();assert.equal(revoked['arixa-data:clients'].find(row=>row.phone==='9876543210').invoiceWhatsAppNotification,false);
       const third=revoked['arixa-checkout-transactions'].find(row=>row.route==='/catalogue/services'&&![paid.id,second.id].includes(row.id));assert.equal(third.whatsappReceiptConsent,false);
       assert.equal(await evaluate(`fetch('/api/invoice-receipts?transactionId='+${JSON.stringify(third.id)}).then(r=>r.json()).then(r=>r.receipt)`),null,'Opt-out payment does not queue a receipt');
+      await until(`!!document.querySelector('.invoice-bill-card')`);assert.ok(await evaluate(`document.querySelector('.invoice-bill-card').textContent.includes('Download PDF')`),'Paid bill remains available without WhatsApp consent');
+      assert.equal(await evaluate(`fetch('/api/invoices/pdf?transactionId='+${JSON.stringify(third.id)}).then(r=>r.headers.get('content-type'))`),'application/pdf');await evaluate(`document.querySelector('[aria-label="Close bill preview"]').click()`);
       await go('/catalogue/services');await until(`!!document.querySelector('.service-card b')`);
       await evaluate(`Array.from(document.querySelectorAll('.service-card')).find(el=>el.querySelector('b')?.textContent==='QA Haircut').click()`);
       await evaluate(`document.querySelector('.add-client-button').click()`);await until(`!!document.querySelector('.customer-options')`);

@@ -4,9 +4,52 @@ import { clientLastVisitLabel, clientListRows, clientMobileLabel, filterClientLi
 import { createTransaction, type TransactionInput } from "./transactions";
 import type { Client } from "./workspace-data";
 import { upcomingClientWishes } from "./client-wishes";
+import { archiveClientProfile, clientProfileActivity, updateClientProfile } from './client-profile';
+import { clientRecord, importRecords, recordExportRows } from './management-records';
+import { validateCollection, nextId } from './workspace-data';
 
 const clients: Client[] = [{ id: 1, name: "Zeta", phone: "9876543210", email: "zeta@example.invalid", segment: "active", lastVisit: "Never" }, { id: 2, name: "Alpha", phone: "9876543211", segment: "inactive", lastVisit: "2025-08-04" }, { id: 3, name: "No visits", phone: "9876543212", segment: "churn", lastVisit: "Never" }];
 const input: TransactionInput = { idempotencyKey: "sale", route: "/catalogue/services", checkoutType: "service", customer: { name: "Previous saved name", phone: "+91 9876543210" }, lines: [{ id: "service-1", name: "Service", category: "Service", duration: "30 mins", price: 100, original: 100, quantity: 1 }], subtotal: 100, discount: 10, tax: 9, tips: 5, charges: 0, note: "", total: 104, method: "Cash", paid: 104 };
+
+test('checkout client profile uses only matching real bills, reports and linked appointments',()=>{
+  const sale=createTransaction(input,1,new Date('2025-02-03T10:00:00Z')),other=createTransaction({...input,idempotencyKey:'other',customer:{name:clients[0].name,phone:clients[1].phone}},2);
+  const appointments=[{id:1,clientId:1,client:'Previous name',status:'Cancelled' as const},{id:2,clientId:1,client:'Previous name',status:'No show' as const},{id:3,clientId:2,client:clients[0].name,status:'Cancelled' as const}].map(row=>({...row,date:'2025-02-03',staffId:'1',time:'10:00',service:'Service',duration:30}));
+  const reports=[{id:1,kind:'Reward Points' as const,points:20},{id:2,kind:'Reward Points' as const,points:-5},{id:3,kind:'Feedback' as const,rating:4}].map(row=>({...row,phone:clients[0].phone,date:'2025-02-03',reference:'QA-'+row.id,staffId:'',notes:''}));
+  const before=structuredClone([sale,other]),view=clientProfileActivity(clients[0],[sale,other],appointments,reports,clients);
+  assert.deepEqual(view.stats,{totalSales:99,totalVisits:1,lastVisit:'2025-02-03',completed:1,cancelled:1,noShow:1,feedback:1});
+  assert.equal(view.bills.length,1);assert.equal(view.points,15);assert.equal(view.rewards.length,2);assert.deepEqual([sale,other],before);
+  assert.equal(clientProfileActivity(clients[0],[],[],[],clients).stats.totalSales,0);
+  const sameName=[clients[0],{...clients[1],name:clients[0].name}],legacy=[{...appointments[0],clientId:undefined,client:clients[0].name}];
+  assert.equal(clientProfileActivity(clients[0],[],legacy,[],sameName).stats.cancelled,0,'Ambiguous legacy names never mix profiles');
+});
+
+test('profile asset counts use purchased quantities and paid status, not catalogue defaults',()=>{
+  const records=['membership-1','package-1','gift-1','prepaid-1'].map((id,index)=>createTransaction({...input,idempotencyKey:id,lines:[{...input.lines[0],id,category:['memberships','packages','gift-cards','Prepaid'][index],quantity:2}],subtotal:200,discount:0,tax:0,tips:0,total:200,paid:index===1?50:200},index+1));
+  const view=clientProfileActivity(clients[0],records,[],[],clients);
+  assert.equal(view.counts.Memberships,2);assert.equal(view.counts['Package sales'],0);assert.equal(view.counts['Gift Cards'],2);
+  assert.equal(view.assets.length,3);assert.equal(view.bills.length,4);assert.equal(view.stats.completed,2);
+});
+
+test('profile edits preserve identity and dates, reject duplicates and never revive deleted clients',()=>{
+  const original=clientRecord({firstName:'Original',phone:'9876543210',createdAt:'2025-02-03',notes:'Old note'},1);
+  const list=[original,clients[1]],before=structuredClone(list),updated=updateClientProfile(list,1,{firstName:'Updated',phone:'9876543210',notes:'Allergy',createdAt:'2026-01-01'});
+  assert.equal(updated[0].createdAt,'2025-02-03');assert.equal(updated[0].notes,'Allergy');assert.equal(updated[0].id,1);assert.deepEqual(list,before);
+  assert.throws(()=>updateClientProfile(list,1,{firstName:'Duplicate',phone:clients[1].phone}),/already exists/);
+  assert.throws(()=>updateClientProfile([{...original,archived:true}],1,{firstName:'Deleted',phone:original.phone}),/no longer/);
+  assert.throws(()=>validateCollection('clients',[{...original,createdAt:'2025-02-30'}]),/creation date/);
+  assert.equal(clientRecord({firstName:'Legacy',phone:'9876543210'},1).createdAt,undefined,'No invented creation date');
+});
+
+test('deleting a profile archives its ID and revokes notifications while retaining historical references',()=>{
+  const source=[{...clients[0],invoiceWhatsAppNotification:true,marketingWhatsAppNotification:true,notes:'Keep note'},clients[1]],before=structuredClone(source),deleted=archiveClientProfile(source,1);
+  validateCollection('clients',deleted);assert.equal(deleted[0].archived,true);assert.equal(deleted[0].invoiceWhatsAppNotification,false);assert.equal(deleted[0].marketingWhatsAppNotification,false);assert.equal(deleted[0].notes,'Keep note');assert.equal(nextId(deleted),3);assert.deepEqual(source,before);
+  assert.throws(()=>archiveClientProfile(deleted,1),/already been deleted/);
+});
+
+test('client import and export retain supplied creation dates without inventing dates on legacy rows',()=>{
+  const imported=importRecords('clients',[['firstName','phone','createdAt'],['Imported','9876543210','2025-02-03']],[]);
+  assert.equal(imported[0].createdAt,'2025-02-03');const csv=recordExportRows('clients',imported),index=csv[0].indexOf('createdAt');assert.equal(csv[1][index],'2025-02-03');
+});
 test("client table calculates real sales, visits, India dates and wallet balances without altering clients", () => {
   const snapshot = structuredClone(clients);
   const sale = createTransaction(input, 1, new Date("2026-11-30T21:00:00Z"));
