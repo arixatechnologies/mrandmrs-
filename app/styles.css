@@ -48,6 +48,7 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 /* App-wide presentation policy follows legacy page styles and utility classes. */
 @import "./design-system.css";
+@import "./workspace-refinements.css";
 
 @theme {
   --font-sans: "Segoe UI", Arial, sans-serif;

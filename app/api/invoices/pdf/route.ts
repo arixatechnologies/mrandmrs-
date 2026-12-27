@@ -26,7 +26,8 @@ export async function GET(request:NextRequest) {
     const data=(snapshot?.data??{}) as WorkspaceSnapshotData;
     const record=((data["arixa-checkout-transactions"]??[]) as Transaction[]).find(row=>row.id===id);
     if(!record)throw new ApiError(404,"Invoice not found in this workspace.");
-    if(record.paymentStatus!=="Paid"||record.outstanding!==0)throw new ApiError(409,"Complete payment before downloading the paid bill.");
+    const preview=request.nextUrl.searchParams.get("preview")==="1";
+    if(!preview&&(record.paymentStatus!=="Paid"||record.outstanding!==0))throw new ApiError(409,"Complete payment before downloading the paid bill.");
     // Use the same frozen invoice snapshot as the customer's WhatsApp PDF.
     const document=applyInvoiceBranding(saved?receiptWithCustomerPhone(saved.document as ReceiptDocument,saved.customerPhone):receiptDocument(record,data,business?.name??"Your business"),session.businessId);
     if(request.nextUrl.searchParams.get("format")==="json")return NextResponse.json({document,sharePhone:record.customer?.phone?receiptPhone(record.customer.phone):null},{headers});
@@ -35,7 +36,7 @@ export async function GET(request:NextRequest) {
     try {
       const pdf=await invoicePdfBuffer(document);
       const filename=record.invoice.replace(/[^a-zA-Z0-9_.-]/g,"-").slice(0,140)+".pdf";
-      return new NextResponse(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf","Content-Disposition":`attachment; filename="${filename}"`}});
+      return new NextResponse(new Uint8Array(pdf),{headers:{...headers,"Content-Type":"application/pdf","Content-Disposition":`${preview?"inline":"attachment"}; filename="${filename}"`}});
     }finally{rendering--;}
   }catch(error){return errorResponse(error);}
 }

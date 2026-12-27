@@ -6,7 +6,7 @@ import { ArrowDownLeft, ArrowUpRight, Award, Download, History, Info, Search, Se
 import { useWorkspaceData } from "@/lib/workspace-store";
 import { rewardsSettings } from "@/lib/operational-settings";
 import { filterLoyaltyCustomers, filterLoyaltyHistory, loyaltyOverview, type LoyaltyActivityFilter, type LoyaltyBalanceFilter } from "@/lib/loyalty";
-import { downloadCsv } from "@/lib/download";
+import { downloadSpreadsheet } from "@/lib/spreadsheet";
 import { displayDate } from "@/lib/date-display";
 
 const points = (value: number) => value.toLocaleString("en-IN");
@@ -23,17 +23,17 @@ export function LoyaltyWorkspace() {
   const history = filterLoyaltyHistory(overview.history, query, activityFilter);
   const count = tab === "customers" ? customers.length : history.length;
   function exportRows() {
-    if (tab === "customers") downloadCsv("loyalty-customer-balances.csv", [
+    if (tab === "customers") downloadSpreadsheet("loyalty-customer-balances.csv", [
       ["Client", "Mobile", "Points credited", "Points redeemed", "Points balance", "Last activity"],
       ...customers.map(row => [row.name, row.phone, row.credited, row.redeemed, row.balance, row.lastActivity]),
     ]);
-    else downloadCsv("loyalty-points-history.csv", [
+    else downloadSpreadsheet("loyalty-points-history.csv", [
       ["Date", "Reference", "Client", "Mobile", "Type", "Points", "Notes"],
       ...history.map(row => [row.date, row.reference, row.clientName, row.phone, (row.points ?? 0) > 0 ? "Credit" : "Redemption", row.points, row.notes]),
     ]);
   }
   return <section className="loyalty-page" aria-labelledby="loyalty-heading">
-    <header className="loyalty-heading"><div><h1 id="loyalty-heading">Loyalty</h1><p>Customer reward points and recorded activity.</p></div><div className="loyalty-actions"><Link href="/settings/rewards"><Settings size={17}/>Reward settings</Link><button type="button" onClick={exportRows}><Download size={17}/>Export CSV</button></div></header>
+    <header className="loyalty-heading"><div><h1 id="loyalty-heading">Loyalty</h1><p>Customer reward points and recorded activity.</p></div><div className="loyalty-actions"><Link href="/settings/rewards"><Settings size={17}/>Reward settings</Link><button type="button" onClick={exportRows}><Download size={17}/>Export Excel</button></div></header>
     <div className="loyalty-content">
       <div className="loyalty-summary" aria-label="All-time loyalty summary">
         {[{ label: "Customers with points", value: overview.summary.customersWithPoints, icon: UsersRound }, { label: "Points credited", value: overview.summary.credited, icon: ArrowDownLeft }, { label: "Points redeemed", value: overview.summary.redeemed, icon: ArrowUpRight }, { label: "Recorded balance", value: overview.summary.balance, icon: Award }].map(({ label, value, icon: Icon }) => <article key={label}><span><Icon size={21}/></span><div><p>{label}</p><strong>{points(value)}</strong></div></article>)}

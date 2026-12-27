@@ -1,4 +1,6 @@
 import type { CheckoutDraft } from "./checkout-drafts";
+import { validateInvoiceDiscount } from "./invoice-discount";
+import { validateMembership } from "./memberships";
 import { validatePrepaid } from "./prepaid";
 import { validateGiftCardLines } from "./gift-cards";
 import { validateCartAdjustments } from "./cart-items";
@@ -27,6 +29,7 @@ export const roundFinancialPayment=money;
 export function createTransaction(input: TransactionInput, sequence: number, now = new Date()): Transaction {
   if(input.whatsappReceiptConsent!==undefined&&typeof input.whatsappReceiptConsent!=="boolean")throw new Error("Invalid WhatsApp receipt consent.");
   input.lines.forEach(validateCartAdjustments);
+  input.lines.forEach(line=>{if(line.membership!==undefined){validateMembership(line.membership);if(!line.id.startsWith("membership-"))throw new Error("Invalid membership invoice item.");}});
   validateGiftCardLines(input.lines);
   if (!input.lines.length || input.lines.some((line) => !Number.isFinite(line.price) || line.price < 0 || !Number.isSafeInteger(line.quantity) || line.quantity < 1)) throw new Error("Add valid items before recording payment.");
   for(const line of input.lines){if(line.taxRate!==undefined&&(!Number.isFinite(line.taxRate)||line.taxRate<0||line.taxRate>100))throw new Error("Invalid tax rate.");if(line.consumption&&(!Array.isArray(line.consumption)||line.consumption.some(rule=>!Number.isSafeInteger(rule.productId)||rule.productId<1||!Number.isFinite(rule.quantity)||rule.quantity<=0)))throw new Error("Invalid stock consumption details.");if(line.prepaid){const result=validatePrepaid({...line.prepaid,amount:String(line.prepaid.amount),bonus:String(line.prepaid.bonus)});if(!result.details||result.details.credit!==line.prepaid.credit||result.details.amount!==line.price)throw new Error("Invalid prepaid credit details.");}}
@@ -34,6 +37,7 @@ export function createTransaction(input: TransactionInput, sequence: number, now
   if (!validPaymentMethod(input.method)) throw new Error("Choose a payment method.");
   const subtotal = money(input.lines.reduce((sum, line) => sum + line.price * line.quantity, 0));
   if (input.discount > subtotal) throw new Error("Discount cannot exceed the subtotal.");
+  validateInvoiceDiscount(input.invoiceDiscount,subtotal,input.discount);
   const baseTotal = money(subtotal - input.discount + input.tips + input.charges + input.tax);
   const adjustment = input.roundOff ?? 0;
   if (!Number.isFinite(adjustment) || adjustment !== 0 && (Math.abs(adjustment) > .5 || Math.abs(adjustment - money(Math.round(baseTotal) - baseTotal)) > .00001)) throw new Error("Round-off must adjust the total to the nearest whole rupee.");

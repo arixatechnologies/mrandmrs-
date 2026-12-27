@@ -6,9 +6,35 @@ import { availableStock } from "./workspace-selectors";
 import { requirePaymentClient } from "./payment-client";
 import { validateSnapshot } from "./workspace-snapshot";
 import { checkoutInput } from "../validations/sale";
+import { invoiceDiscountAmount, invoiceDiscountLabel } from "./invoice-discount";
+import { receiptDocument, receiptTotalDisplay } from "./invoice-receipts";
+
+test("item discount units are frozen on invoice documents for services, products and quick sales",()=>{
+  for(const unit of ["percent","amount"] as const){
+    const record=createTransaction({...input,lines:[{...input.lines[0],price:90,original:100,unitPrice:100,lineDiscount:10,lineDiscountUnit:unit}],subtotal:90,tax:0,total:90,paid:90},1);
+    const doc=receiptDocument(record,{},"Test Salon");
+    assert.deepEqual(doc.lines[0].discount,{unit,value:10});
+    assert.equal(invoiceDiscountLabel(doc.lines[0].discount!.value,doc.lines[0].discount,value=>"₹"+value),unit==="percent"?"10%":"₹10");
+    assert.equal(doc.lines[0].amount,90);
+  }
+});
 
 const input: TransactionInput = { idempotencyKey: "sale-1", route: "/catalogue/services", checkoutType: "service", customer: { name: "Priya", phone: "9876543021" }, lines: [{ id: "service-1", name: "Haircut", category: "Service", duration: "45 mins", price: 499, original: 580, quantity: 1 }], subtotal: 499, discount: 0, tax: 24.95, tips: 0, charges: 0, note: "", total: 523.95, method: "Cash", paid: 523.95 };
 const clients=[{id:1,name:"Priya",phone:"9876543021",segment:"active" as const,lastVisit:"Never"}];
+
+test("percentage invoice discounts recalculate with the cart, retain their unit on bills and cannot change after saving",()=>{
+  const choice={unit:"percent" as const,value:10};
+  assert.equal(invoiceDiscountAmount(100,choice),10);
+  assert.equal(invoiceDiscountAmount(250,choice),25);
+  const record=createTransaction({...input,lines:[{...input.lines[0],price:100,original:100}],subtotal:100,tax:0,discount:10,invoiceDiscount:choice,total:90,paid:90},1);
+  assert.equal(record.total,90);
+  const doc=receiptDocument(record,{},"Test Salon");
+  assert.equal(receiptTotalDisplay(doc,"Discount",10),"10%");
+  assert.equal(invoiceDiscountLabel(10,{unit:"amount",value:10},value=>"₹"+value),"₹10");
+  assert.throws(()=>createTransaction({...record,invoiceDiscount:{unit:"percent",value:101}},2),/discount/i);
+  assert.throws(()=>createTransaction({...record,invoiceDiscount:{unit:"percent",value:20}},2),/does not match/i);
+  assert.throws(()=>validateSnapshot({"arixa-checkout-transactions":[{...record,invoiceDiscount:{unit:"amount",value:10}}]},{"arixa-checkout-transactions":[record]}),/Finalised invoice/);
+});
 
 test("new payments require a saved client while anonymous historical invoices remain readable",()=>{
   for(const customer of [null,{name:"",phone:"9876543021"},{name:"Other",phone:"bad"},{name:"Other",phone:"9876543022"}])assert.throws(()=>requirePaymentClient(customer,clients),/client/);

@@ -4,12 +4,43 @@ import { clientLastVisitLabel, clientListRows, clientMobileLabel, filterClientLi
 import { createTransaction, type TransactionInput } from "./transactions";
 import type { Client } from "./workspace-data";
 import { upcomingClientWishes } from "./client-wishes";
-import { archiveClientProfile, clientProfileActivity, updateClientProfile } from './client-profile';
+import { archiveClientProfile, archiveClientProfiles, clientProfileActivity, updateClientProfile } from './client-profile';
 import { clientRecord, importRecords, recordExportRows } from './management-records';
 import { validateCollection, nextId } from './workspace-data';
+import { customerImportColumns, importCustomerSheet } from './customer-import';
 
 const clients: Client[] = [{ id: 1, name: "Zeta", phone: "9876543210", email: "zeta@example.invalid", segment: "active", lastVisit: "Never" }, { id: 2, name: "Alpha", phone: "9876543211", segment: "inactive", lastVisit: "2025-08-04" }, { id: 3, name: "No visits", phone: "9876543212", segment: "churn", lastVisit: "Never" }];
 const input: TransactionInput = { idempotencyKey: "sale", route: "/catalogue/services", checkoutType: "service", customer: { name: "Previous saved name", phone: "+91 9876543210" }, lines: [{ id: "service-1", name: "Service", category: "Service", duration: "30 mins", price: 100, original: 100, quantity: 1 }], subtotal: 100, discount: 10, tax: 9, tips: 5, charges: 0, note: "", total: 104, method: "Cash", paid: 104 };
+
+test('customer spreadsheet imports the seven fields as historical totals and adds actual new bills',()=>{
+  const rows=[customerImportColumns,['Zeta Name','9876543210','zeta@example.invalid','₹ 1,250.50','3','03 Feb 2025','Yes']],source=structuredClone(rows);
+  const [client]=importCustomerSheet(rows,[]);
+  assert.equal(client.name,'Zeta Name');assert.equal(client.historicalSales,1250.5);assert.equal(client.historicalVisits,3);assert.equal(client.lastVisit,'2025-02-03');assert.equal(client.loyal,true);
+  const sale=createTransaction(input,1,new Date('2026-12-01T10:00:00Z'));
+  const summary=clientListRows([client],[sale])[0];assert.equal(summary.totalSales,1349.5);assert.equal(summary.totalVisits,4);assert.equal(summary.lastVisit,'2026-12-01');assert.deepEqual(rows,source);
+  assert.equal(clientListRows([{...client,lastVisit:'2027-01-01'}],[sale])[0].lastVisit,'2027-01-01');
+  const edited=updateClientProfile([client],client.id,{firstName:'Zeta',lastName:'Name',phone:'9876543210'});assert.equal(edited[0].historicalSales,1250.5);assert.equal(edited[0].historicalVisits,3);
+});
+
+test('customer spreadsheet rejects invalid and duplicate rows atomically',()=>{
+  const valid=['Valid','9876543210','','10','1','2025-01-01','No'];
+  assert.throws(()=>importCustomerSheet([customerImportColumns,valid,['Duplicate','9876543210','','0','0','','No']],[]),/already exists/);
+  for(const [column,value] of [[3,'1.001'],[4,'1.5'],[5,'2025-02-30'],[6,'maybe']] as const){const bad=[...valid];bad[column]=value;assert.throws(()=>importCustomerSheet([customerImportColumns,bad],[]),/Row 2/);}
+  assert.throws(()=>importCustomerSheet([['CLIENTS','MOBILE'],['Name','9876543210']],[]),/seven/);
+  assert.throws(()=>validateCollection('clients',[{...clients[0],historicalVisits:-1}]),/Historical visits/);
+  const restored=importCustomerSheet([customerImportColumns,valid],[{...clients[0],archived:true,notes:'Keep historical note'}]);assert.equal(restored[0].id,clients[0].id);assert.equal(restored[0].notes,'Keep historical note');assert.equal(restored[0].archived,false);
+});
+
+test('customer import preserves nonstandard numbers without relaxing manual entry or message eligibility',()=>{
+  const base=(name:string,phone:string)=>[name,phone,'','0','0','','No'];
+  const imported=importCustomerSheet([customerImportColumns,base('Short','1234567'),base('Long','+44 123456789012')],[]);
+  assert.deepEqual(imported.map(client=>client.phone),['1234567','+44 123456789012']);assert.ok(imported.every(client=>client.importedPhoneUnverified===true));validateCollection('clients',imported);
+  assert.throws(()=>clientRecord({firstName:'Manual',phone:'1234567'},9),/10-digit/);
+  assert.throws(()=>importCustomerSheet([customerImportColumns,base('Empty','')],[]),/mobile number/);
+  assert.throws(()=>importCustomerSheet([customerImportColumns,base('One','12345'),base('Two','12345')],[]),/already exists/);
+  const [changed]=updateClientProfile(imported,imported[0].id,{firstName:'Short',phone:'1234567',notes:'Keep'});assert.equal(changed.importedPhoneUnverified,true);
+  const [corrected]=updateClientProfile(imported,imported[0].id,{firstName:'Short',phone:'9876543210'});assert.equal(corrected.importedPhoneUnverified,false);assert.equal(corrected.phone,'9876543210');
+});
 
 test('checkout client profile uses only matching real bills, reports and linked appointments',()=>{
   const sale=createTransaction(input,1,new Date('2025-02-03T10:00:00Z')),other=createTransaction({...input,idempotencyKey:'other',customer:{name:clients[0].name,phone:clients[1].phone}},2);
@@ -44,6 +75,12 @@ test('deleting a profile archives its ID and revokes notifications while retaini
   const source=[{...clients[0],invoiceWhatsAppNotification:true,marketingWhatsAppNotification:true,notes:'Keep note'},clients[1]],before=structuredClone(source),deleted=archiveClientProfile(source,1);
   validateCollection('clients',deleted);assert.equal(deleted[0].archived,true);assert.equal(deleted[0].invoiceWhatsAppNotification,false);assert.equal(deleted[0].marketingWhatsAppNotification,false);assert.equal(deleted[0].notes,'Keep note');assert.equal(nextId(deleted),3);assert.deepEqual(source,before);
   assert.throws(()=>archiveClientProfile(deleted,1),/already been deleted/);
+});
+
+test('bulk removal archives only the selected active clients and rejects stale selections atomically',()=>{
+  const source=clients.map(client=>({...client,marketingWhatsAppNotification:true,invoiceWhatsAppNotification:true})),before=structuredClone(source);
+  const archived=archiveClientProfiles(source,[1,3]);assert.deepEqual(archived.map(client=>client.archived===true),[true,false,true]);assert.equal(archived[0].marketingWhatsAppNotification,false);assert.equal(archived[2].invoiceWhatsAppNotification,false);assert.deepEqual(archived[1],source[1]);assert.deepEqual(source,before);validateCollection('clients',archived);
+  assert.throws(()=>archiveClientProfiles(archived,[1,2]),/already been deleted/);assert.throws(()=>archiveClientProfiles(source,[1,1]),/unavailable/);assert.throws(()=>archiveClientProfiles(source,[-1]),/unavailable/);
 });
 
 test('client import and export retain supplied creation dates without inventing dates on legacy rows',()=>{

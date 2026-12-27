@@ -16,14 +16,14 @@ export function smsSegmentRecipients(clients:readonly Client[],segments:readonly
   const selected=new Set(segments),phones=new Set<string>();
   return clients.flatMap(client=>{
     const label=({active:"Active clients",churn:"Churn clients",inactive:"Inactive clients",lead:""})[client.segment];
-    if(client.archived===true||client.segment==="lead"||client.marketingNotification!==true||!selected.has("All clients")&&!selected.has(label))return [];
+    if(client.archived===true||client.importedPhoneUnverified===true||client.segment==="lead"||client.marketingNotification!==true||!selected.has("All clients")&&!selected.has(label))return [];
     try{const phone=smsPhone(client.phone);if(phones.has(phone))return [];phones.add(phone);return [{name:client.name,phone,consent:true as const}];}catch{return [];}
   });
 }
 export function importSmsContacts(rows:string[][]):SmsContact[] {
-  if(rows.length<2)throw new Error("Add contacts below the CSV header: name,phone,consent.");
+  if(rows.length<2)throw new Error("Add contacts below the workbook header: name,phone,consent.");
   const header=rows[0].map(value=>value.trim().toLowerCase()),phoneIndex=header.indexOf("phone"),nameIndex=header.indexOf("name"),consentIndex=header.indexOf("consent");
-  if(phoneIndex<0||consentIndex<0)throw new Error("The CSV must contain phone and consent columns. Name is optional.");
+  if(phoneIndex<0||consentIndex<0)throw new Error("The Workbook must contain phone and consent columns. Name is optional.");
   if(rows.length>5001)throw new Error("Import up to 5,000 contacts per campaign.");
   const unique=new Map<string,SmsContact>();
   for(const [index,row] of rows.slice(1).entries()) {
@@ -34,7 +34,7 @@ export function importSmsContacts(rows:string[][]):SmsContact[] {
     if(name.length>200)throw new Error(`Row ${index+2}: keep the contact name within 200 characters.`);
     if(!unique.has(phone))unique.set(phone,{name,phone,consent:true});
   }
-  if(!unique.size)throw new Error("The CSV has no contacts.");
+  if(!unique.size)throw new Error("The workbook has no contacts.");
   return [...unique.values()];
 }
 export function validateSmsCampaign(record:CampaignDraft) {

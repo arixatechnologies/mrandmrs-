@@ -42,7 +42,7 @@ export function campaignPlannedAt(date: string, time: string, now = Date.now()) 
 export function campaignRecipients(clients: Client[], audience: string) {
   const segment = ({ "Active clients": "active", "Churn clients": "churn", "Inactive clients": "inactive" } as Record<string, string>)[audience];
   // Explicit WhatsApp marketing consent is mandatory; a saved draft sends nothing.
-  return clients.filter(client => client.archived !== true && client.segment !== "lead" && (!segment || client.segment === segment) && client.marketingWhatsAppNotification === true);
+  return clients.filter(client => client.archived !== true && client.importedPhoneUnverified !== true && client.segment !== "lead" && (!segment || client.segment === segment) && client.marketingWhatsAppNotification === true);
 }
 
 export function filterWhatsAppCampaigns(records: CampaignDraft[], query: string, range: TransactionRange, anchor: string, end = anchor, plannedOnly = false) {

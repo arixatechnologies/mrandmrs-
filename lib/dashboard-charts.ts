@@ -128,6 +128,28 @@ export function monthlyRevenueComparison(records: Transaction[], anchor: string)
   });
 }
 
+/** Compare up to six months within the anchor year with matching dates in a
+ * selected earlier year. Each invoice counts once, including unpaid/partial
+ * invoices; value is its final bill total, not payments collected. */
+export function yearlyBillComparison(records: Transaction[], anchor: string, comparisonYear: number) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(anchor)) return [];
+  const date = new Date(`${anchor}T00:00:00Z`), currentYear = Number(anchor.slice(0, 4));
+  if (!Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== anchor || !Number.isInteger(comparisonYear) || comparisonYear < 1 || comparisonYear >= currentYear) return [];
+  const lastMonth = date.getUTCMonth() + 1, firstMonth = Math.max(1, lastMonth - 5), lastDay = date.getUTCDate();
+  const totals = new Map<string, { value: number; count: number }>();
+  for (const record of records) {
+    const day = indiaDate(record.createdAt), year = Number(day.slice(0, 4)), month = Number(day.slice(5, 7));
+    if ((year !== currentYear && year !== comparisonYear) || month < firstMonth || month > lastMonth || month === lastMonth && Number(day.slice(8, 10)) > lastDay) continue;
+    const key = `${year}-${String(month).padStart(2, '0')}`, entry = totals.get(key) ?? { value: 0, count: 0 };
+    entry.value += record.total; entry.count++; totals.set(key, entry);
+  }
+  return Array.from({ length: lastMonth - firstMonth + 1 }, (_, index) => {
+    const month = String(firstMonth + index).padStart(2, '0'), label = `${currentYear}-${month}`, previousMonth = `${comparisonYear}-${month}`;
+    const current = totals.get(label), previous = totals.get(previousMonth);
+    return { label, value: money(current?.value ?? 0), count: current?.count ?? 0, previousMonth, previousValue: money(previous?.value ?? 0), previousCount: previous?.count ?? 0 };
+  });
+}
+
 export function revenueAmountLabel(value: number) {
   const amount = Math.abs(value), unit = amount >= 1e7 ? [1e7, "Cr"] as const : amount >= 1e5 ? [1e5, "L"] as const : amount >= 1e3 ? [1e3, "K"] as const : [1, ""] as const;
   return `₹${(value / unit[0]).toLocaleString("en-IN", { maximumFractionDigits: 2 })}${unit[1]}`;

@@ -28,6 +28,25 @@ export function dashboardPeriodLabel(range:TransactionRange,today:string,date:st
   const label=(day:string)=>new Date(day+"T00:00:00Z").toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
   return period?period.from===period.to?label(period.from):`From ${label(period.from)} To ${label(period.to)}`:"All dates";
 }
+/** Label a specific calendar day relative to today, without assigning a range to it. */
+export function dashboardDayLabel(day:string,today:string) {
+  if (!day || !today) return "Date";
+  if (day === today) return "Today";
+  if (day === shiftDate(today,-1)) return "Yesterday";
+  if (day < today) return "Past Today";
+  return "Future date";
+}
+/** Compact caption and a single, fully dated interval for the dashboard control. */
+export function dashboardRangeCaption(range:TransactionRange,today:string) {
+  if (range === "custom") return "Custom range";
+  if (range === "this-month") return "Current month";
+  if (range === "last-month") return "Last month";
+  return dateRangeOptions(today).find(([key])=>key===range)?.[1].replace(/ \(.*\)$/, "") ?? "Selected range";
+}
+export function dashboardDateSpan(window:DateWindow) {
+  const format=(day:string)=>new Date(day+"T00:00:00Z").toLocaleDateString("en-GB",{weekday:"short",day:"2-digit",month:"short",year:"numeric",timeZone:"UTC"});
+  return `${format(window.from)} - ${format(window.to)}`;
+}
 /** Move by the selected period, preserving full calendar months and custom lengths. */
 export function moveDateRange(range:TransactionRange,date:string,end:string,direction:number):{range:TransactionRange;date:string;end:string} {
   const period=transactionWindow(range,date,end);

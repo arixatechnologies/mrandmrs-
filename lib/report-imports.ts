@@ -21,9 +21,9 @@ export function buildReportImport(kind: ReportImportKind, rows: string[][], coll
   if (kind === "clients") return importRecords(kind, rows, collections.clients);
   if (kind === "staff") return importRecords(kind, rows, collections.staff);
   if (kind === "products" || kind === "services") return importCatalogue(kind, rows, collections[kind]);
-  if (rows.length < 2 || rows.length > 5001) throw new Error("Choose a CSV with headers and between 1 and 5000 records.");
+  if (rows.length < 2 || rows.length > 5001) throw new Error("Choose a workbook with headers and between 1 and 5000 records.");
   const headers = rows[0].map(value => value.trim().toLowerCase());
-  if (new Set(headers).size !== headers.length) throw new Error("CSV headers must be unique.");
+  if (new Set(headers).size !== headers.length) throw new Error("Workbook headers must be unique.");
   const required = reportImportColumns[kind].filter(field => !["notes", "location", "status"].includes(field));
   if (required.some(field => !headers.includes(field.toLowerCase()))) throw new Error("Use the import template. Required columns: " + required.join(", "));
   let id = nextId(kind === "appointments" ? collections.appointments : collections.reportEntries);

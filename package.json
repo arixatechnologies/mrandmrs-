@@ -9,7 +9,7 @@
     "prestart": "node scripts/ensure-local-postgres.mjs production",
     "start": "next start",
     "lint": "eslint",
-    "test": "node --import tsx --test lib/operational-settings.test.ts lib/notification-settings.test.ts lib/automation-rules.test.ts lib/appointment-calendar.test.ts lib/booking-settings.test.ts lib/appointment-editor.test.ts lib/date-range.test.ts lib/staff-access.test.ts lib/sales-appointment-reports.test.ts lib/client-operational-reports.test.ts lib/reference-reports.test.ts lib/whatsapp-campaigns.test.ts lib/lead-filters.test.ts lib/client-list.test.ts lib/daily-status-report.test.ts lib/excel-download.test.ts lib/tax-report.test.ts lib/cart-items.test.ts lib/business-profiles.test.ts lib/connectivity.test.ts lib/dashboard-charts.test.ts lib/database-errors.test.ts lib/management-records.test.ts lib/gift-cards.test.ts lib/multi-location.test.ts lib/prepaid.test.ts lib/quick-sale.test.ts lib/report-imports.test.ts lib/service-categories.test.ts lib/service-details.test.ts lib/staff-policies.test.ts lib/staff-schedule.test.ts lib/staff-shifts.test.ts lib/transactions.test.ts lib/loyalty.test.ts lib/invoice-receipts.test.ts lib/advanced-marketing.test.ts",
+    "test": "node --import tsx --test lib/operational-settings.test.ts lib/notification-settings.test.ts lib/automation-rules.test.ts lib/appointment-calendar.test.ts lib/booking-settings.test.ts lib/appointment-editor.test.ts lib/date-range.test.ts lib/staff-access.test.ts lib/sales-appointment-reports.test.ts lib/client-operational-reports.test.ts lib/reference-reports.test.ts lib/whatsapp-campaigns.test.ts lib/lead-filters.test.ts lib/client-list.test.ts lib/daily-status-report.test.ts lib/excel-download.test.ts lib/spreadsheet.test.ts lib/tax-report.test.ts lib/cart-items.test.ts lib/business-profiles.test.ts lib/connectivity.test.ts lib/dashboard-charts.test.ts lib/database-errors.test.ts lib/management-records.test.ts lib/gift-cards.test.ts lib/multi-location.test.ts lib/prepaid.test.ts lib/quick-sale.test.ts lib/report-imports.test.ts lib/service-categories.test.ts lib/service-details.test.ts lib/staff-policies.test.ts lib/staff-schedule.test.ts lib/staff-shifts.test.ts lib/transactions.test.ts lib/loyalty.test.ts lib/invoice-receipts.test.ts lib/advanced-marketing.test.ts",
     "db:generate": "prisma generate",
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
@@ -47,6 +47,7 @@
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
+    "read-excel-file": "^9.3.32",
     "zod": "^4.6.7"
   },
   "overrides": {

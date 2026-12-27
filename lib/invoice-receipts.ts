@@ -3,14 +3,15 @@ import type { BusinessProfile } from "./business-profiles";
 import type { WorkspaceSnapshotData } from "./workspace-snapshot";
 import type { Client } from "./workspace-data";
 import { paymentMethodLabel } from "./operational-settings";
+import { invoiceDiscountLabel, type InvoiceDiscount } from "./invoice-discount";
 
 export type ReceiptDocument = {
   business: {name:string;address:string;phone:string;email:string;logo?:string;headerArtwork?:"aniq"};
   invoice:string;createdAt:string;customer:string;
   customerPhone?:string;paymentMethod?:string;paidAt?:string;
   payments?:{method:string;amount:number;recordedAt:string}[];
-  lines:{name:string;quantity:number;price:number;amount:number;staff?:string}[];
-  subtotal:number;discount:number;tax:number;tips:number;charges:number;roundOff:number;
+  lines:{name:string;quantity:number;price:number;amount:number;staff?:string;discount?:InvoiceDiscount}[];
+  subtotal:number;discount:number;invoiceDiscount?:InvoiceDiscount;paymentStatus?:"Paid"|"Partial"|"Unpaid";tax:number;tips:number;charges:number;roundOff:number;
   total:number;paid:number;outstanding:number;gstNumber:string;footer:string[];
 };
 export function maskedReceiptPhone(value?:string) {
@@ -30,6 +31,7 @@ export function receiptWithCustomerPhone(document:ReceiptDocument,phone?:string)
   const customerPhone=receiptDisplayPhone(phone);
   return customerPhone?{...document,customerPhone}:document;
 }
+export function receiptTotalDisplay(receipt:ReceiptDocument,label:string,value:number) {return label==="Discount"?invoiceDiscountLabel(value,receipt.invoiceDiscount,receiptMoney):receiptMoney(value);}
 export const receiptMoney=(value:number)=>"₹"+value.toLocaleString("en-IN",{minimumFractionDigits:2,maximumFractionDigits:2});
 export const invoiceHeaderImage="/invoice-header.png";
 export const receiptInvoiceScale=(value:string)=>Math.max(.6,Math.min(1,14/value.length));
@@ -81,8 +83,8 @@ export function receiptDocument(record:Transaction,data:WorkspaceSnapshotData,bu
     paymentMethod:[...new Set(record.payments.map(payment=>paymentMethodLabel(payment.method)))].join(" + ")||paymentMethodLabel(record.method),
     paidAt:record.payments.at(-1)?.recordedAt??record.createdAt,
     payments:record.payments.map(payment=>({...payment,method:paymentMethodLabel(payment.method)})),
-    lines:record.lines.map(line=>({name:line.name,quantity:line.quantity,price:line.price,amount:Math.round(line.price*line.quantity*100)/100,staff:line.staffName||record.staff||"—"})),
-    subtotal:record.subtotal,discount:record.discount,tax:record.tax,tips:record.tips,charges:record.charges,roundOff:record.roundOff??0,
+    lines:record.lines.map(line=>({name:line.name,quantity:line.quantity,price:line.price,amount:Math.round(line.price*line.quantity*100)/100,staff:line.staffName||record.staff||"—",...(line.lineDiscount&&line.lineDiscountUnit?{discount:{unit:line.lineDiscountUnit,value:line.lineDiscount}}:{})})),
+    subtotal:record.subtotal,discount:record.discount,...(record.invoiceDiscount?{invoiceDiscount:record.invoiceDiscount}:{}),paymentStatus:record.paymentStatus,tax:record.tax,tips:record.tips,charges:record.charges,roundOff:record.roundOff??0,
     total:record.total,paid:record.paid,outstanding:record.outstanding,gstNumber:record.gstNumber??"",footer:record.invoiceFooter??[],
   };
 }

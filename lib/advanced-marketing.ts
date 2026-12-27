@@ -59,7 +59,7 @@ export function marketingCandidates(data:WorkspaceSnapshotData,config:MarketingC
  const plans=(data["arixa-data:discounts"]??[]) as ManagedPlan[],appointments=(data["arixa-data:appointments"]??[]) as Appointment[];
  const results:MarketingCandidate[]=[];
  for(const client of clients){
-  const phone=receiptPhone(client.phone);if(!phone||client.marketingWhatsAppNotification!==true||suppressed.has(phone))continue;
+  const phone=receiptPhone(client.phone);if(client.importedPhoneUnverified===true||!phone||client.marketingWhatsAppNotification!==true||suppressed.has(phone))continue;
   const visits=clientServiceVisits(client,data,today);
   for(const rule of config.rules){
    if(!rule.enabled||!eligible(client,rule.audience))continue;

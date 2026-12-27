@@ -10,6 +10,10 @@ test("SMS recipient segments require SMS consent, exclude leads and combine dupl
   assert.deepEqual(smsSegmentRecipients(clients,["All clients","Active clients"]).map(row=>row.phone),["9876543210","9876543212"]);
   assert.equal(smsSegmentRecipients(clients,["Active clients"]).length,1);assert.equal(smsSegmentRecipients(clients,[]).length,0);
 });
+test("unverified imported numbers are excluded from SMS and WhatsApp campaigns",()=>{
+  const clients:Client[]=[{id:1,name:'Unverified',phone:'00919876543210',segment:'active',lastVisit:'Never',importedPhoneUnverified:true,marketingNotification:true,marketingWhatsAppNotification:true}];
+  assert.deepEqual(smsSegmentRecipients(clients,['All clients']),[]);assert.deepEqual(campaignRecipients(clients,'All clients'),[]);
+});
 test("SMS CSV import validates every row and explicit consent before accepting unique contacts",()=>{
   assert.equal(smsPhone("+91 (98765) 43210"),"9876543210");assert.equal(smsPhone("00919876543210"),"9876543210");
   assert.deepEqual(importSmsContacts([["name","phone","consent"],["One","9876543210","true"],["Duplicate","+91 9876543210","yes"]]),[{name:"One",phone:"9876543210",consent:true}]);

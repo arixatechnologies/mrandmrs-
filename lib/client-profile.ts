@@ -25,12 +25,17 @@ export function clientProfileActivity(client:Client,transactions:Transaction[],a
 export function updateClientProfile(current:Client[],id:number,values:EntryValues) {
   const original=current.find(row=>row.id===id&&row.archived!==true);
   if(!original)throw new Error('This client is no longer available. Close the profile and refresh the client list.');
-  const record={...original,...clientRecord({...values,createdAt:original.createdAt??''},id,original.lastVisit)};
+  const updated=clientRecord({...values,createdAt:original.createdAt??''},id,original.lastVisit,{allowUnverifiedPhone:original.importedPhoneUnverified===true&&String(values.phone??'').trim()===original.phone});
+  const record={...original,...updated,...(original.importedPhoneUnverified?{importedPhoneUnverified:updated.importedPhoneUnverified===true}:{})};
   if(current.some(row=>row.id!==id&&phoneKey(row.phone)===phoneKey(record.phone)))throw new Error('A client with this mobile number already exists.');
   return current.map(row=>row.id===id?record:row);
 }
 // Keep IDs and historical relationships; remove eligibility for new sales and messages.
 export function archiveClientProfile(current:Client[],id:number) {
-  if(!current.some(row=>row.id===id&&row.archived!==true))throw new Error('This client has already been deleted. Refresh the client list.');
-  return current.map(row=>row.id!==id?row:{...row,archived:true,appointmentNotification:false,appointmentWhatsAppNotification:false,appointmentEmailNotification:false,marketingNotification:false,marketingWhatsAppNotification:false,marketingEmailNotification:false,invoiceWhatsAppNotification:false});
+  return archiveClientProfiles(current,[id]);
+}
+export function archiveClientProfiles(current:Client[],ids:readonly number[]) {
+  const selected=new Set(ids), active=new Set(current.filter(row=>row.archived!==true).map(row=>row.id));
+  if(!selected.size||selected.size!==ids.length||ids.some(id=>!Number.isSafeInteger(id)||id<1||!active.has(id)))throw new Error('A selected client has already been deleted or is unavailable. Refresh the client list.');
+  return current.map(row=>!selected.has(row.id)?row:{...row,archived:true,appointmentNotification:false,appointmentWhatsAppNotification:false,appointmentEmailNotification:false,marketingNotification:false,marketingWhatsAppNotification:false,marketingEmailNotification:false,invoiceWhatsAppNotification:false});
 }

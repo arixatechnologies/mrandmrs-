@@ -1,4 +1,7 @@
 .dashboard-analytics { display:grid; gap:26px; min-width:0; }
+.chart-hover-tooltip { position:absolute; z-index:5; top:10px; left:50%; transform:translateX(-50%); width:max-content; max-width:calc(100% - 12px); padding:7px 10px; border-radius:5px; background:#ee8d2c; color:#fff; font-size:13px; font-weight:600; line-height:1.35; text-align:center; overflow-wrap:anywhere; pointer-events:none; box-shadow:0 2px 6px #172b4626; }
+.client-breakdown,.client-monthly-chart>div,.revenue-report-plot { position:relative; }
+.client-slice-percentage,.client-donut-title,.client-donut-value { pointer-events:none; }
 .analytics-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:28px; }
 .dashboard-analytics-card { min-width:0; overflow:hidden; border:1px solid #d5d7df; border-radius:8px; background:#fff; }
 .dashboard-analytics-card>header { display:flex; align-items:center; flex-wrap:wrap; gap:12px; min-height:58px; padding:16px 25px; border-bottom:1px solid #dedee4; }

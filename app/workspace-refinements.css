@@ -1,0 +1,80 @@
+/* Focused refinements for memberships, client records and the appointment workspace. */
+.invoice-discount-unit { display:flex; gap:8px; margin-top:14px; }
+.invoice-discount-unit button { padding:9px 16px; border:1px solid #cfd5df; border-radius:6px; background:#fff; color:#172b46; }
+.invoice-discount-unit button[aria-pressed=true] { background:#eeebff; border-color:#6851ff; color:#5133ce; }
+.transactions-table a.transaction-view { display:inline-flex; align-items:center; justify-content:center; text-decoration:none; }
+.transactions-table a.transaction-invoice-link { text-decoration:none; }
+.checkout-item-discount { display:block; color:#43516b; font-size:12px; }
+.invoice-bill-item-discount { display:block; font-size:.6em; font-weight:400; color:#34415a; margin-block:.3em; }
+.membership-editor { width:min(1000px,calc(100vw - 28px)); }
+.membership-editor .entry-body { padding:22px; }
+.membership-editor-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px 22px; }
+.membership-editor-fields label { display:grid; gap:6px; min-width:0; font-size:14px; }
+.membership-editor-fields input,.membership-editor-fields select,.membership-editor-fields textarea { width:100%; min-width:0; min-height:40px; border:1px solid #cfd5df; border-radius:6px; padding:8px 10px; font:inherit; background:#fff; }
+.membership-editor-fields textarea { min-height:72px; resize:vertical; }
+.membership-full { grid-column:1/-1; }
+.membership-benefit-toolbar { display:flex; align-items:center; flex-wrap:wrap; gap:12px; margin:24px 0 12px; }
+.membership-benefit-toolbar [role=tablist] { display:flex; border-bottom:1px solid #dfe3e9; }
+.membership-benefit-toolbar [role=tab] { padding:9px 16px; border:0; border-bottom:2px solid transparent; background:#fff; color:#53627a; }
+.membership-benefit-toolbar [role=tab][aria-selected=true] { border-color:#6851ff; color:#6851ff; }
+.membership-benefit-toolbar>label { display:flex; align-items:center; gap:7px; border:1px solid #cfd5df; border-radius:6px; padding:6px 10px; margin-left:auto; }
+.membership-benefit-toolbar input { width:150px; min-width:0; border:0; outline:0; font:inherit; }
+.membership-benefit-toolbar>span { font-size:12px; color:#53627a; }
+.membership-benefit-table { max-height:340px; overflow:auto; border:1px solid #dce1e9; border-radius:6px; }
+.membership-benefit-table table { width:100%; min-width:650px; border-collapse:collapse; font-size:13px; }
+.membership-benefit-table th { position:sticky; top:0; background:#f6f7fb; z-index:1; }
+.membership-benefit-table :is(th,td) { padding:10px; border-bottom:1px solid #e2e6ed; text-align:left; }
+.membership-benefit-table :is(th,td):first-child { width:36px; }
+.membership-benefit-table td small { display:block; color:#53627a; margin-top:3px; }
+.membership-benefit-table td input[type=number] { width:96px; border:1px solid #cfd5df; border-radius:5px; padding:7px; }
+.membership-benefit-table td:nth-child(3),.membership-benefit-table td:last-child { white-space:nowrap; }
+.membership-editor input[type=checkbox] { accent-color:#6851ff; }
+.shell .main .client-reference-list .clients-heading { min-height:60px; padding:9px 16px; }
+.shell .main .client-reference-list .clients-heading :is(.data-options-trigger,.clients-add) { min-height:36px; height:36px; min-width:0; padding:7px 14px; font-size:14px; }
+.shell .main .client-reference-list .client-tabs { min-height:46px; }
+.shell .main .client-reference-list .client-tabs button { font-size:14px; }
+.shell .main .client-reference-list .client-segment-cards { gap:14px; margin:18px 16px; width:calc(100% - 32px); }
+.shell .main .client-reference-list .client-segment-card { min-height:86px; grid-template-columns:34px max-content; grid-template-rows:32px 24px; row-gap:6px; padding:10px; }
+.shell .main .client-reference-list .client-segment-card>span { width:32px; height:32px; border-radius:6px; }
+.shell .main .client-reference-list .client-segment-card>span svg { width:20px; height:20px; }
+.shell .main .client-reference-list .client-segment-card>b { font-size:14px; }
+.shell .main .client-reference-list .client-segment-card>small { font-size:22px; line-height:24px; }
+.shell .main .client-reference-list .client-filters { min-height:86px; gap:16px; padding:12px 16px; grid-template-columns:minmax(200px,1.4fr) minmax(140px,.8fr) minmax(260px,1.2fr) auto; }
+.shell .main .client-reference-list .client-filters>.client-search { height:38px; min-height:38px; border-radius:6px; }
+.shell .main .client-reference-list .client-filters>.client-search input { height:36px; font-size:14px; }
+.shell .main .client-reference-list :is(.client-advanced-filter select,.client-date-range,.client-filter-button,.client-reset) { height:38px; min-height:38px; font-size:14px; }
+.shell .main .client-reference-list .client-filter-actions { height:38px; width:124px; }
+.shell .main .client-reference-list .client-filter-button { min-width:74px; padding:0 12px; }
+.shell .main .client-reference-list .client-reset { width:38px; min-width:38px; flex-shrink:0; padding:0; }
+.shell .main .client-reference-list .client-date-range input { height:36px; min-width:0; font-size:13px; }
+.shell .main .client-reference-list .client-date-range input::-webkit-calendar-picker-indicator { width:16px; height:16px; padding:10px; background-size:16px; }
+.shell .main .client-reference-list .client-records-table td { height:48px; color:#293c55; font-weight:500; padding-top:11px; padding-bottom:11px; }
+.shell .main .client-reference-list .client-records-table :is(.client-name-button,time) { color:#20334c; font-weight:500; }
+.shell .main .client-reference-list .client-records-table small { color:#53627a; }
+.shell .main .client-reference-list .wish-filters { padding:12px 16px; gap:16px; }
+.shell .main .client-reference-list .wish-filters :is(select,button) { height:38px; min-height:38px; font-size:14px; }
+.shell .main .client-reference-list .wish-table td { color:#293c55; font-weight:500; padding:11px 12px; }
+.easy-appointments .appointment-workspace-heading { display:flex; flex-shrink:0; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:14px; padding:18px 0 12px; }
+.easy-appointments .appointment-workspace-heading h1 { margin:0 0 4px; font-size:22px; }
+.easy-appointments .appointment-workspace-heading p { margin:0; font-size:13px; color:#53627a; }
+.appointment-day-summary { display:flex; flex-wrap:wrap; gap:10px; }
+.appointment-day-summary>span { display:flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid #dfe4ed; border-radius:8px; background:#f8f9fc; font-size:12px; color:#53627a; }
+.appointment-day-summary strong { font-size:18px; color:#172b46; }
+.easy-appointments .appointments-toolbar { flex-wrap:wrap; flex-direction:row; padding:12px; margin-bottom:14px; border:1px solid #dce2eb; border-radius:10px; background:#f8f9fc; }
+.easy-appointments .appointments-actions { flex:1 1 800px; flex-wrap:wrap; }
+.easy-appointments .appointment-add { display:flex; align-items:center; justify-content:center; gap:6px; width:auto; height:40px; padding:0 12px; border-radius:6px; font-size:13px; white-space:nowrap; }
+.easy-appointments .appointment-block-time { display:flex; align-items:center; justify-content:center; gap:6px; width:auto; height:40px; padding:0 10px; border-radius:6px; font-size:13px; white-space:nowrap; }
+.easy-appointments .calendar-staff-filter>[role=combobox],.easy-appointments .appointment-date { height:40px; border-radius:6px; }
+.easy-appointments .appointment-date input { height:38px; }
+.easy-appointments .day-strip { gap:5px; }
+.easy-appointments .day-strip button { width:39px; height:42px; border-radius:6px; }
+.easy-appointments .day-strip b { font-size:15px; }
+.easy-appointments .day-strip small { font-size:10px; }
+.easy-appointments .appointment-view-tabs button { min-width:60px; height:36px; padding:0 10px; font-size:13px; }
+.easy-appointments .appointment-view-tabs button.selected { background:#eeebff; color:#5636d2; font-weight:600; }
+.easy-appointments .appointment-schedule { border-radius:10px; min-height:280px; }
+.easy-appointments .schedule-header { background:#f6f7fc; }
+.easy-appointments .appointment-list-view { border:1px solid #dce2eb; border-radius:10px; overflow:auto; }
+.easy-appointments .appointment-list>article { margin:8px 12px; padding:14px; border:1px solid #e0e5ed; border-left:3px solid #6851ff; border-radius:7px; background:#fff; }
+@media(max-width:1100px) { .shell .main .client-reference-list .client-filters { grid-template-columns:repeat(2,minmax(0,1fr)); }.easy-appointments .appointments-toolbar { flex-direction:column; align-items:stretch; }.easy-appointments .appointments-actions { flex:0 1 auto; width:100%; }.easy-appointments .calendar-toolbar-views { align-self:flex-start; max-width:100%; } }
+@media(max-width:600px) { .membership-editor-fields { grid-template-columns:minmax(0,1fr); }.membership-benefit-toolbar>label { margin-left:0; }.shell .main .client-reference-list .client-filters { grid-template-columns:minmax(0,1fr); }.shell .main .client-reference-list .client-segment-cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }.easy-appointments { padding-inline:10px; }.appointment-day-summary>span { padding:6px 8px; }.easy-appointments .appointment-list>article { margin:8px; } }

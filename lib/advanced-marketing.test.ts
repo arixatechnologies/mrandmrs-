@@ -31,6 +31,7 @@ test("audiences and marketing consent are independent of invoice/appointment per
  assert.equal(candidates({...data(),"arixa-data:clients":[{...client,segment:"inactive"}]},{...config,rules:[{...rule,audience:"inactive"}]}).length,1);
  assert.equal(candidates(undefined,{...config,enabled:false}).length,0);
  assert.equal(candidates({...data(),"arixa-data:channelSettings":[{id:"whatsapp",inactive:true}]}).length,0,"The existing WhatsApp account pause also stops marketing");
+ assert.equal(candidates({...data(),"arixa-data:clients":[{...client,importedPhoneUnverified:true}]}).length,0,"Unverified imported phone numbers cannot receive marketing");
  assert.equal(marketingCandidates(data(),config,new Date("2026-12-22T05:30:00Z"),[],new Set(),new Date("2026-12-23T05:30:00Z")).length,0,"No catch-up burst for due dates before activation");
 });
 test("completed appointments count as visits and a relevant upcoming booking suppresses a reminder",()=>{

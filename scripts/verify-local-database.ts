@@ -95,7 +95,7 @@ try {
   if(process.argv.includes("--settings")) {
     data["arixa-data:staff"].push({ id: 2, name: "QA Access Requested", mobile: "9876543211", email: "qa-staff@example.invalid", active: false, loginAccessRequested: true });
   }
-  if(process.argv.includes("--cart")||process.argv.includes("--layout")) {
+  if(process.argv.includes("--cart")||process.argv.includes("--layout")||process.argv.includes("--checkout-refinements")) {
     data["arixa-data:products"]=referenceProducts.map((product,index)=>({...product,id:1000+index}));
     data["arixa-data:packages"]=referencePackages.map((plan,index)=>({...plan,id:1000+index}));
     data["arixa-data:services"]=mergeReferenceServices([]).services;
@@ -162,6 +162,8 @@ try {
       const value=previous?[400000,350000,500000][index]:[550000,600000,499800][index];
       data["arixa-checkout-transactions"].push(createTransaction({...sale,idempotencyKey:prefix+"-revenue-"+month,lines:[{id:"service-1",name:"QA Haircut",category:"Hair",duration:"30 mins",price:value,original:value,quantity:1}],subtotal:value,total:value,paid:value},data["arixa-checkout-transactions"].length+1,new Date(month+"-02T05:30:00Z")));
     }
+    const olderMonth=new Date(Date.UTC(date.getUTCFullYear()-2,date.getUTCMonth(),1)).toISOString().slice(0,7),value=240000;
+    data["arixa-checkout-transactions"].push(createTransaction({...sale,idempotencyKey:prefix+"-revenue-older",lines:[{id:"service-1",name:"QA Haircut",category:"Hair",duration:"30 mins",price:value,original:value,quantity:1}],subtotal:value,total:value,paid:value},data["arixa-checkout-transactions"].length+1,new Date(olderMonth+"-02T05:30:00Z")));
   }
   data["arixa-checkout-drafts"] = [{ ...sale, id: prefix + "-draft", createdAt: new Date().toISOString() }];
   const save = await request("/api/workspace", cookie, "PUT", { revision: workspace.revision, data });

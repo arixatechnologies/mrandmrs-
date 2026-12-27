@@ -24,8 +24,10 @@ import { cartTotals, type CartItemAdjustments } from "@/lib/cart-items";
 import { useCheckoutLeaveGuard } from "./checkout-navigation-guard";
 import { FormattedDateInput } from "./formatted-date-input";
 import { posSettings, checkoutTaxRate, invoiceRounding } from "@/lib/operational-settings";
+import { filterCheckoutServices } from "@/lib/checkout-service-search";
+import { invoiceDiscountAmount, invoiceDiscountLabel, type InvoiceDiscount } from "@/lib/invoice-discount";
 
-type CatalogueItem = { id: string; name: string; duration: string; category: string; price: number; original: number; validFor?: string; sessions?: string; prepaid?: PrepaidDetails; giftCard?: GiftCardIssue; giftCardTemplate?: GiftCardDefinition; audience?: string; hsnCode?: string; taxRate?: number } & CartItemAdjustments;
+type CatalogueItem = { membership?:import("@/lib/memberships").MembershipDefinition;description?:string; id: string; name: string; duration: string; category: string; price: number; original: number; validFor?: string; sessions?: string; prepaid?: PrepaidDetails; giftCard?: GiftCardIssue; giftCardTemplate?: GiftCardDefinition; audience?: string; hsnCode?: string; taxRate?: number } & CartItemAdjustments;
 type CartEntry = { item: CatalogueItem; quantity: number };
 type AdjustmentKind = "discount" | "tips" | "charges" | "notes";
 type CheckoutVariant = "services" | "products" | "memberships" | "packages" | "gift-cards";
@@ -44,7 +46,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   const formatPrice = isPackages ? formatCompactINR : formatINR;
   const isGiftCards = variant === "gift-cards";
   const [sharedServices]=useWorkspaceData("services");const [sharedProducts]=useWorkspaceData("products");const [sharedMemberships]=useWorkspaceData("memberships");const [sharedPackages]=useWorkspaceData("packages");const [sharedGiftCards,setSharedGiftCards]=useWorkspaceData("gift-cards");const [discounts]=useWorkspaceData("discounts");const [staff]=useWorkspaceData("staff");const transactions=useTransactions();const [selectedStaff,setSelectedStaff]=useState("");
-  const catalogue:CatalogueItem[]=isProducts?sharedProducts.map(item=>({id:"product-"+item.id,name:item.name,price:item.price,original:item.price,category:"Product",duration:item.stock==="Unlimited"?"Unlimited Stock":availableStock(item,transactions)+" in stock",taxRate:item.taxRate??0})):isMemberships||isPackages||isGiftCards?(isMemberships?sharedMemberships:isPackages?sharedPackages:sharedGiftCards).filter(item=>item.active).map(item=>({id:(isMemberships?"membership-":isPackages?"package-":"gift-")+item.id,name:item.name,price:item.value,original:item.originalValue??item.value,category:isMemberships?"memberships":isPackages?"packages":"gift-cards",duration:item.validity,validFor:item.services,sessions:item.services,taxRate:0,...(isGiftCards?{giftCardTemplate:giftCardForPlan(item)}:{})})):sharedServices.map(item=>({id:"service-"+item.id,name:item.name,price:serviceSalePrice(item),original:item.price,category:item.category,audience:item.audience,hsnCode:item.hsnCode,duration:item.duration+" mins",taxRate:item.taxRate??0}));
+  const catalogue:CatalogueItem[]=isProducts?sharedProducts.map(item=>({id:"product-"+item.id,name:item.name,price:item.price,original:item.price,category:"Product",duration:item.stock==="Unlimited"?"Unlimited Stock":availableStock(item,transactions)+" in stock",taxRate:item.taxRate??0})):isMemberships||isPackages||isGiftCards?(isMemberships?sharedMemberships:isPackages?sharedPackages:sharedGiftCards).filter(item=>item.active).map(item=>({id:(isMemberships?"membership-":isPackages?"package-":"gift-")+item.id,name:item.name,price:item.value,original:item.originalValue??item.value,category:isMemberships?"memberships":isPackages?"packages":"gift-cards",duration:item.validity,validFor:item.services,sessions:item.services,taxRate:isMemberships?item.membership?.taxRate??0:0,...(isMemberships?{membership:item.membership,description:item.membership?.description}:{}),...(isGiftCards?{giftCardTemplate:giftCardForPlan(item)}:{})})):sharedServices.map(item=>({id:"service-"+item.id,name:item.name,price:serviceSalePrice(item),original:item.price,category:item.category,audience:item.audience,hsnCode:item.hsnCode,duration:item.duration+" mins",taxRate:item.taxRate??0}));
   const [query, setQuery] = useState("");
   const [cart, setCart] = useState<CartEntry[]>([]);
   const [editingCartId, setEditingCartId] = useState<string|null>(null);
@@ -54,6 +56,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   const [customer, setCustomer] = useState<{name:string;phone:string}|null>(null);
   const [pickerOpen, setPickerOpen] = useState(false);
   const [discount, setDiscount] = useState(0);
+  const [invoiceDiscount,setInvoiceDiscount]=useState<InvoiceDiscount|undefined>();
   const [tips, setTips] = useState(0);
   const [charges, setCharges] = useState(0);
   const [note, setNote] = useState("");
@@ -98,18 +101,20 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
       setCustomItemOpen(false);
       setCart(draft.lines.map(({ quantity, ...item }) => ({ item, quantity })));
       setCustomer(draft.customer);setSelectedStaff(draft.staff??"");
-      setDiscount(draft.discount); setTips(draft.tips); setCharges(draft.charges); setNote(draft.note); setActiveDraftId(draft.id);
+      setDiscount(draft.discount); setInvoiceDiscount(draft.invoiceDiscount); setTips(draft.tips); setCharges(draft.charges); setNote(draft.note); setActiveDraftId(draft.id);
       setToast("Draft loaded. Continue editing or complete the checkout.");
     }, 0);
     return () => window.clearTimeout(timer);
   }, [draftRoute, openCustomItem, openPrepaid]);
-  const filtered = useMemo(() => variant === "services" ? catalogue : catalogue.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()) || item.price.toString().includes(query)), [catalogue, query, variant]);
+  const filtered = useMemo(() => variant === "services" ? filterCheckoutServices(catalogue, query) : catalogue.filter((item) => item.name.toLowerCase().includes(query.toLowerCase()) || item.price.toString().includes(query)), [catalogue, query, variant]);
   const [configuration] = useWorkspaceData("operationalSettings");
   const settings = posSettings(configuration);
   const checkoutLines = cart.map(entry=>({...entry.item,quantity:entry.quantity,taxRate:checkoutTaxRate(entry.item.taxRate,settings)}));
-  const computedTotals = cartTotals(checkoutLines,discount,tips,charges);
+  const lineSubtotal=cartTotals(checkoutLines).subtotal;
+  const computedTotals = cartTotals(checkoutLines,invoiceDiscountAmount(lineSubtotal,invoiceDiscount,discount),tips,charges);
   const subtotal = computedTotals.subtotal;
   const appliedDiscount=computedTotals.appliedDiscount;
+  const itemDiscounts=cart.filter(entry=>entry.item.original>entry.item.price);
   const tax=computedTotals.tax;
   const rounding = invoiceRounding(computedTotals.grand, settings);
   const total = Math.round((computedTotals.grand + rounding) * 100) / 100;
@@ -131,13 +136,13 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   });};
   const changeQuantity = (id: string, quantity: number) => setCart(current => current.map(entry => entry.item.id === id ? {...entry, quantity} : entry));
   const stockForItem = (id: string) => { const product=sharedProducts.find(product=>id===`product-${product.id}`);return product?availableStock(product,transactions):Infinity; };
-  const resetSale = () => { setCart([]); setCustomer(null); setDiscount(0); setTips(0); setCharges(0); setNote(""); setActiveDraftId(null); };
+  const resetSale = () => { setCart([]); setCustomer(null); setDiscount(0); setInvoiceDiscount(undefined); setTips(0); setCharges(0); setNote(""); setActiveDraftId(null); };
   useCheckoutLeaveGuard(hasCart,resetSale);
   const finish = ({ method, paid, cashierId, cashierName, whatsappReceiptConsent }: { method: PaymentMethod; paid: number; cashierId?: number; cashierName?: string; whatsappReceiptConsent?:boolean }) => {
     if (!hasCart) return false;
     try {
       paymentKey.current ??= activeDraftId ?? crypto.randomUUID();
-      recordCheckoutTransaction({ idempotencyKey: paymentKey.current, route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, tips, charges, note, subtotal, tax, total, roundOff:rounding, invoiceFooter:[settings.footer1,settings.footer2], gstNumber:settings.gstRegistered?settings.gstNumber:undefined, cashierId, cashierName, method, paid, saleDate:checkoutDate,staff:selectedStaff||tipStaff||"—", ...(whatsappReceiptConsent!==undefined?{whatsappReceiptConsent}:{}) });
+      recordCheckoutTransaction({ idempotencyKey: paymentKey.current, route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, invoiceDiscount, tips, charges, note, subtotal, tax, total, roundOff:rounding, invoiceFooter:[settings.footer1,settings.footer2], gstNumber:settings.gstRegistered?settings.gstNumber:undefined, cashierId, cashierName, method, paid, saleDate:checkoutDate,staff:selectedStaff||tipStaff||"—", ...(whatsappReceiptConsent!==undefined?{whatsappReceiptConsent}:{}) });
     } catch (error) { setToast(error instanceof Error ? error.message : "Payment could not be saved. Your cart is still available."); return false; }
     if (activeDraftId) { try { removeCheckoutDraft(activeDraftId); } catch { /* The saved transaction prevents recording the same draft twice. */ } }
     setPaymentOpen(false);
@@ -149,7 +154,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   const saveDraft = () => {
     if (!hasCart) return;
     try {
-      saveCheckoutDraft({ route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, tips, charges, note, subtotal, tax, total,roundOff:rounding,staff:selectedStaff||tipStaff,saleDate:checkoutDate }, activeDraftId);
+      saveCheckoutDraft({ route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, invoiceDiscount, tips, charges, note, subtotal, tax, total,roundOff:rounding,staff:selectedStaff||tipStaff,saleDate:checkoutDate }, activeDraftId);
     } catch {
       setToast("The draft could not be saved. Your cart is still available; check browser storage and try again.");
       return;
@@ -159,14 +164,14 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   };
   const openAdjustment = (kind: AdjustmentKind) => {
     setAdjustment(kind);
-    setAdjustmentAmount(kind === "discount" ? String(discount) : kind === "tips" ? String(tips) : kind === "charges" ? String(charges) : "");
+    setAdjustmentAmount(kind === "discount" ? String(invoiceDiscount?.value??discount) : kind === "tips" ? String(tips) : kind === "charges" ? String(charges) : "");
     setAdjustmentDetail(kind === "notes" ? note : "");
-    if (kind === "discount") { setDiscountMode("custom"); setDiscountUnit("amount"); setSelectedDiscount(""); }
+    if (kind === "discount") { setDiscountMode("custom"); setDiscountUnit(invoiceDiscount?.unit??"amount"); setSelectedDiscount(""); }
     if (kind === "tips") setTipStaff("");
     if (kind === "charges") setChargeName("");
   };
   const clearAdjustment = () => {
-    if (adjustment === "discount") setDiscount(0);
+    if (adjustment === "discount") {setDiscount(0);setInvoiceDiscount(undefined);}
     if (adjustment === "tips") setTips(0);
     if (adjustment === "charges") setCharges(0);
     if (adjustment === "notes") setNote("");
@@ -181,6 +186,10 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
         const plan=discounts.find(plan=>String(plan.id)===selectedDiscount&&plan.active);
         if(discountMode==="existing"&&(!plan||subtotal<(plan.minimum??0))){setToast("Select an active discount with a qualifying subtotal.");return;}
         const value = discountMode === "existing" ? plan!.type==="Percentage"?subtotal*plan!.value/100:plan!.value : discountUnit === "percent" ? subtotal * amount / 100 : amount;
+        const unit=discountMode==="existing"?(plan!.type==="Percentage"?"percent":"amount"):discountUnit;
+        const entered=discountMode==="existing"?plan!.value:amount;
+        if(!Number.isFinite(entered)||entered<0||unit==="percent"&&entered>100){setToast("Enter a valid discount.");return;}
+        setInvoiceDiscount({unit,value:entered});
         setDiscount(Math.round(Math.min(subtotal, value)*100)/100);
       }
       if (adjustment === "tips") setTips(amount);
@@ -254,18 +263,18 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   return <main className={`service-checkout-page ${variant === "services" ? "services-checkout-page" : ""} ${isProducts ? "product-checkout-page" : ""} ${isMemberships ? "membership-checkout-page" : ""} ${isPackages ? "package-checkout-page" : ""} ${isGiftCards ? "gift-card-checkout-page" : ""}`}>
     <section className="service-catalogue-pane">
       <header><label className="service-date"><CalendarDays size={21}/><FormattedDateInput  aria-label="Checkout date" value={dateLabel} onChange={event=>setCheckoutDate(event.target.value)}/></label></header>
-      {variant !== "services" && <div className="service-search"><Search size={25} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isProducts ? "Search Products" : isMemberships ? "Search by membership name" : "Search..."} aria-label={`Search ${noun}s`} /></div>}
-      <div className="service-list" tabIndex={variant === "services" ? 0 : undefined} role={variant === "services" ? "region" : undefined} aria-label={variant === "services" ? "Available services" : undefined}>{openCustomItem&&<button className="create-custom-item" onClick={()=>setCustomItemOpen(true)}>+ Add Custom Item</button>}{openPrepaid && <button className="create-prepaid" onClick={() => { clearPrepaid(); setPrepaidOpen(true); }}><Plus size={20} />Add Prepaid</button>}{isGiftCards && <button className="create-gift-card" onClick={() => { setEditingGiftCard(null); setGiftCardOpen(true); }}><Plus size={23} />Create Custom Gift Card</button>}{!isMemberships && !isPackages && !isGiftCards && <h2>{isProducts ? "Products list" : "Services"}</h2>}{filtered.map((item) => isMemberships ? <button key={item.id} className="service-card membership-card" onClick={() => addToCart(item)}><Star size={19} /><span className="membership-card-copy"><b>{item.name}</b><small>Length of Membership: <em>{item.duration}</em></small><small>Valid for : <em>{item.validFor}</em></small><strong>{formatPrice(item.price)}</strong></span><UserRoundCheck aria-hidden="true" /></button> : isPackages ? <button key={item.id} className="package-card" onClick={() => addToCart(item)}><Star size={19} className={item.id === "haircut-plus" ? "featured" : ""} /><span className="package-card-heading"><Layers3 size={22} /><span><b>{item.name}</b><small>Session</small></span></span><span className="package-card-price"><small>Package Price</small><strong>{formatPrice(item.price)}</strong></span><span className="package-card-discount"><s>{formatPrice(item.original)}</s><b>{formatPrice(item.original - item.price)} off</b></span><span className="package-card-detail"><small>Validity</small><b>{item.duration}</b><small>Hours</small><b>{item.sessions}</b></span></button> : <button key={item.id} className="service-card" onClick={() => addToCart(item)}><Star size={19} /><span className="service-card-copy"><b>{item.name}</b>{!isProducts && !isGiftCards && <small>{item.audience && <em>{item.audience} ? </em>}{item.category} <em>{item.duration}</em></small>}{isGiftCards && <small>{item.duration}</small>}</span><span className="service-card-price">{!isProducts && !isGiftCards && <><small>₹</small><s>{formatPrice(item.original)}</s></>}<strong>{formatPrice(item.price)}</strong>{isProducts && <small className="product-stock">{item.duration}</small>}</span></button>)}{!filtered.length && !isGiftCards && <p className="service-no-results">No {noun}s found.</p>}</div>
+      {variant === "services" || isProducts ? <label className="service-search service-search-compact"><Search size={17} aria-hidden="true"/><input type="search" value={query} onChange={event => setQuery(event.target.value)} placeholder={isProducts ? "Search products" : "Search services"} aria-label={isProducts ? "Search products" : "Search services"} /></label> : <div className="service-search"><Search size={25} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder={isMemberships ? "Search by membership name" : "Search..."} aria-label={`Search ${noun}s`} /></div>}
+      <div className="service-list" tabIndex={variant === "services" ? 0 : undefined} role={variant === "services" ? "region" : undefined} aria-label={variant === "services" ? "Available services" : undefined}>{openCustomItem&&<button className="create-custom-item" onClick={()=>setCustomItemOpen(true)}>+ Add Custom Item</button>}{openPrepaid && <button className="create-prepaid" onClick={() => { clearPrepaid(); setPrepaidOpen(true); }}><Plus size={20} />Add Prepaid</button>}{isGiftCards && <button className="create-gift-card" onClick={() => { setEditingGiftCard(null); setGiftCardOpen(true); }}><Plus size={23} />Create Custom Gift Card</button>}{!isMemberships && !isPackages && !isGiftCards && <h2>{isProducts ? "Products list" : "Services"}</h2>}{filtered.map((item) => isMemberships ? <button key={item.id} className="service-card membership-card" onClick={() => addToCart(item)}><Star size={19} /><span className="membership-card-copy"><b>{item.name}</b>{item.description&&<small>{item.description}</small>}<small>Length of Membership: <em>{item.duration}</em></small><small>Valid for : <em>{item.validFor}</em></small>{item.membership&&<small>{item.membership.discountUnit==="percent"?`${item.membership.discountValue}%`:`₹${item.membership.discountValue}`} member discount · Tax {item.taxRate}%</small>}<strong>{formatPrice(item.price)}</strong></span><UserRoundCheck aria-hidden="true" /></button> : isPackages ? <button key={item.id} className="package-card" onClick={() => addToCart(item)}><Star size={19} className={item.id === "haircut-plus" ? "featured" : ""} /><span className="package-card-heading"><Layers3 size={22} /><span><b>{item.name}</b><small>Session</small></span></span><span className="package-card-price"><small>Package Price</small><strong>{formatPrice(item.price)}</strong></span><span className="package-card-discount"><s>{formatPrice(item.original)}</s><b>{formatPrice(item.original - item.price)} off</b></span><span className="package-card-detail"><small>Validity</small><b>{item.duration}</b><small>Hours</small><b>{item.sessions}</b></span></button> : <button key={item.id} className="service-card" onClick={() => addToCart(item)}><Star size={19} /><span className="service-card-copy"><b>{item.name}</b>{!isProducts && !isGiftCards && <small>{item.audience && <em>{item.audience} ? </em>}{item.category} <em>{item.duration}</em></small>}{isGiftCards && <small>{item.duration}</small>}</span><span className="service-card-price">{!isProducts && !isGiftCards && <><small>₹</small><s>{formatPrice(item.original)}</s></>}<strong>{formatPrice(item.price)}</strong>{isProducts && <small className="product-stock">{item.duration}</small>}</span></button>)}{!filtered.length && !isGiftCards && <p className="service-no-results">No {noun}s found.</p>}</div>
     </section>
     <section className={`service-cart-pane ${pickerOpen ? "client-picking" : ""}`}>
       <header><button className="add-client-button" onClick={() => setPickerOpen(true)}><PlusCircle size={22} /><span>{customer ? customer.name : "Add Client"}</span></button>{customer&&<CheckoutClientInfo customer={customer} onChange={entry=>setCustomer(entry?{name:entry.name,phone:entry.phone}:null)}/>}</header>
-      <div className="service-cart-body">{hasCart ? <div className="service-cart-lines">{cart.map(entry => <CheckoutItemRow formatPrice={formatPrice} key={entry.item.id} name={entry.item.name} price={entry.item.price} quantity={entry.quantity} staffName={entry.item.staffName} available={stockForItem(entry.item.id)} quantityLocked={!!(entry.item.prepaid||entry.item.giftCard)} onQuantityChange={quantity=>changeQuantity(entry.item.id,quantity)} onStaff={()=>{setStaffOnly(!!(entry.item.prepaid||entry.item.giftCard));setEditingCartId(entry.item.id);}} onEdit={()=>{
+      <div className="service-cart-body">{hasCart ? <div className="service-cart-lines">{cart.map(entry => <CheckoutItemRow formatPrice={formatPrice} key={entry.item.id} name={entry.item.name} price={entry.item.price} discount={entry.item.lineDiscount&&entry.item.lineDiscountUnit?{unit:entry.item.lineDiscountUnit,value:entry.item.lineDiscount}:undefined} quantity={entry.quantity} staffName={entry.item.staffName} available={stockForItem(entry.item.id)} quantityLocked={!!(entry.item.prepaid||entry.item.giftCard)} onQuantityChange={quantity=>changeQuantity(entry.item.id,quantity)} onStaff={()=>{setStaffOnly(true);setEditingCartId(entry.item.id);}} onEdit={()=>{
         if(entry.item.prepaid){editPrepaid(entry.item);return;}
         if(entry.item.giftCard&&(entry.item.giftCard.allowCustomValues||entry.item.giftCard.useCustomCode)){setEditingGiftCard(entry.item);setGiftCardOpen(true);return;}
         setStaffOnly(!!entry.item.giftCard);setEditingCartId(entry.item.id);
       }} onRemove={()=>setCart(current=>current.filter(line=>line.item.id!==entry.item.id))}/>)}</div> : <div className="service-cart-empty"><ShoppingCart size={35}/><h1>Your cart is empty</h1><p>{emptyPrompt}</p></div>}</div>
-      <div className={`service-cart-tools ${hasCart ? "active" : "inactive"}`}><button disabled={!hasCart} onClick={() => openAdjustment("discount")}><span>%</span>Discount{discount > 0 && <b>{formatPrice(appliedDiscount)}</b>}</button><button disabled={!hasCart} onClick={() => openAdjustment("tips")}><span>₹</span>Tips{tips > 0 && <b>{formatPrice(tips)}</b>}</button><button disabled={!hasCart} onClick={() => openAdjustment("charges")}><span>+</span>Charges{charges > 0 && <b>{formatPrice(charges)}</b>}</button><button disabled={!hasCart} onClick={() => openAdjustment("notes")}><FileText size={18} />Notes{note && <b>Added</b>}</button></div>
-      <div className={`service-summary ${hasCart ? "active" : "inactive"}`}><span>Total Amount (Excl. Discount) <b>{formatPrice(subtotal+cart.reduce((sum,entry)=>sum+Math.max(0,entry.item.original-entry.item.price)*entry.quantity,0))}</b></span><span>Discount <b>{formatPrice(appliedDiscount+cart.reduce((sum,entry)=>sum+Math.max(0,entry.item.original-entry.item.price)*entry.quantity,0))}</b></span><span>Subtotal <b>{formatPrice(subtotal-appliedDiscount)}</b></span><span>Tax <b>{formatPrice(tax)}</b></span><span>Tips and charges <b>{formatPrice(tips + charges)}</b></span>{rounding!==0&&<span className="invoice-settings-roundoff">Round off <b>{formatPrice(rounding)}</b></span>}</div>
+      <div className={`service-cart-tools ${hasCart ? "active" : "inactive"}`}><button disabled={!hasCart} onClick={() => openAdjustment("discount")}><span>%</span>Discount{discount > 0 && <b>{invoiceDiscountLabel(appliedDiscount,invoiceDiscount,formatPrice)}</b>}</button><button disabled={!hasCart} onClick={() => openAdjustment("tips")}><span>₹</span>Tips{tips > 0 && <b>{formatPrice(tips)}</b>}</button><button disabled={!hasCart} onClick={() => openAdjustment("charges")}><span>+</span>Charges{charges > 0 && <b>{formatPrice(charges)}</b>}</button><button disabled={!hasCart} onClick={() => openAdjustment("notes")}><FileText size={18} />Notes{note && <b>Added</b>}</button></div>
+      <div className={`service-summary ${hasCart ? "active" : "inactive"}`}><span>Total Amount (Excl. Discount) <b>{formatPrice(subtotal+cart.reduce((sum,entry)=>sum+Math.max(0,entry.item.original-entry.item.price)*entry.quantity,0))}</b></span>{itemDiscounts.map(({item,quantity})=><span key={item.id}>Item discount · {item.name} <b>{invoiceDiscountLabel(item.lineDiscount??(item.original-item.price)*quantity,item.lineDiscount&&item.lineDiscountUnit?{unit:item.lineDiscountUnit,value:item.lineDiscount}:undefined,formatPrice)}{quantity>1&&item.lineDiscount?" each":""}</b></span>)}<span>Discount <b>{invoiceDiscountLabel(appliedDiscount,invoiceDiscount,formatPrice)}</b></span><span>Subtotal <b>{formatPrice(subtotal-appliedDiscount)}</b></span><span>Tax <b>{formatPrice(tax)}</b></span><span>Tips and charges <b>{formatPrice(tips + charges)}</b></span>{rounding!==0&&<span className="invoice-settings-roundoff">Round off <b>{formatPrice(rounding)}</b></span>}</div>
       {pickerOpen && <CustomerPicker inline onWalkIn={() => setCustomer(null)} onClose={() => setPickerOpen(false)} onChoose={entry => setCustomer({ name: entry.name, phone: entry.phone })} />}
       <footer><button disabled={!hasCart} onClick={saveDraft}>Save as Draft</button><button disabled={!hasCart} onClick={resetSale}>Cancel</button><button className="service-total-button" disabled={!hasCart} onClick={() => {if(!customer){setToast("Add or select a client before recording payment.");setPickerOpen(true);return;}setPaymentOpen(true);}}>Total Amount <strong>{formatPrice(total)}</strong><span className="checkout-payment-arrow" aria-hidden="true"><ChevronRight size={16} strokeWidth={2.5} /></span></button></footer>
     </section>

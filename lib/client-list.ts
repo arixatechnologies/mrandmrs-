@@ -20,7 +20,8 @@ export function clientListRows(clients: readonly Client[], transactions: Transac
   }
   return clients.map(client => {
     const summary = sales.get(phoneKey(client.phone));
-    return { ...client, totalSales: roundMoney(summary?.total ?? 0), totalVisits: summary?.visits ?? 0, lastVisit: summary?.lastVisit || client.lastVisit, prepaidCredit: roundMoney(balances.get(phoneKey(client.phone)) ?? 0) };
+    const lastVisit = [client.lastVisit, summary?.lastVisit].filter((date): date is string => !!date && /^\d{4}-\d{2}-\d{2}$/.test(date)).sort().at(-1) ?? client.lastVisit;
+    return { ...client, totalSales: roundMoney((client.historicalSales ?? 0) + (summary?.total ?? 0)), totalVisits: (client.historicalVisits ?? 0) + (summary?.visits ?? 0), lastVisit, prepaidCredit: roundMoney(balances.get(phoneKey(client.phone)) ?? 0) };
   });
 }
 export function filterClientList(rows: ClientListRow[], filters: { segment: string; query: string; advanced: string; from: string; to: string }, sort: ClientSort | null) {

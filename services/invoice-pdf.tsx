@@ -1,8 +1,9 @@
 /* eslint-disable jsx-a11y/alt-text -- react-pdf Image is a PDF primitive, not an HTML image. */
 import { Document, Page, Text, View, Image, Svg, Path, Rect, Circle, StyleSheet, Font, renderToBuffer } from "@react-pdf/renderer";
 import path from "node:path";
+import { invoiceDiscountLabel } from "@/lib/invoice-discount";
 import { readFile } from "node:fs/promises";
-import { receiptDate, receiptInvoiceScale, receiptLogo, receiptMoney, receiptPaymentLabel, receiptServiceDisplayName, receiptTotals, type ReceiptDocument } from "@/lib/invoice-receipts";
+import { receiptDate, receiptInvoiceScale, receiptLogo, receiptMoney, receiptPaymentLabel, receiptServiceDisplayName, receiptTotals, receiptTotalDisplay, type ReceiptDocument } from "@/lib/invoice-receipts";
 
 Font.register({family:"Invoice Roboto",fonts:[
   {src:path.join(process.cwd(),"public/fonts/Roboto-Invoice-Regular.woff"),fontWeight:400},
@@ -31,6 +32,7 @@ const styles=StyleSheet.create({
   nextRow:{minHeight:2.84*3.1*e,borderTopWidth:1,borderTopColor:"#c8d2d9"},
   lastRow:{borderBottomLeftRadius:2*e,borderBottomRightRadius:2*e},
   service:{width:"40.2%",paddingLeft:1.13*3.1*e,paddingRight:.2*3.1*e,fontWeight:700},staff:{width:"21%",paddingRight:.5*e},qty:{width:"12%",textAlign:"center"},amount:{width:"26.8%",textAlign:"right",paddingRight:.75*3.1*e},
+  itemDiscount:{fontSize:1.8*e,fontWeight:400,color:"#34415a",marginTop:.5*e,marginBottom:.5*e},
   summary:{marginVertical:3*e,paddingTop:1.7*e,paddingHorizontal:4.2*e,paddingBottom:e,borderWidth:.15*e,borderColor:"#ffffff65",borderRadius:2.2*e},
   summaryRow:{minHeight:4.65*e,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:e,fontSize:3.2*e,lineHeight:1.35},
   total:{borderTopWidth:.18*e,borderTopColor:"#272957",marginTop:.9*e,minHeight:8*e,flexDirection:"row",alignItems:"center",justifyContent:"space-between",gap:e,color:blue,fontWeight:700},
@@ -55,7 +57,7 @@ function Icon({kind,size=5*e}:{kind:"user"|"invoice"|"calendar"|"card"|"check"|"
 }
 export function InvoicePdf({receipt,headerImage}:{receipt:ReceiptDocument;headerImage?:Buffer}) {
   const logo=receiptLogo(receipt.business.logo);
-  return <Document title={`Invoice ${receipt.invoice}`} author={receipt.business.name} subject="Paid customer invoice"><Page size="A4" style={styles.page}><View style={styles.card}>
+  return <Document title={`Invoice ${receipt.invoice}`} author={receipt.business.name} subject="Customer invoice"><Page size="A4" style={styles.page}><View style={styles.card}>
     {receipt.business.headerArtwork==="aniq"&&headerImage?<View style={styles.artwork} wrap={false}><Image src={{data:headerImage,format:"png"}} style={styles.headerImage}/></View>:
       <View style={styles.header} wrap={false}>{logo?<Image src={logo} style={styles.logo}/>:<Text style={styles.brand}>{receipt.business.name}</Text>}{[receipt.business.address,receipt.business.phone,receipt.business.email].filter(Boolean).map((text,i)=><Text key={i} style={styles.contact}>{text}</Text>)}</View>}
     <View style={styles.details} wrap={false}>
@@ -66,10 +68,11 @@ export function InvoicePdf({receipt,headerImage}:{receipt:ReceiptDocument;header
       </View>
     </View>
     <View style={styles.tableHead} wrap={false}><View style={styles.service}><Text>Service</Text></View><View style={styles.staff}><Text>Staff</Text></View><View style={styles.qty}><Text>Qty</Text></View><View style={styles.amount}><Text>Amount</Text></View></View>
-    {receipt.lines.map((line,index)=><View style={[styles.tableRow,...(index?[styles.nextRow]:[]),...(index===receipt.lines.length-1?[styles.lastRow]:[])]} key={index} wrap={false}><View style={styles.service}><Text>{receiptServiceDisplayName(line.name)}</Text></View><View style={styles.staff}><Text>{line.staff||"—"}</Text></View><View style={styles.qty}><Text>{line.quantity}</Text></View><View style={styles.amount}><Text>{receiptMoney(line.amount)}</Text></View></View>)}
+    {receipt.lines.map((line,index)=><View style={[styles.tableRow,...(index?[styles.nextRow]:[]),...(index===receipt.lines.length-1?[styles.lastRow]:[])]} key={index} wrap={false}><View style={styles.service}><Text>{receiptServiceDisplayName(line.name)}</Text>{line.discount&&<Text style={styles.itemDiscount}>Discount: {invoiceDiscountLabel(line.discount.value,line.discount,receiptMoney)}{line.quantity>1?" each":""}</Text>}</View><View style={styles.staff}><Text>{line.staff||"—"}</Text></View><View style={styles.qty}><Text>{line.quantity}</Text></View><View style={styles.amount}><Text>{receiptMoney(line.amount)}</Text></View></View>)}
     <View wrap={false}>
-      <View style={styles.summary}>{receiptTotals(receipt).map(([label,value])=><View style={styles.summaryRow} key={label}><Text>{label}</Text><Text>{receiptMoney(value)}</Text></View>)}<View style={styles.total}><Text style={styles.totalLabel}>Total</Text><Text style={styles.totalValue}>{receiptMoney(receipt.total)}</Text></View></View>
-      <View style={styles.payment}><Icon kind="card" size={6.2*e}/><View style={styles.paymentText}><Text style={styles.paymentTitle}>{receiptPaymentLabel(receipt.paymentMethod)}</Text><Text style={styles.paymentDate}>{receiptDate(receipt.paidAt||receipt.createdAt,true)}</Text></View><View style={styles.paid}><Icon kind="check" size={4.4*e}/><Text>Paid</Text></View></View>
+      <View style={styles.summary}>{receiptTotals(receipt).map(([label,value])=><View style={styles.summaryRow} key={label}><Text>{label}</Text><Text>{receiptTotalDisplay(receipt,label,value)}</Text></View>)}<View style={styles.total}><Text style={styles.totalLabel}>Total</Text><Text style={styles.totalValue}>{receiptMoney(receipt.total)}</Text></View></View>
+      <View style={styles.payment}><Icon kind="card" size={6.2*e}/><View style={styles.paymentText}><Text style={styles.paymentTitle}>{receiptPaymentLabel(receipt.paymentMethod)}</Text><Text style={styles.paymentDate}>{receiptDate(receipt.paidAt||receipt.createdAt,true)}</Text></View><View style={[styles.paid,...(receipt.outstanding>0?[{backgroundColor:"#fff0ce",color:"#754913"}]:[])]}>{receipt.outstanding===0&&<Icon kind="check" size={4.4*e}/>}<Text>{receipt.outstanding>0?receipt.paid>0?"Partial":"Unpaid":"Paid"}</Text></View></View>
+      {receipt.outstanding>0&&<Text style={styles.footer}>Paid: {receiptMoney(receipt.paid)} · Outstanding: {receiptMoney(receipt.outstanding)}</Text>}
       {(receipt.payments?.length??0)>1&&<Text style={styles.footer}>{receipt.payments!.map(payment=>`${payment.method}: ${receiptMoney(payment.amount)}`).join(" · ")}</Text>}
       {receipt.gstNumber&&<Text style={styles.footer}>GST: {receipt.gstNumber}</Text>}
       <View style={styles.divider}><View style={styles.rule}/><Icon kind="rule"/><View style={styles.rule}/></View>

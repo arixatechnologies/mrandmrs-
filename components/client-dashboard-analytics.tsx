@@ -8,6 +8,7 @@ import type { Client } from "@/lib/workspace-data";
 import { formatINR } from "@/lib/money";
 import { ChartRange, chartPeriodWindow, useChartPeriod, type ChartPeriod } from "./chart-range";
 import { useToday } from "@/lib/workspace-store";
+import { ChartTooltip, useChartTooltip } from "./chart-tooltip";
 
 function ChartCard({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   return <section className="client-reference-card"><header><h2>{title}</h2>{actions && <div className="client-chart-actions">{actions}</div>}</header>{children}</section>;
@@ -15,6 +16,7 @@ function ChartCard({ title, children, actions }: { title: string; children: Reac
 
 function CircularBreakdown({ title, data: source, currency = false, donut = false }: { title: string; data: ClientChartDatum[]; currency?: boolean; donut?: boolean }) {
   const id = useId(), [hidden, setHidden] = useState<string[]>([]);
+  const tooltip = useChartTooltip();
   const data = source.filter(row => row.value > 0), visible = data.filter(row => !hidden.includes(row.label));
   const total = visible.reduce((sum, row) => sum + row.value, 0);
   const value = (amount: number) => currency ? formatINR(amount) : amount.toLocaleString("en-IN");
@@ -24,10 +26,10 @@ function CircularBreakdown({ title, data: source, currency = false, donut = fals
     return { ...row, fraction, middle: (start + end) / 2, offset, path: `M180 180 L${180 + 168 * Math.cos(start)} ${180 + 168 * Math.sin(start)} A168 168 0 ${fraction > .5 ? 1 : 0} 1 ${180 + 168 * Math.cos(end)} ${180 + 168 * Math.sin(end)} Z` };
   });
   return <div className="client-breakdown" data-chart={donut ? "client-donut" : "client-pie"}>
-    <svg viewBox="0 0 360 360" role="img" aria-labelledby={id}><title id={id}>{title}: {value(total)}{total === 0 ? ". No recorded values in this selection." : ""}</title>
+    <ChartTooltip detail={tooltip.detail}/><svg viewBox="0 0 360 360" role="img" aria-labelledby={id}><title id={id}>{title}: {value(total)}{total === 0 ? ". No recorded values in this selection." : ""}</title>
       {total === 0 && <circle cx="180" cy="180" r={donut ? 140 : 168} fill={donut ? "none" : "#f1f3f8"} stroke="#e8edf4" strokeWidth={donut ? 56 : 1} />}
-      {slices.map(row => <g key={row.label}>
-        {donut ? <circle cx="180" cy="180" r="140" pathLength="100" fill="none" stroke={row.color} strokeWidth="56" strokeDasharray={`${row.fraction * 100} ${100 - row.fraction * 100}`} strokeDashoffset={-row.offset * 100} transform="rotate(-90 180 180)"><title>{row.label}: {value(row.value)}</title></circle> : row.fraction >= .999999 ? <circle cx="180" cy="180" r="168" fill={row.color}><title>{row.label}: {value(row.value)}</title></circle> : <path d={row.path} fill={row.color} stroke="white" strokeWidth="2"><title>{row.label}: {value(row.value)}</title></path>}
+      {slices.map(row => <g key={row.label} tabIndex={0} role="img" aria-label={`${row.label}: ${value(row.value)}`} {...tooltip.events(`${row.label} | ${value(row.value)}`)}>
+        {donut ? <circle cx="180" cy="180" r="140" pathLength="100" fill="none" stroke={row.color} strokeWidth="56" strokeDasharray={`${row.fraction * 100} ${100 - row.fraction * 100}`} strokeDashoffset={-row.offset * 100} transform="rotate(-90 180 180)"/> : row.fraction >= .999999 ? <circle cx="180" cy="180" r="168" fill={row.color}/> : <path d={row.path} fill={row.color} stroke="white" strokeWidth="2"/>}
         {row.fraction >= .035 && <text className="client-slice-percentage" x={180 + (donut ? 140 : 126) * Math.cos(row.middle)} y={185 + (donut ? 140 : 126) * Math.sin(row.middle)} textAnchor="middle">{(row.fraction * 100).toFixed(1)}%</text>}
       </g>)}
       {donut && total > 0 ? <><text x="180" y="168" textAnchor="middle" className="client-donut-title">Total Value</text><text x="180" y="208" textAnchor="middle" className="client-donut-value">{value(total)}</text></> : total === 0 && <text x="180" y="185" textAnchor="middle" fill="#718096" fontSize="16">{data.length ? "No values selected" : "No data found!"}</text>}
@@ -40,6 +42,7 @@ const monthLabel = (month: string) => new Date(month + "-01T00:00:00Z").toLocale
 
 function MonthlyLines({ title, months, series, currency = false, area = false }: { title: string; months: string[]; series: ClientChartSeries[]; currency?: boolean; area?: boolean }) {
   const id = useId(), root = useRef<HTMLDivElement>(null);
+  const tooltip = useChartTooltip();
   const [width, setWidth] = useState(650), [hidden, setHidden] = useState<string[]>([]);
   useEffect(() => {
     if (!root.current) return;
@@ -55,12 +58,12 @@ function MonthlyLines({ title, months, series, currency = false, area = false }:
   const activity = visible.some(row => row.values.some(value => value > 0));
   const labelIndices = new Set(months.length <= 6 || width >= 650 ? months.map((_, index) => index) : [0, Math.floor((months.length - 1) / 2), months.length - 1]);
   return <figure className="client-monthly-chart" data-chart={area ? "client-area" : "client-lines"}>
-    <div ref={root}><svg viewBox={`0 0 ${width} 325`} role="img" aria-labelledby={id}><title id={id}>{title}. {months.length ? `${monthLabel(months[0])} to ${monthLabel(months.at(-1)!)}.` : "No dates selected."}{activity ? "" : " No recorded activity in the visible series."}</title>
+    <div ref={root}><ChartTooltip detail={tooltip.detail}/><svg viewBox={`0 0 ${width} 325`} role="img" aria-labelledby={id}><title id={id}>{title}. {months.length ? `${monthLabel(months[0])} to ${monthLabel(months.at(-1)!)}.` : "No dates selected."}{activity ? "" : " No recorded activity in the visible series."}</title>
       {[0, 1, 2, 3, 4].map(index => <g key={index}><line x1={left} x2={right} y1={34 + index * 60} y2={34 + index * 60} stroke="#dfdfe4" /><text x={left - 10} y={39 + index * 60} textAnchor="end" fill="#213752" fontSize="13">{currency ? (step * (4 - index)).toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2, ...(ceiling >= 1_000_000 ? { notation: "compact" as const } : {}) }) : step * (4 - index)}</text></g>)}
       {visible.map(row => <g key={row.label} data-series={row.label}>
         {area && months.length > 1 && <polygon points={`${x(0)},274 ${row.values.map((value, index) => `${x(index)},${y(value)}`).join(" ")} ${x(months.length - 1)},274`} fill={row.color} opacity=".18" />}
         {months.length > 1 && <polyline points={row.values.map((value, index) => `${x(index)},${y(value)}`).join(" ")} fill="none" stroke={row.color} strokeWidth="4" strokeLinejoin="round" />}
-        {row.values.map((value, index) => <circle key={months[index]} cx={x(index)} cy={y(value)} r="4.5" fill={row.color} stroke="white" strokeWidth="1.5" tabIndex={0} role="img" aria-label={`${monthLabel(months[index])}, ${row.label}: ${currency ? formatINR(value) : value}`}><title>{monthLabel(months[index])} · {row.label}: {currency ? formatINR(value) : value}</title></circle>)}
+        {row.values.map((value, index) => <circle key={months[index]} cx={x(index)} cy={y(value)} r="4.5" fill={row.color} stroke="transparent" strokeWidth="10" tabIndex={0} role="img" aria-label={`${monthLabel(months[index])}, ${row.label}: ${currency ? formatINR(value) : value}`} {...tooltip.events(`${monthLabel(months[index])} · ${row.label}: ${currency ? formatINR(value) : value}`)} />)}
       </g>)}
       {months.map((month, index) => labelIndices.has(index) && <text key={month} x={x(index)} y="303" textAnchor={months.length === 1 ? "middle" : index === 0 ? "start" : index === months.length - 1 ? "end" : "middle"} fill="#213752" fontSize="13">{monthLabel(month)}</text>)}
       {!activity && <text x={(left + right) / 2} y="146" textAnchor="middle" fill="#718096" fontSize="14">No recorded activity</text>}

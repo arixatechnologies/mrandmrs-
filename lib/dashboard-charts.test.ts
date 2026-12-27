@@ -1,12 +1,27 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { appointmentSeries, clientAnalytics, itemSalesSeries, monthlyRevenue, monthlyRevenueComparison, revenueAmountLabel, netItemSales, paymentSeries, revenueSeries, topItemSales } from "./dashboard-charts";
+import { appointmentSeries, clientAnalytics, itemSalesSeries, monthlyRevenue, monthlyRevenueComparison, yearlyBillComparison, revenueAmountLabel, netItemSales, paymentSeries, revenueSeries, topItemSales } from "./dashboard-charts";
 import { createTransaction, type TransactionInput } from "./transactions";
 import { clientGenderCharts, clientMonthlyCharts, prepaidSalesMix, walkInGenderChart } from "./client-dashboard";
 import type { Client } from "./workspace-data";
 
 const input: TransactionInput = { idempotencyKey: "chart-sale", route: "/catalogue/services", checkoutType: "service", customer: null, lines: [{ id: "service-1", name: "Haircut", category: "Hair", duration: "30 mins", price: 100, original: 100, quantity: 1 }], discount: 0, tips: 0, charges: 0, subtotal: 100, tax: 0, total: 100, note: "", method: "Cash", paid: 100 };
 const sale = (date: string) => createTransaction(input, 1, new Date(date));
+
+test("yearly bill comparison uses each invoice total and count for selected year and matching partial dates", () => {
+ const records=[sale("2026-12-10T10:00:00Z"),sale("2026-12-11T10:00:00Z"),sale("2025-12-10T10:00:00Z"),sale("2025-12-11T10:00:00Z"),sale("2024-12-09T10:00:00Z"),sale("2024-07-03T10:00:00Z"),sale("2026-07-03T10:00:00Z")];
+ const before=structuredClone(records),previous=yearlyBillComparison(records,"2026-12-10",2025),older=yearlyBillComparison(records,"2026-12-10",2024);
+ assert.equal(previous.length,6);assert.deepEqual(previous.at(-1),{label:"2026-12",value:100,count:1,previousMonth:"2025-12",previousValue:100,previousCount:1});
+ assert.equal(older[0].previousValue,100);assert.equal(older[0].previousCount,1);assert.equal(older.at(-1)?.previousCount,1);assert.deepEqual(records,before);
+ assert.deepEqual(yearlyBillComparison(records,"2026-12-10",2026),[]);assert.deepEqual(yearlyBillComparison(records,"2026-02-30",2025),[]);
+});
+
+test("year comparison handles leap years, January, zero bills and partially paid invoices", () => {
+ const partial=createTransaction({...input,idempotencyKey:"partial-chart",paid:50},1,new Date("2024-02-29T08:00:00Z"));
+ const result=yearlyBillComparison([partial,sale("2023-02-28T08:00:00Z")],"2024-02-29",2023);
+ assert.equal(result.length,2);assert.deepEqual(result.map(row=>[row.value,row.count,row.previousValue,row.previousCount]),[[0,0,0,0],[100,1,100,1]]);
+ assert.deepEqual(yearlyBillComparison([],"2026-01-02",2024),[{label:"2026-01",value:0,count:0,previousMonth:"2024-01",previousValue:0,previousCount:0}]);
+});
 
 const chartClients: Client[] = [{ id: 1, name: "Returning", phone: "9876543210", gender: "Male", segment: "active", lastVisit: "Never", source: "Referral" }, { id: 2, name: "New", phone: "9876543211", gender: "Female", segment: "inactive", lastVisit: "Never", source: "Instagram" }, { id: 3, name: "No invoice", phone: "9876543212", segment: "churn", lastVisit: "Never", source: "Walk-in" }];
 

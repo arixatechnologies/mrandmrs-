@@ -5,6 +5,29 @@ import { validateCollection, type InventoryItem } from "./workspace-data";
 import { importCatalogue, serviceCatalogueColumns, type EntryValues } from "./management-records";
 import { createTransaction } from "./transactions";
 import { validateSnapshot } from "./workspace-snapshot";
+import { filterCheckoutServices } from "./checkout-service-search";
+import { membershipPrice, validateMembership, type MembershipDefinition } from "./memberships";
+
+test("membership benefits preserve selected catalogue prices and validate service/product discounts",()=>{
+  const membership:MembershipDefinition={description:"Member benefits",taxRate:18,discountUnit:"percent",discountValue:10,benefits:[{kind:"service",id:1,name:"Haircut",price:199,discount:10,memberPrice:179.1},{kind:"product",id:1,name:"Shampoo",price:500,discount:20,memberPrice:400}]};
+  assert.doesNotThrow(()=>validateMembership(membership));
+  assert.equal(membershipPrice(199,10,"percent"),179.1);
+  assert.equal(membershipPrice(199,50,"amount"),149);
+  assert.throws(()=>validateMembership({...membership,benefits:[]}),/select/i);
+  assert.throws(()=>validateMembership({...membership,benefits:[{...membership.benefits[0],memberPrice:199}]}),/prices/i);
+  assert.throws(()=>validateMembership({...membership,discountValue:101}),/valid membership/i);
+  validateCollection("memberships",[{id:1,name:"Club",value:999,type:"Percentage",validity:"1 year",active:true,services:"1 service · 1 product",membership}]);
+});
+
+test("checkout search filters names, categories and audiences without changing services", () => {
+  const services = [{name:"Hair Cut",category:"Grooming",audience:"Men"},{name:"Hair SPA",category:"Hair SPA",audience:"Women"},{name:"Facial",category:"Skin",audience:"Women"}];
+  assert.deepEqual(filterCheckoutServices(services," hair ").map(item=>item.name),["Hair Cut","Hair SPA"]);
+  assert.deepEqual(filterCheckoutServices(services,"GROOMING").map(item=>item.name),["Hair Cut"]);
+  assert.deepEqual(filterCheckoutServices(services,"women").map(item=>item.name),["Hair SPA","Facial"]);
+  assert.deepEqual(filterCheckoutServices(services,"not found"),[]);
+  assert.deepEqual(filterCheckoutServices(services,"  "),services);
+  assert.equal(services.length,3);
+});
 
 const base: InventoryItem = { id: 50, name: "Combo", category: "Combo", audience: "Men", duration: 45, price: 570, taxRate: 0 };
 test("service editor saves all reference fields and preserves legacy data", () => {

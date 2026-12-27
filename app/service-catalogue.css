@@ -27,10 +27,13 @@
 .service-audience[data-audience=Women] { border-color:#f29c5b; }.service-audience[data-audience=Men] { border-color:#638fff; }.service-audience[data-audience=Kids] { border-color:#df73d4; }
 .services-reference-workspace .inventory-table article>b { display:flex; align-items:center; gap:12px; font-weight:500; }
 .services-reference-workspace .inventory-table article>b svg { flex-shrink:0; color:#6b7582; }
-/* Services checkout has no search row. Give its full list the remaining panel
-   height rather than placing all cards in the old 90px search track. */
+/* Keep the compact service search above the independently scrolling list. */
 .services-checkout-page { height:100%; min-height:0; }
-.services-checkout-page>.service-catalogue-pane { grid-template-rows:64px minmax(0,1fr); min-height:0; overflow:hidden; }
+.services-checkout-page>.service-catalogue-pane { grid-template-rows:64px 50px minmax(0,1fr); min-height:0; overflow:hidden; }
+.product-checkout-page>.service-catalogue-pane { grid-template-rows:65px 50px minmax(0,1fr); }
+.service-checkout-page .service-search-compact { width:min(280px,calc(100% - 32px)); height:36px; margin:7px 16px; padding:0 10px; gap:8px; border:1px solid #d9dde5; border-radius:6px; background:#fff; }
+.service-checkout-page .service-search-compact input { height:34px; font-size:13px; }
+.service-checkout-page .service-search-compact:focus-within { border-color:#6851ff; }
 .services-checkout-page .service-list { min-height:0; max-height:none; overflow-y:auto; overscroll-behavior:contain; }
 .services-checkout-page .service-list:focus-visible { outline:2px solid #704cff; outline-offset:-2px; }
 @media(min-width:1101px) { .shell .workspace-page-content:has(>.services-checkout-page) { overflow:hidden; } }
