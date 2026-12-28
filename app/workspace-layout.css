@@ -89,12 +89,12 @@
 .package-checkout-page :is(.package-card-price,.package-card-discount) { flex-wrap:wrap; gap:6px; }
 .package-checkout-page .package-card-detail { grid-template-columns:minmax(0,.6fr) minmax(0,1.4fr); }
 .package-checkout-page .package-card-detail b { min-width:0; overflow-wrap:anywhere; }
-.client-segment-card { display:grid; grid-template-columns:35px minmax(0,1fr); row-gap:10px; min-height:108px; border:1px solid #dce0e8; background:#fff; box-shadow:0 2px 6px #172b4608; }
-.client-segment-card.selected { background:#f5f2ff; border-color:#7052f5; box-shadow:0 0 0 1px #7052f5; }
-.client-segment-card:focus-visible { outline:2px solid #7052f5; outline-offset:3px; }
+.client-segment-card { display:grid; grid-template-columns:35px minmax(0,1fr); row-gap:10px; min-height:108px; border:1px solid #DDD8CF; background:#fff; box-shadow:0 2px 6px #172b4608; }
+.client-segment-card.selected { background:#FCF0DF; border-color:#1B274A; box-shadow:0 0 0 1px #1B274A; }
+.client-segment-card:focus-visible { outline:2px solid #1B274A; outline-offset:3px; }
 .client-segment-card>span { position:absolute; left:10px; top:10px; }
 .client-segment-card>b { grid-column:1/-1; min-width:0; padding-inline:35px; text-align:center; }
-.client-segment-card>small { position:static; grid-column:1/-1; justify-self:center; color:#172b46; font-size:26px; font-weight:700; line-height:1.2; text-align:center; }
+.client-segment-card>small { position:static; grid-column:1/-1; justify-self:center; color:#1B274A; font-size:26px; font-weight:700; line-height:1.2; text-align:center; }
 .sale-dialog:not(.prepaid-dialog) { @apply max-h-[calc(100dvh-32px)] overflow-y-auto; }
 .inventory-dialog label { @apply min-w-0; }
 .inventory-dialog :is(input,select,textarea) { @apply min-w-0 w-full; }

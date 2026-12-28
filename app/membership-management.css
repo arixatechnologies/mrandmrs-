@@ -1,0 +1,48 @@
+.membership-management-page { min-width:0; min-height:0; }
+.membership-management-page .management-heading { min-height:74px; padding:16px 24px; gap:16px; }
+.membership-management-page .management-heading h1 { font-size:21px; font-weight:700; }
+.membership-management-page .management-heading .ops-primary { min-height:40px; padding:9px 16px; font-size:14px; white-space:nowrap; }
+.membership-management-page .management-tabs { padding:0 24px; gap:24px; }
+.membership-management-page .management-tabs button { height:45px; font-size:14px; font-weight:600; }
+.membership-management-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px; padding:18px 24px 14px; }
+.membership-management-toolbar .management-search { width:min(320px,100%); height:38px; margin:0; padding:0 11px; border-radius:7px; background:white; }
+.membership-management-toolbar .management-search input { min-width:0; font-size:14px; background:transparent; }
+.membership-management-toolbar>span { color:#526078; font-size:13px; white-space:nowrap; }
+.membership-management-page .management-table.memberships { margin:0 24px 24px; border:1px solid #ddd8cf; border-radius:9px; background:white; }
+.membership-management-page .management-table.memberships:not(.membership-catalogue-list) { margin-top:18px; }
+.membership-management-page .membership-catalogue-list>header,
+.membership-management-page .membership-catalogue-list>article { grid-template-columns:minmax(180px,1.7fr) minmax(120px,1.1fr) minmax(100px,.85fr) minmax(90px,.8fr) minmax(120px,.9fr) 164px; min-width:900px; gap:14px; padding:12px 16px; }
+.membership-management-page .management-table.memberships>header { min-height:46px; font-size:11px; letter-spacing:.035em; }
+.membership-management-page .management-table.memberships article { min-height:64px; color:#394963; font-size:14px; }
+.membership-management-page .management-table.memberships article:last-child { border-bottom:0; }
+.membership-management-page .membership-catalogue-list>article>* { min-width:0; }
+.membership-management-page .plan-name-edit { justify-self:start; padding:4px 0; border:0; background:transparent; color:#1b274a; font-size:14px; font-weight:650; line-height:1.5; text-align:left; overflow-wrap:anywhere; }
+.membership-management-page .plan-name-edit:hover { text-decoration:underline; }
+.membership-management-page .membership-catalogue-list>article>:nth-child(3),
+.membership-management-page .membership-catalogue-list>header>:nth-child(3) { text-align:right; font-variant-numeric:tabular-nums; }
+.membership-management-page .membership-catalogue-list>article>:nth-child(4),
+.membership-management-page .membership-catalogue-list>header>:nth-child(4) { padding-left:8px; }
+.membership-management-page .management-status { position:relative; justify-self:start; gap:7px; color:#394963; cursor:pointer; font-size:13px; }
+.membership-management-page .management-status input { inset:0; width:100%; height:100%; margin:0; cursor:pointer; }
+.membership-management-page .management-status>span { flex-shrink:0; }
+.membership-management-page .management-status input:checked+span { background:#1b274a; }
+.membership-management-page .management-actions { justify-content:flex-end; gap:7px; }
+.membership-management-page .management-actions button { display:inline-flex; align-items:center; justify-content:center; gap:5px; min-height:34px; padding:6px 9px; border:1px solid #d8c8b1; border-radius:6px; background:white; color:#1b274a; font-size:12px; font-weight:650; }
+.membership-management-page .management-actions button:hover { background:#faf4e9; border-color:#bda889; }
+.membership-management-page .management-actions button:last-child { color:#a52e2a; border-color:#e5c5bf; }
+.membership-management-page .management-actions button:last-child:hover { background:#fff2ef; }
+.membership-management-page .membership-catalogue-list>header>:last-child { text-align:right; padding-right:8px; }
+.membership-management-page .management-table.memberships>p { min-width:0; margin:0; padding:32px 20px; color:#526078; font-size:14px; }
+.membership-management-page .memberships:not(.membership-catalogue-list)>header,
+.membership-management-page .memberships .purchased-records>article { grid-template-columns:minmax(160px,1.4fr) minmax(130px,1fr) minmax(150px,1.1fr) minmax(140px,1fr) 125px; min-width:840px; gap:14px; padding:12px 16px; }
+.membership-management-page .purchased-records>p { margin:0; padding:32px 20px; color:#526078; text-align:center; font-size:14px; }
+.membership-management-page :is(button,a):focus-visible,.membership-management-page .management-search:focus-within,.membership-management-page .management-status:has(input:focus-visible),.membership-management-page .management-table:focus-visible { outline:2px solid #b65a08; outline-offset:3px; }
+@media(max-width:600px) {
+  .membership-management-page .management-heading { padding:14px 16px; flex-wrap:wrap; gap:10px; }
+  .membership-management-page .management-heading h1 { font-size:19px; }
+  .membership-management-page .management-heading .ops-primary { padding:9px 12px; font-size:13px; }
+  .membership-management-page .management-tabs { padding:0 16px; gap:22px; }
+  .membership-management-toolbar { padding:14px 16px; }
+  .membership-management-toolbar .management-search { flex:1; min-width:180px; }
+  .membership-management-page .management-table.memberships { margin-inline:16px; }
+}

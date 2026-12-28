@@ -2,7 +2,6 @@
 
 import { CalendarDays, ChevronRight, FileText, Layers3, Plus, PlusCircle, Search, ShoppingCart, Star, UserRoundCheck } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import Link from "next/link";
 import { useWorkspaceData } from "@/lib/workspace-store";
 import { useTransactions } from "@/lib/transaction-store";
 import { availableStock } from "@/lib/workspace-selectors";
@@ -26,6 +25,8 @@ import { FormattedDateInput } from "./formatted-date-input";
 import { posSettings, checkoutTaxRate, invoiceRounding } from "@/lib/operational-settings";
 import { filterCheckoutServices } from "@/lib/checkout-service-search";
 import { invoiceDiscountAmount, invoiceDiscountLabel, type InvoiceDiscount } from "@/lib/invoice-discount";
+import { CheckoutTipsDialog } from "./checkout-tips-dialog";
+import type { StaffTip } from "@/lib/staff-tips";
 
 type CatalogueItem = { membership?:import("@/lib/memberships").MembershipDefinition;description?:string; id: string; name: string; duration: string; category: string; price: number; original: number; validFor?: string; sessions?: string; prepaid?: PrepaidDetails; giftCard?: GiftCardIssue; giftCardTemplate?: GiftCardDefinition; audience?: string; hsnCode?: string; taxRate?: number } & CartItemAdjustments;
 type CartEntry = { item: CatalogueItem; quantity: number };
@@ -58,6 +59,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   const [discount, setDiscount] = useState(0);
   const [invoiceDiscount,setInvoiceDiscount]=useState<InvoiceDiscount|undefined>();
   const [tips, setTips] = useState(0);
+  const [staffTips, setStaffTips] = useState<StaffTip[] | undefined>([]);
   const [charges, setCharges] = useState(0);
   const [note, setNote] = useState("");
   const [adjustment, setAdjustment] = useState<AdjustmentKind | null>(null);
@@ -66,7 +68,6 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   const [discountMode, setDiscountMode] = useState<"custom" | "existing">("custom");
   const [discountUnit, setDiscountUnit] = useState<"percent" | "amount">("amount");
   const [selectedDiscount, setSelectedDiscount] = useState("");
-  const [tipStaff, setTipStaff] = useState("");
   const [chargeName, setChargeName] = useState("");
   const [toast, setToast] = useState("");
   const [customItemOpen, setCustomItemOpen] = useState(openCustomItem);
@@ -101,7 +102,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
       setCustomItemOpen(false);
       setCart(draft.lines.map(({ quantity, ...item }) => ({ item, quantity })));
       setCustomer(draft.customer);setSelectedStaff(draft.staff??"");
-      setDiscount(draft.discount); setInvoiceDiscount(draft.invoiceDiscount); setTips(draft.tips); setCharges(draft.charges); setNote(draft.note); setActiveDraftId(draft.id);
+      setDiscount(draft.discount); setInvoiceDiscount(draft.invoiceDiscount); setTips(draft.tips); setStaffTips(draft.staffTips); setCharges(draft.charges); setNote(draft.note); setActiveDraftId(draft.id);
       setToast("Draft loaded. Continue editing or complete the checkout.");
     }, 0);
     return () => window.clearTimeout(timer);
@@ -136,13 +137,13 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   });};
   const changeQuantity = (id: string, quantity: number) => setCart(current => current.map(entry => entry.item.id === id ? {...entry, quantity} : entry));
   const stockForItem = (id: string) => { const product=sharedProducts.find(product=>id===`product-${product.id}`);return product?availableStock(product,transactions):Infinity; };
-  const resetSale = () => { setCart([]); setCustomer(null); setDiscount(0); setInvoiceDiscount(undefined); setTips(0); setCharges(0); setNote(""); setActiveDraftId(null); };
+  const resetSale = () => { setCart([]); setCustomer(null); setDiscount(0); setInvoiceDiscount(undefined); setTips(0); setStaffTips([]); setCharges(0); setNote(""); setActiveDraftId(null); };
   useCheckoutLeaveGuard(hasCart,resetSale);
   const finish = ({ method, paid, cashierId, cashierName, whatsappReceiptConsent }: { method: PaymentMethod; paid: number; cashierId?: number; cashierName?: string; whatsappReceiptConsent?:boolean }) => {
     if (!hasCart) return false;
     try {
       paymentKey.current ??= activeDraftId ?? crypto.randomUUID();
-      recordCheckoutTransaction({ idempotencyKey: paymentKey.current, route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, invoiceDiscount, tips, charges, note, subtotal, tax, total, roundOff:rounding, invoiceFooter:[settings.footer1,settings.footer2], gstNumber:settings.gstRegistered?settings.gstNumber:undefined, cashierId, cashierName, method, paid, saleDate:checkoutDate,staff:selectedStaff||tipStaff||"—", ...(whatsappReceiptConsent!==undefined?{whatsappReceiptConsent}:{}) });
+      recordCheckoutTransaction({ idempotencyKey: paymentKey.current, route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, invoiceDiscount, tips, staffTips, charges, note, subtotal, tax, total, roundOff:rounding, invoiceFooter:[settings.footer1,settings.footer2], gstNumber:settings.gstRegistered?settings.gstNumber:undefined, cashierId, cashierName, method, paid, saleDate:checkoutDate,staff:selectedStaff||"—", ...(whatsappReceiptConsent!==undefined?{whatsappReceiptConsent}:{}) });
     } catch (error) { setToast(error instanceof Error ? error.message : "Payment could not be saved. Your cart is still available."); return false; }
     if (activeDraftId) { try { removeCheckoutDraft(activeDraftId); } catch { /* The saved transaction prevents recording the same draft twice. */ } }
     setPaymentOpen(false);
@@ -154,7 +155,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   const saveDraft = () => {
     if (!hasCart) return;
     try {
-      saveCheckoutDraft({ route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, invoiceDiscount, tips, charges, note, subtotal, tax, total,roundOff:rounding,staff:selectedStaff||tipStaff,saleDate:checkoutDate }, activeDraftId);
+      saveCheckoutDraft({ route: draftRoute, checkoutType: openCustomItem ? "custom item" : openPrepaid ? "prepaid" : noun, customer, lines: checkoutLines, discount:appliedDiscount, invoiceDiscount, tips, staffTips, charges, note, subtotal, tax, total,roundOff:rounding,staff:selectedStaff,saleDate:checkoutDate }, activeDraftId);
     } catch {
       setToast("The draft could not be saved. Your cart is still available; check browser storage and try again.");
       return;
@@ -167,7 +168,6 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
     setAdjustmentAmount(kind === "discount" ? String(invoiceDiscount?.value??discount) : kind === "tips" ? String(tips) : kind === "charges" ? String(charges) : "");
     setAdjustmentDetail(kind === "notes" ? note : "");
     if (kind === "discount") { setDiscountMode("custom"); setDiscountUnit(invoiceDiscount?.unit??"amount"); setSelectedDiscount(""); }
-    if (kind === "tips") setTipStaff("");
     if (kind === "charges") setChargeName("");
   };
   const clearAdjustment = () => {
@@ -230,7 +230,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
     }
     const details = result.details;
     const item: CatalogueItem = { id: editingPrepaidId ?? `prepaid-${crypto.randomUUID()}`, name: "Prepaid credit", duration: "Credit " + formatINR(details.credit), category: "Prepaid", price: details.amount, original: details.amount, prepaid: details };
-    if (editingPrepaidId) setCart((current) => current.map((entry) => entry.item.id === editingPrepaidId ? { ...entry, item: {...item,staffId:entry.item.staffId,staffName:entry.item.staffName} } : entry));
+    if (editingPrepaidId) setCart((current) => current.map((entry) => entry.item.id === editingPrepaidId ? { ...entry, item: {...item,staffId:entry.item.staffId,staffName:entry.item.staffName,staffAllocations:entry.item.staffAllocations} } : entry));
     else addToCart(item);
     clearPrepaid();
     setCheckoutDate(details.date);
@@ -256,7 +256,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
       if (current.some(plan => plan.name.trim().toLowerCase() === issue.name.toLowerCase())) throw new Error("A gift card with this name already exists. Select it from the catalogue or uncheck Add this gift card to sales.");
       return [...current, { ...giftCardPlanFields(definition), id: nextId(current) }];
     })) throw new Error("Gift card could not be saved to the catalogue. Check its name and storage connection, or choose a one-time sale.");
-    setCart(current => current.some(entry => entry.item.id === card.id) ? current.map(entry => entry.item.id === card.id ? { item: {...card,staffId:entry.item.staffId,staffName:entry.item.staffName}, quantity: 1 } : entry) : [...current, { item: card, quantity: 1 }]);
+    setCart(current => current.some(entry => entry.item.id === card.id) ? current.map(entry => entry.item.id === card.id ? { item: {...card,staffId:entry.item.staffId,staffName:entry.item.staffName,staffAllocations:entry.item.staffAllocations}, quantity: 1 } : entry) : [...current, { item: card, quantity: 1 }]);
     setGiftCardOpen(false); setEditingGiftCard(null); setToast("Gift card added to the cart.");
   };
 
@@ -268,7 +268,7 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
     </section>
     <section className={`service-cart-pane ${pickerOpen ? "client-picking" : ""}`}>
       <header><button className="add-client-button" onClick={() => setPickerOpen(true)}><PlusCircle size={22} /><span>{customer ? customer.name : "Add Client"}</span></button>{customer&&<CheckoutClientInfo customer={customer} onChange={entry=>setCustomer(entry?{name:entry.name,phone:entry.phone}:null)}/>}</header>
-      <div className="service-cart-body">{hasCart ? <div className="service-cart-lines">{cart.map(entry => <CheckoutItemRow formatPrice={formatPrice} key={entry.item.id} name={entry.item.name} price={entry.item.price} discount={entry.item.lineDiscount&&entry.item.lineDiscountUnit?{unit:entry.item.lineDiscountUnit,value:entry.item.lineDiscount}:undefined} quantity={entry.quantity} staffName={entry.item.staffName} available={stockForItem(entry.item.id)} quantityLocked={!!(entry.item.prepaid||entry.item.giftCard)} onQuantityChange={quantity=>changeQuantity(entry.item.id,quantity)} onStaff={()=>{setStaffOnly(true);setEditingCartId(entry.item.id);}} onEdit={()=>{
+      <div className="service-cart-body">{hasCart ? <div className="service-cart-lines">{cart.map(entry => <CheckoutItemRow formatPrice={formatPrice} key={entry.item.id} name={entry.item.name} price={entry.item.price} discount={entry.item.lineDiscount&&entry.item.lineDiscountUnit?{unit:entry.item.lineDiscountUnit,value:entry.item.lineDiscount}:undefined} quantity={entry.quantity} assignment={entry.item} staff={staff} multipleStaff={settings.multipleStaff} available={stockForItem(entry.item.id)} quantityLocked={!!(entry.item.prepaid||entry.item.giftCard)} onQuantityChange={quantity=>changeQuantity(entry.item.id,quantity)} onStaffChange={(assignment,all)=>{setCart(current=>current.map(line=>line.item.id===entry.item.id||all&&!line.item.id.startsWith("product-")&&!line.item.prepaid&&!line.item.giftCard&&!line.item.id.startsWith("membership-")?{...line,item:{...line.item,...assignment}}:line));}} onEdit={()=>{
         if(entry.item.prepaid){editPrepaid(entry.item);return;}
         if(entry.item.giftCard&&(entry.item.giftCard.allowCustomValues||entry.item.giftCard.useCustomCode)){setEditingGiftCard(entry.item);setGiftCardOpen(true);return;}
         setStaffOnly(!!entry.item.giftCard);setEditingCartId(entry.item.id);
@@ -278,8 +278,8 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
       {pickerOpen && <CustomerPicker inline onWalkIn={() => setCustomer(null)} onClose={() => setPickerOpen(false)} onChoose={entry => setCustomer({ name: entry.name, phone: entry.phone })} />}
       <footer><button disabled={!hasCart} onClick={saveDraft}>Save as Draft</button><button disabled={!hasCart} onClick={resetSale}>Cancel</button><button className="service-total-button" disabled={!hasCart} onClick={() => {if(!customer){setToast("Add or select a client before recording payment.");setPickerOpen(true);return;}setPaymentOpen(true);}}>Total Amount <strong>{formatPrice(total)}</strong><span className="checkout-payment-arrow" aria-hidden="true"><ChevronRight size={16} strokeWidth={2.5} /></span></button></footer>
     </section>
-    {editingCart && <CartItemDialog formatPrice={formatPrice} item={{...editingCart.item,quantity:editingCart.quantity}} staffOnly={staffOnly} staff={staff} available={editingProduct?availableStock(editingProduct,transactions):Infinity} onClose={()=>setEditingCartId(null)} onRemove={()=>{setCart(current=>current.filter(entry=>entry.item.id!==editingCartId));setEditingCartId(null);}} onSave={({quantity,...changes})=>{setCart(current=>current.map(entry=>entry.item.id===editingCartId?{quantity:staffOnly?entry.quantity:quantity,item:staffOnly?{...entry.item,staffId:changes.staffId,staffName:changes.staffName}:{...entry.item,...changes}}:entry));setEditingCartId(null);}}/>}
-    {adjustment && <AdjustmentDialog adjustment={adjustment} discountMode={discountMode} discountUnit={discountUnit} amount={adjustmentAmount} detail={adjustmentDetail} selectedDiscount={selectedDiscount} tipStaff={tipStaff} chargeName={chargeName} onAmount={setAdjustmentAmount} onDetail={setAdjustmentDetail} onDiscountMode={setDiscountMode} onDiscountUnit={setDiscountUnit} onSelectedDiscount={setSelectedDiscount} onTipStaff={setTipStaff} onChargeName={setChargeName} onClose={() => setAdjustment(null)} onClear={clearAdjustment} onSave={saveAdjustment} onToast={setToast} />}
+    {editingCart && <CartItemDialog formatPrice={formatPrice} item={{...editingCart.item,quantity:editingCart.quantity}} staffOnly={staffOnly} staff={staff} available={editingProduct?availableStock(editingProduct,transactions):Infinity} onClose={()=>setEditingCartId(null)} onRemove={()=>{setCart(current=>current.filter(entry=>entry.item.id!==editingCartId));setEditingCartId(null);}} onSave={({quantity,...changes})=>{setCart(current=>current.map(entry=>entry.item.id===editingCartId?{quantity:staffOnly?entry.quantity:quantity,item:staffOnly?{...entry.item,staffId:changes.staffId,staffName:changes.staffName,staffAllocations:changes.staffAllocations}:{...entry.item,...changes}}:entry));setEditingCartId(null);}}/>}
+    {adjustment === "tips" ? <CheckoutTipsDialog tips={tips} staffTips={staffTips} staff={staff} onClose={() => setAdjustment(null)} onSave={(amount, personal) => { setTips(amount); setStaffTips(personal); setAdjustment(null); }} /> : adjustment && <AdjustmentDialog adjustment={adjustment} discountMode={discountMode} discountUnit={discountUnit} amount={adjustmentAmount} detail={adjustmentDetail} selectedDiscount={selectedDiscount} chargeName={chargeName} onAmount={setAdjustmentAmount} onDetail={setAdjustmentDetail} onDiscountMode={setDiscountMode} onDiscountUnit={setDiscountUnit} onSelectedDiscount={setSelectedDiscount} onChargeName={setChargeName} onClose={() => setAdjustment(null)} onClear={clearAdjustment} onSave={saveAdjustment} onToast={setToast} />}
     {customItemOpen && <CustomItemDialog name={customItemName} price={customItemPrice} error={customItemError} onName={(value) => { setCustomItemName(value); setCustomItemError(""); }} onPrice={(value) => { setCustomItemPrice(value); setCustomItemError(""); }} onClear={clearCustomItem} onClose={() => { clearCustomItem(); setCustomItemOpen(false); }} onAdd={addCustomItem} />}
     {prepaidOpen && <PrepaidDialog date={prepaidDate} editing={Boolean(editingPrepaidId)} onDate={(value) => { setPrepaidDate(value); setPrepaidError(""); }} amount={prepaidAmount} bonus={prepaidBonus} description={prepaidDescription} source={prepaidSource} error={prepaidError} onAmount={(value) => { setPrepaidAmount(value); setPrepaidError(""); }} onBonus={(value) => { setPrepaidBonus(value); setPrepaidError(""); }} onDescription={setPrepaidDescription} onSource={setPrepaidSource} onClose={() => { clearPrepaid(); setPrepaidOpen(false); }} onAdd={addPrepaid} />}
     {giftCardOpen && <GiftCardDialog initial={editingGiftCard?.giftCard ?? editingGiftCard?.giftCardTemplate} initialCode={editingGiftCard?.giftCard?.code} mode={editingGiftCard ? "sale" : "create"} onClose={() => { setGiftCardOpen(false); setEditingGiftCard(null); }} onSave={addGiftCard} />}
@@ -288,16 +288,15 @@ function Checkout({ variant, openCustomItem = false, openPrepaid = false }: { va
   </main>;
 }
 
-type DialogProps = { adjustment: AdjustmentKind; discountMode: "custom" | "existing"; discountUnit: "percent" | "amount"; amount: string; detail: string; selectedDiscount: string; tipStaff: string; chargeName: string; onAmount: (value: string) => void; onDetail: (value: string) => void; onDiscountMode: (value: "custom" | "existing") => void; onDiscountUnit: (value: "percent" | "amount") => void; onSelectedDiscount: (value: string) => void; onTipStaff: (value: string) => void; onChargeName: (value: string) => void; onClose: () => void; onClear: () => void; onSave: () => void; onToast: (value: string) => void };
+type DialogProps = { adjustment: AdjustmentKind; discountMode: "custom" | "existing"; discountUnit: "percent" | "amount"; amount: string; detail: string; selectedDiscount: string; chargeName: string; onAmount: (value: string) => void; onDetail: (value: string) => void; onDiscountMode: (value: "custom" | "existing") => void; onDiscountUnit: (value: "percent" | "amount") => void; onSelectedDiscount: (value: string) => void; onChargeName: (value: string) => void; onClose: () => void; onClear: () => void; onSave: () => void; onToast: (value: string) => void };
 function AdjustmentDialog(props: DialogProps) {
-  const [discounts]=useWorkspaceData("discounts");const [staff]=useWorkspaceData("staff");
+  const [discounts]=useWorkspaceData("discounts");
   const { adjustment } = props;
   const title = adjustment === "discount" ? "Add Discount" : adjustment === "tips" ? "Add / Edit Staff tip" : adjustment === "charges" ? "Add Extra Charges" : "Sale Note";
   return <div className="sale-overlay" role="presentation" onClick={props.onClose}><section className={`sale-dialog adjustment-dialog adjustment-${adjustment}`} role="dialog" aria-modal="true" aria-labelledby="adjustment-title" onClick={(event) => event.stopPropagation()}>
     <header className="adjustment-header"><h2 id="adjustment-title">{title}</h2><button aria-label="Close adjustment form" onClick={props.onClose}>×</button></header>
     <div className="adjustment-content">
       {adjustment === "discount" && <><label className="adjustment-choice"><input type="radio" checked={props.discountMode === "custom"} onChange={() => props.onDiscountMode("custom")} /><span>Custom Discount</span></label><div className="discount-entry"><input type="number" min="0" step="0.01" value={props.amount} disabled={props.discountMode !== "custom"} onChange={(event) => props.onAmount(event.target.value)} placeholder="Enter discount" /><button className={props.discountUnit === "percent" ? "active" : ""} onClick={() => props.onDiscountUnit("percent")}>%</button><button className={props.discountUnit === "amount" ? "active" : ""} onClick={() => props.onDiscountUnit("amount")}>₹</button></div><label className="adjustment-choice"><input type="radio" checked={props.discountMode === "existing"} onChange={() => props.onDiscountMode("existing")} /><span>Select from existing discounts</span></label><select className="adjustment-select" value={props.selectedDiscount} disabled={props.discountMode !== "existing"} onChange={(event) => props.onSelectedDiscount(event.target.value)}><option value="">No discount selected</option>{discounts.filter(plan=>plan.active).map(plan=><option key={plan.id} value={plan.id}>{plan.name} ({plan.type==="Percentage"?plan.value+"%":formatINR(plan.value)})</option>)}</select></>}
-      {adjustment === "tips" && <><div className="adjustment-row"><label className="adjustment-field">Staff name<select value={props.tipStaff} onChange={(event) => props.onTipStaff(event.target.value)}><option value="">Select Staff</option>{staff.filter(member=>member.active).map(member=><option key={member.id}>{member.name}</option>)}</select></label><label className="adjustment-field">Tip amount<span className="amount-input"><b>₹</b><input type="number" min="0" step="0.01" value={props.amount} onChange={(event) => props.onAmount(event.target.value)} placeholder="0" /></span></label></div><Link className="add-staff-member" href="/staff">Add staff member</Link></>}
       {adjustment === "charges" && <><div className="adjustment-row"><label className="adjustment-field">Item name<sup>*</sup><input value={props.chargeName} onChange={(event) => props.onChargeName(event.target.value)} placeholder="Name" /></label><label className="adjustment-field">Price <sup>*</sup><span className="amount-input"><b>₹</b><input type="number" min="0" step="0.01" value={props.amount} onChange={(event) => props.onAmount(event.target.value)} placeholder="Amount" /></span></label></div><button className="add-extra-charge" onClick={() => { props.onChargeName(""); props.onAmount(""); }}>+ Add extra charges</button></>}
       {adjustment === "notes" && <label className="adjustment-field sale-note-field">Sale notes<textarea value={props.detail} onChange={(event) => props.onDetail(event.target.value)} autoFocus /></label>}
     </div>

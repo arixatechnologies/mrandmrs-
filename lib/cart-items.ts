@@ -1,4 +1,7 @@
+import { validateStaffAllocation, type StaffAllocation } from "./staff-allocation";
+
 export type CartItemAdjustments = {
+  staffAllocations?:StaffAllocation[];
   unitPrice?:number;
   lineDiscount?:number;
   lineDiscountUnit?:"amount"|"percent";
@@ -22,6 +25,7 @@ export function editCartItem(values:{quantity:string;unitPrice:string;discount:s
   return {quantity,unitPrice,lineDiscount,lineDiscountUnit:values.discountUnit,price:money(unitPrice-discountAmount),original:unitPrice};
 }
 export function validateCartAdjustments(line:{price:number}&CartItemAdjustments) {
+  validateStaffAllocation(line);
   if(line.unitPrice!==undefined||line.lineDiscount!==undefined||line.lineDiscountUnit!==undefined) {
     const checked=editCartItem({quantity:"1",unitPrice:String(line.unitPrice),discount:String(line.lineDiscount),discountUnit:line.lineDiscountUnit!});
     if(checked.price!==line.price)throw new Error("Cart item price does not match its discount.");

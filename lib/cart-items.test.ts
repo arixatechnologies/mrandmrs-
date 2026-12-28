@@ -5,6 +5,45 @@ import {referencePackages,referenceProducts,reconcileReferenceCatalogue} from ".
 import {validateCollection} from "./workspace-data";
 import {createTransaction} from "./transactions";
 import {quickSaleCatalogue,quickSaleLines,restoreQuickSaleLines} from "./quick-sale";
+import {allocateStaffAmount,equalStaffAllocation,staffAssignment,staffAssignmentLabel,staffShares} from "./staff-allocation";
+import {staffPerformance} from "./staff-performance";
+import {staffSalesReports} from "./reference-reports";
+import {dailyStatusReport} from "./daily-status-report";
+import {defaultPosSettings} from "./operational-settings";
+import {validateCheckoutPolicy} from "./operational-policies";
+import {receiptDocument} from "./invoice-receipts";
+import {validateSnapshot} from "./workspace-snapshot";
+
+test("staff allocation validates percentages, retains old assignments and conserves paise",()=>{
+ const people=[{staffId:1,staffName:"One"},{staffId:2,staffName:"Two"},{staffId:3,staffName:"Three"}];
+ const thirds=equalStaffAllocation(people);assert.deepEqual(thirds.map(item=>item.percentage),[33.33,33.34,33.33]);
+ assert.deepEqual(allocateStaffAmount(.01,thirds),[0,.01,0]);
+ const assignment=staffAssignment(thirds);validateCartAdjustments({price:100,...assignment});
+ assert.deepEqual(staffShares({staffId:1,staffName:"One"}),[{staffId:1,staffName:"One",percentage:100}]);
+ assert.equal(staffAssignmentLabel(staffAssignment([]),"Fallback"),"Unassigned");
+ assert.equal(staffAssignmentLabel(staffAssignment([{...people[0],percentage:100}])) ,"One");
+ for(const percentages of [[50,40],[0,100],[60,60],[NaN,100],[33.333,66.667]])assert.throws(()=>staffAssignment(people.slice(0,2).map((item,index)=>({...item,percentage:percentages[index]}))));
+ assert.throws(()=>staffAssignment([{...people[0],percentage:50},{...people[0],percentage:50}]));
+ assert.throws(()=>validateCartAdjustments({price:100,...assignment,staffId:99}));
+});
+
+test("shared staff allocations survive draft/checkout, PDF, dashboard, DSR and staff reports without duplicating revenue",()=>{
+ const members=[{id:1,name:"One",active:true,mobile:"",email:""},{id:2,name:"Two",active:true,mobile:"",email:""}];
+ const assignment=staffAssignment([{staffId:1,staffName:"One",percentage:60},{staffId:2,staffName:"Two",percentage:40}]);
+ const source=quickSaleCatalogue([],[])[0],lines=quickSaleLines([{...source,...assignment,price:100,original:100}]);
+ assert.deepEqual(quickSaleLines(restoreQuickSaleLines(lines)),lines);
+ const record=createTransaction({idempotencyKey:"allocated",route:"/sales/quick-sale",checkoutType:"quick sale",lines,subtotal:100,discount:10,tax:0,tips:0,charges:0,total:90,paid:90,note:"",method:"Cash",customer:null},1,new Date("2026-12-27T06:00:00Z"));
+ const before=structuredClone(record),summary=staffPerformance([record],defaultPosSettings);
+ assert.deepEqual(summary.map(item=>item.revenue),[54,36]);
+ const report=staffSalesReports([record],null,"all",members)[0].rows;assert.equal(report.reduce((sum,item)=>sum+item.net,0),90);assert.equal(report.reduce((sum,item)=>sum+item.discount,0),10);
+ const dsr=dailyStatusReport([record],"2026-12-27",members);assert.deepEqual(dsr.todayStaff.map(item=>item.total),[54,36]);
+ assert.equal(receiptDocument(record,{},"Salon").lines[0].staff,"One (60%), Two (40%)");
+ validateCheckoutPolicy(record,[defaultPosSettings],members,"2026-12-27");
+ assert.throws(()=>validateCheckoutPolicy(record,[{...defaultPosSettings,multipleStaff:false}],members,"2026-12-27"),/Multiple Staff/);
+ assert.throws(()=>validateCheckoutPolicy(record,[],members.map(item=>({...item,active:false}))),/active staff/);
+ assert.throws(()=>validateSnapshot({"arixa-checkout-transactions":[{...record,lines:[{...record.lines[0],...staffAssignment([{staffId:1,staffName:"One",percentage:100}])}]}]},{"arixa-checkout-transactions":[record]}),/Finalised invoice/);
+ assert.deepEqual(record,before);
+});
 
 test("all supplied products keep exact names, prices, order and unlimited stock",()=>{
  const expected=`Beardo Hair Wax|225

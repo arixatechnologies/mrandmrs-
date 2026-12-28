@@ -11,8 +11,8 @@
 .closed-dates-dialog { @apply max-w-[770px]; }
 /* Neutral date focus, without the purple box around the field. */
 .closed-dates-dialog .formatted-date-input:focus-within { outline:none; }
-.closed-dates-dialog .entry-grid :is(input,select,textarea):focus { border-color:#65748a; --tw-ring-color:transparent; }
-.closed-dates-dialog :is(button,input,select,textarea):focus-visible { outline:2px solid #65748a; outline-offset:2px; }
+.closed-dates-dialog .entry-grid :is(input,select,textarea):focus { border-color:#626B7C; --tw-ring-color:transparent; }
+.closed-dates-dialog :is(button,input,select,textarea):focus-visible { outline:2px solid #626B7C; outline-offset:2px; }
 .time-off-type-dialog { @apply max-w-[550px]; }
 .time-off-types-list article { @apply flex min-h-[72px] items-center gap-4 border-b border-line px-5 py-4 text-base; }
 .time-off-types-list article>svg { @apply shrink-0 text-neutral-300; }
@@ -47,7 +47,7 @@
 @media(max-width:600px) { .staff-policy-page { @apply px-4 py-6; }.commission-dialog .entry-body { @apply px-4 py-6; }.commission-modes,.commission-profile-name,.commission-tax,.commission-target { @apply mx-0 px-0; }.commission-modes { @apply mb-7 gap-4; }.commission-tax { @apply mb-7; }.time-off-types-list article { @apply flex-wrap px-2; }.time-off-type-actions { @apply ml-auto; } }
 .time-off-category { display: flex; gap: 32px; margin: 0 0 28px; padding: 0; border: 0; }
 .time-off-category label { display: flex; align-items: center; gap: 10px; }
-.time-off-category input { width: 18px; height: 18px; accent-color: var(--color-brand, #7055ff); }
+.time-off-category input { width: 18px; height: 18px; accent-color: var(--color-brand, #1B274A); }
 .time-off-reason { display: block; font-size: 16px; }
 .time-off-reason > span { color: #dc3545; }
-.time-off-reason input { display: block; width: 100%; height: 50px; margin-top: 10px; padding: 0 12px; border: 1px solid #d4d7dd; border-radius: 5px; font: inherit; }
+.time-off-reason input { display: block; width: 100%; height: 50px; margin-top: 10px; padding: 0 12px; border: 1px solid #DDD8CF; border-radius: 5px; font: inherit; }

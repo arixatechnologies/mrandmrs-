@@ -2,6 +2,7 @@ import type { Appointment, AppointmentItem, Client, InventoryItem, ManagedPlan, 
 import { roundMoney } from "./workspace-data";
 import { validateAppointment, validateBusinessBookingDate } from "./appointments";
 import { serviceSalePrice } from "./service-details";
+import { appointmentBookingSource } from "./appointment-calendar";
 
 export function appointmentItems(record:Appointment):AppointmentItem[] {
  return record.items??(record.service?[{id:"saved-"+record.id,serviceId:record.serviceId,name:record.service,duration:record.duration,...(record.price!==undefined?{price:record.price}:{})}]:[]);
@@ -26,5 +27,6 @@ export function buildAppointment(original:Appointment,input:{date:string;time:st
  // Missing historical prices are unknown, not zero. Omit the optional field:
  // collection validation rejects an own `price: undefined` before JSON encoding.
  if(!known)delete record.price;
+ record.bookingSource=appointmentBookingSource(original);
  validateAppointment(record,records);validateBusinessBookingDate(record,settings,records.find(item=>item.id===record.id));return record;
 }

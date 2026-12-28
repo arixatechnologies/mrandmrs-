@@ -54,6 +54,10 @@ test("Payment mode reports use real settlement dates, including receipts for old
 test("Cancelled and round-off reports do not relabel unpaid invoices or invent adjustments",()=>{
   assert.equal(salesReport("cancelled",[mixed],clients,filters).rows.length,0);assert.ok(salesReport("cancelled",[mixed],clients,filters).note.includes("not cancellations"));
   assert.equal(salesReport("round-off",[mixed],clients,filters).rows.length,0);
+  const positive={...mixed,id:"positive",invoice:"R-1",roundOff:.46},negative={...mixed,id:"negative",invoice:"R-2",roundOff:-.35};
+  const result=salesReport("round-off",[mixed,positive,negative],clients,filters);
+  assert.deepEqual(result.rows.map(row=>row[3]),[.46,-.35]);assert.equal(result.records.length,2);
+  assert.equal(salesReport("round-off",[positive],clients,{...filters,date:"2026-12-02",end:"2026-12-02"}).rows.length,0);
 });
 
 test("Sales list includes outstanding, payment status and all recorded payment modes without changing invoice totals",()=>{

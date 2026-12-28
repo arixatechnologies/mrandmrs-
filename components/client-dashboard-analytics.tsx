@@ -9,6 +9,7 @@ import { formatINR } from "@/lib/money";
 import { ChartRange, chartPeriodWindow, useChartPeriod, type ChartPeriod } from "./chart-range";
 import { useToday } from "@/lib/workspace-store";
 import { ChartTooltip, useChartTooltip } from "./chart-tooltip";
+import { readableChartText } from "@/lib/ui-colors";
 
 function ChartCard({ title, children, actions }: { title: string; children: ReactNode; actions?: ReactNode }) {
   return <section className="client-reference-card"><header><h2>{title}</h2>{actions && <div className="client-chart-actions">{actions}</div>}</header>{children}</section>;
@@ -30,7 +31,7 @@ function CircularBreakdown({ title, data: source, currency = false, donut = fals
       {total === 0 && <circle cx="180" cy="180" r={donut ? 140 : 168} fill={donut ? "none" : "#f1f3f8"} stroke="#e8edf4" strokeWidth={donut ? 56 : 1} />}
       {slices.map(row => <g key={row.label} tabIndex={0} role="img" aria-label={`${row.label}: ${value(row.value)}`} {...tooltip.events(`${row.label} | ${value(row.value)}`)}>
         {donut ? <circle cx="180" cy="180" r="140" pathLength="100" fill="none" stroke={row.color} strokeWidth="56" strokeDasharray={`${row.fraction * 100} ${100 - row.fraction * 100}`} strokeDashoffset={-row.offset * 100} transform="rotate(-90 180 180)"/> : row.fraction >= .999999 ? <circle cx="180" cy="180" r="168" fill={row.color}/> : <path d={row.path} fill={row.color} stroke="white" strokeWidth="2"/>}
-        {row.fraction >= .035 && <text className="client-slice-percentage" x={180 + (donut ? 140 : 126) * Math.cos(row.middle)} y={185 + (donut ? 140 : 126) * Math.sin(row.middle)} textAnchor="middle">{(row.fraction * 100).toFixed(1)}%</text>}
+        {row.fraction >= .035 && <text className="client-slice-percentage" style={{fill:readableChartText(row.color),stroke:"none"}} x={180 + (donut ? 140 : 126) * Math.cos(row.middle)} y={185 + (donut ? 140 : 126) * Math.sin(row.middle)} textAnchor="middle">{(row.fraction * 100).toFixed(1)}%</text>}
       </g>)}
       {donut && total > 0 ? <><text x="180" y="168" textAnchor="middle" className="client-donut-title">Total Value</text><text x="180" y="208" textAnchor="middle" className="client-donut-value">{value(total)}</text></> : total === 0 && <text x="180" y="185" textAnchor="middle" fill="#718096" fontSize="16">{data.length ? "No values selected" : "No data found!"}</text>}
     </svg>

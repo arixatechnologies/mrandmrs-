@@ -2,32 +2,20 @@
 
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, Eye, EyeOff, LogIn, Mail, Smartphone, X } from "lucide-react";
+import Image from "next/image";
+import aniqLogo from "@/public/aniq-logo.png";
 
 const subscribeReady = () => () => {};
 type View = "signin" | "forgot" | "signup";
 type Channel = "email" | "mobile";
 
 function BrandPanel() {
-  const blocks = [
-    [-36, 58, 106], [78, 30, 136], [222, 65, 136], [-58, 132, 106],
-    [62, 118, 158], [230, 152, 140], [-10, 214, 128], [130, 236, 170],
-    [312, 236, 120], [-58, 326, 160], [114, 340, 172], [298, 350, 132],
-    [-6, 448, 174], [180, 452, 166], [-96, 570, 178], [94, 570, 174],
-    [280, 576, 164],
-  ];
-  return <aside className="auth-brand-panel" aria-label="Arixa">
-    <div className="auth-brand"><span>Arixa</span><small>FROM IDEAS TO IMPACT</small></div>
-    <p>Beauty, Wellness and Fitness<br/>management platform</p>
-    <svg className="auth-brand-art" viewBox="0 0 350 720" fill="none" aria-hidden="true">
-      {blocks.map(([x, y, width], index) => {
-        const depth = width * .3, height = 32;
-        return <g key={index} transform={`translate(${x} ${y})`}>
-          <path fill="#192532" stroke="none" d={`M0 ${depth} ${width / 2} 0 ${width} ${depth}V${depth + height}L${width / 2} ${depth * 2 + height} 0 ${depth + height}Z`}/>
-          <path d={`M0 ${depth} ${width / 2} 0 ${width} ${depth} ${width / 2} ${depth * 2}Z`}/>
-          <path d={`M0 ${depth}V${depth + height}L${width / 2} ${depth * 2 + height} ${width} ${depth + height}V${depth}M${width / 2} ${depth * 2}V${depth * 2 + height}`}/>
-        </g>;
-      })}
-    </svg>
+  return <aside className="auth-brand-panel auth-salon-brand" aria-label="Aniq Studio">
+    <div className="auth-salon-brand-copy">
+      <div className="auth-salon-logo"><Image src={aniqLogo} alt="Aniq Studio" sizes="(max-width: 700px) 220px, 224px" loading="eager"/></div>
+      <p>Salon &amp; Beauty Management</p>
+    </div>
+    <div className="auth-salon-photo" aria-hidden="true"><Image src="/login-salon-interior.png" alt="" fill sizes="(max-width: 700px) 0px, (max-width: 1500px) 34vw, 460px" priority/></div>
   </aside>;
 }
 
@@ -132,7 +120,7 @@ export default function Login() {
   }
 
   const alert = error && <p className="auth-error" role="alert">{error}</p>;
-  return <main className="auth-page">
+  return <main className="auth-page auth-salon-page">
     <div className={`auth-shell auth-view-${view}`}>
       <BrandPanel/>
       <section className="auth-content" aria-labelledby="auth-title">

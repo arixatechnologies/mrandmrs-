@@ -17,51 +17,51 @@
 .whatsapp-reference-page .wa-benefit-cards h4 { font-size:15px; }.whatsapp-reference-page .wa-benefit-cards svg { margin-bottom:18px; }
 .whatsapp-reference-page .wa-how-card { max-width:800px; padding:26px 34px; }.whatsapp-reference-page .wa-how-card h3 { font-size:18px; }.whatsapp-reference-page .wa-how-card h4 { font-size:15px; }.whatsapp-reference-page .wa-how-card footer { font-size:14px; }
 .whatsapp-reference-page .wa-configure-menu { display:block; }.whatsapp-reference-page .wa-configure-button { min-height:40px; font-size:14px; padding:9px 14px; }
-.wa-powered-by { margin-top:auto; display:flex; align-items:center; justify-content:center; gap:5px; padding:22px 16px; color:#788394; font-size:12px; }.wa-powered-by b { color:#5740c3; font-size:14px; font-weight:600; }
+.wa-powered-by { margin-top:auto; display:flex; align-items:center; justify-content:center; gap:5px; padding:22px 16px; color:#626B7C; font-size:12px; }.wa-powered-by b { color:#1B274A; font-size:14px; font-weight:600; }
 .wa-management-panel { flex:1; min-width:0; }
-.whatsapp-reference-page .wa-section-heading { display:flex; align-items:center; min-height:60px; padding:17px 22px; border-bottom:1px solid #d5d7dd; margin:0; font-size:17px; font-weight:600; }
+.whatsapp-reference-page .wa-section-heading { display:flex; align-items:center; min-height:60px; padding:17px 22px; border-bottom:1px solid #DDD8CF; margin:0; font-size:17px; font-weight:600; }
 .wa-management-body { padding:32px 26px; }
-.wa-range-bar,.wa-campaign-tools,.wa-template-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:20px; padding:16px 28px; border-radius:8px; background:#f8f7fb; }
-.wa-range-bar label,.wa-range-bar>div,.wa-template-filters label { display:grid; gap:8px; color:#0a213e; font-size:14px; }
-.wa-management-panel select,.wa-management-panel input[type=date] { min-width:0; height:44px; padding:9px 12px; border:1px solid #cfd5df; border-radius:4px; background:white; color:#465973; font:inherit; font-size:14px; }
+.wa-range-bar,.wa-campaign-tools,.wa-template-filters { display:flex; align-items:flex-end; flex-wrap:wrap; gap:20px; padding:16px 28px; border-radius:8px; background:#FAF7F1; }
+.wa-range-bar label,.wa-range-bar>div,.wa-template-filters label { display:grid; gap:8px; color:#1B274A; font-size:14px; }
+.wa-management-panel select,.wa-management-panel input[type=date] { min-width:0; height:44px; padding:9px 12px; border:1px solid #DDD8CF; border-radius:4px; background:white; color:#465973; font:inherit; font-size:14px; }
 .wa-range-bar>label:first-child select { width:190px; }
-.wa-date-navigator { display:flex; height:44px; border:1px solid #d5d7dd; border-radius:4px; overflow:hidden; background:#fff; }
-.wa-date-navigator>button { display:grid; place-items:center; width:42px; padding:0; border:0; border-right:1px solid #e3e4e8; background:#fff; color:#37475c; }
-.wa-date-navigator>button:last-child { border:0; border-left:1px solid #e3e4e8; }
+.wa-date-navigator { display:flex; height:44px; border:1px solid #DDD8CF; border-radius:4px; overflow:hidden; background:#fff; }
+.wa-date-navigator>button { display:grid; place-items:center; width:42px; padding:0; border:0; border-right:1px solid #DDD8CF; background:#fff; color:#1B274A; }
+.wa-date-navigator>button:last-child { border:0; border-left:1px solid #DDD8CF; }
 .wa-date-navigator>button.wa-today { width:112px; background:#aed6f3; font-size:13px; font-weight:600; color:#355a73; }
 .wa-range-bar .wa-date-input { position:relative; display:flex; align-items:center; justify-content:center; width:220px; padding:0 20px; }
 .wa-date-input>span { white-space:nowrap; font-size:13px; }.wa-date-input>svg { display:none; }
 .wa-management-panel .wa-date-input>input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer; }
-.wa-date-input:focus-within { outline:2px solid #a68cff; outline-offset:-3px; }
+.wa-date-input:focus-within { outline:2px solid #D7BC91; outline-offset:-3px; }
 .wa-range-bar>p { flex-basis:100%; margin:0; font-size:13px; color:#b42337; }
 .wa-overview { margin:40px 0 24px; }.whatsapp-reference-page .wa-overview>h3 { margin:0 0 10px; font-size:17px; font-weight:500; }
 .wa-overview>div { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:22px; max-width:1230px; }
-.wa-overview article { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:112px; padding:23px 28px; border:1px solid #d5d7dd; border-radius:17px; background:#f6f5fa; }
-.wa-overview article>div { display:grid; gap:13px; }.wa-overview b { color:#071b38; font-size:19px; font-weight:600; }.wa-overview article span { color:#718096; font-size:14px; }
+.wa-overview article { display:flex; justify-content:space-between; align-items:center; gap:12px; min-height:112px; padding:23px 28px; border:1px solid #DDD8CF; border-radius:17px; background:#FAF7F1; }
+.wa-overview article>div { display:grid; gap:13px; }.wa-overview b { color:#1B274A; font-size:19px; font-weight:600; }.wa-overview article span { color:#626B7C; font-size:14px; }
 .wa-overview i { display:grid; flex-shrink:0; place-items:center; width:40px; height:40px; border-radius:50%; color:#0cbd87; background:#fff; font-style:normal; }
 .wa-campaign-tools { justify-content:space-between; align-items:center; margin-bottom:24px; padding:20px 28px; }
-.wa-search { display:flex; gap:12px; align-items:center; width:min(470px,100%); height:44px; padding:0 17px; border:1px solid #cfd5df; border-radius:24px; background:#fff; color:#8b94a0; }
-.wa-search>input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#253c54; font:inherit; font-size:14px; }.wa-search:focus-within { outline:2px solid #b4a4ff; outline-offset:2px; }
+.wa-search { display:flex; gap:12px; align-items:center; width:min(470px,100%); height:44px; padding:0 17px; border:1px solid #DDD8CF; border-radius:24px; background:#fff; color:#626B7C; }
+.wa-search>input { width:100%; min-width:0; border:0; outline:0; background:transparent; color:#1B274A; font:inherit; font-size:14px; }.wa-search:focus-within { outline:2px solid #D7BC91; outline-offset:2px; }
 .wa-primary { min-height:44px; padding:10px 18px; border:1px solid #1bb47c; border-radius:8px; background:#1bb47c; color:white; font:inherit; font-size:14px; font-weight:600; cursor:pointer; }
-.wa-primary:hover { background:#139e6b; }.whatsapp-reference-page :is(button,select,input):focus-visible { outline:2px solid #a68cff; outline-offset:2px; }
+.wa-primary:hover { background:#139e6b; }.whatsapp-reference-page :is(button,select,input):focus-visible { outline:2px solid #D7BC91; outline-offset:2px; }
 .wa-table-scroll { min-width:0; width:100%; overflow:auto; }
-.wa-data-table { width:100%; min-width:730px; table-layout:fixed; border-collapse:collapse; color:#071b38; font-size:13px; }
-.wa-data-table th { padding:14px 12px; background:#f8f7fb; font-size:13px; font-weight:500; text-align:left; }
-.wa-data-table :is(th,td) { border-bottom:1px solid #d5d7dd; overflow-wrap:anywhere; }.wa-data-table thead { border:1px solid #d5d7dd; }.wa-data-table tbody { border:1px solid #d5d7dd; }
+.wa-data-table { width:100%; min-width:730px; table-layout:fixed; border-collapse:collapse; color:#1B274A; font-size:13px; }
+.wa-data-table th { padding:14px 12px; background:#FAF7F1; font-size:13px; font-weight:500; text-align:left; }
+.wa-data-table :is(th,td) { border-bottom:1px solid #DDD8CF; overflow-wrap:anywhere; }.wa-data-table thead { border:1px solid #DDD8CF; }.wa-data-table tbody { border:1px solid #DDD8CF; }
 .wa-data-table td { padding:16px 12px; vertical-align:middle; }.wa-data-table td.wa-table-empty { height:62px; text-align:center; font-size:14px; }
-.wa-data-table .wa-draft-tag { display:inline-block; padding:4px 7px; border-radius:4px; background:#efecff; color:#6c50cf; font-size:12px; }
-.wa-row-actions { display:flex; gap:8px; }.wa-row-actions button { display:grid; width:30px; height:30px; place-items:center; border:1px solid #d5d7dd; border-radius:4px; background:#fff; color:#6a5ab4; }.wa-row-actions button:last-child { color:#b85562; }
-.wa-planned-date { display:block; margin-top:6px; color:#6e7b8d; font-size:11px; line-height:1.6; }
+.wa-data-table .wa-draft-tag { display:inline-block; padding:4px 7px; border-radius:4px; background:#FCF0DF; color:#1B274A; font-size:12px; }
+.wa-row-actions { display:flex; gap:8px; }.wa-row-actions button { display:grid; width:30px; height:30px; place-items:center; border:1px solid #DDD8CF; border-radius:4px; background:#fff; color:#1B274A; }.wa-row-actions button:last-child { color:#b85562; }
+.wa-planned-date { display:block; margin-top:6px; color:#626B7C; font-size:11px; line-height:1.6; }
 .wa-template-filters { gap:20px; margin:16px 0 24px; padding:14px 28px; }
 .wa-template-filters label { width:22%; }.wa-template-filters label:nth-child(2) { width:27%; }.wa-template-filters>.wa-primary { margin-left:40px; }
-.wa-template-table { min-width:1020px; }.wa-template-table th { text-transform:uppercase; font-weight:600; border-right:1px solid #d5d7dd; padding:20px; font-size:12px; }
-.wa-template-table td { padding:16px 20px; }.wa-text-button { border:0; background:transparent; color:#704cff; padding:0; font:inherit; }
-.wa-provider-caption { margin:22px 0 0; color:#7a8697; font-size:12px; line-height:1.6; }
+.wa-template-table { min-width:1020px; }.wa-template-table th { text-transform:uppercase; font-weight:600; border-right:1px solid #DDD8CF; padding:20px; font-size:12px; }
+.wa-template-table td { padding:16px 20px; }.wa-text-button { border:0; background:transparent; color:#1B274A; padding:0; font:inherit; }
+.wa-provider-caption { margin:22px 0 0; color:#626B7C; font-size:12px; line-height:1.6; }
 .wa-editor { width:min(720px,100%); }.wa-editor form { display:flex; flex-direction:column; min-height:0; }.wa-editor-fields { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:20px; padding:26px 30px; overflow-y:auto; min-height:0; }
 .wa-editor-fields label { display:flex; flex-wrap:wrap; align-content:start; gap:8px; min-width:0; font-size:14px; font-weight:500; }.wa-editor-fields label>span { color:#d33349; }
-.wa-editor-fields :is(input,select,textarea) { width:100%; min-width:0; padding:10px 12px; border:1px solid #d5d7dd; border-radius:5px; color:#31445c; background:white; font:inherit; font-size:14px; }.wa-editor-fields :is(input,select) { height:44px; }.wa-editor-fields textarea { resize:vertical; min-height:110px; }
-.wa-editor-fields small { font-size:12px; font-weight:400; color:#748093; }.wa-editor-wide { grid-column:1/-1; }.wa-editor-fields .wa-draft-note { margin:0; color:#718096; font-size:13px; line-height:1.5; }.wa-editor-error { color:#be2d40; font-size:13px; margin:0; }
-.wa-editor footer { display:flex; justify-content:flex-end; gap:12px; padding:18px 28px; border-top:1px solid #d5d7dd; }.wa-editor footer>button { min-height:42px; padding:10px 22px; border:1px solid #d5d7dd; border-radius:6px; font:inherit; font-size:14px; background:white; }.wa-editor footer>button.wa-primary { border-color:#1bb47c; background:#1bb47c; }
+.wa-editor-fields :is(input,select,textarea) { width:100%; min-width:0; padding:10px 12px; border:1px solid #DDD8CF; border-radius:5px; color:#1B274A; background:white; font:inherit; font-size:14px; }.wa-editor-fields :is(input,select) { height:44px; }.wa-editor-fields textarea { resize:vertical; min-height:110px; }
+.wa-editor-fields small { font-size:12px; font-weight:400; color:#626B7C; }.wa-editor-wide { grid-column:1/-1; }.wa-editor-fields .wa-draft-note { margin:0; color:#626B7C; font-size:13px; line-height:1.5; }.wa-editor-error { color:#be2d40; font-size:13px; margin:0; }
+.wa-editor footer { display:flex; justify-content:flex-end; gap:12px; padding:18px 28px; border-top:1px solid #DDD8CF; }.wa-editor footer>button { min-height:42px; padding:10px 22px; border:1px solid #DDD8CF; border-radius:6px; font:inherit; font-size:14px; background:white; }.wa-editor footer>button.wa-primary { border-color:#1bb47c; background:#1bb47c; }
 @media(max-width:1300px) { .whatsapp-reference-page>.channel-layout { grid-template-columns:220px minmax(0,1fr); }.whatsapp-reference-page>.channel-layout>aside>button { font-size:14px; padding-inline:16px; }.whatsapp-reference-page .wa-intro { grid-template-columns:44px minmax(0,1fr); padding:24px; }.whatsapp-reference-page .wa-intro>.wa-configure-menu { grid-column:2; }.wa-management-body { padding:26px 20px; }.wa-overview>div { gap:14px; }.wa-overview article { padding:20px 16px; }.wa-template-filters>.wa-primary { margin-left:0; }.wa-template-filters label { flex:1 1 160px; width:auto; }.wa-template-filters label:nth-child(2) { width:auto; } }
 @media(max-width:950px) { .wa-range-bar,.wa-template-filters,.wa-campaign-tools { padding:16px; }.wa-overview>div { grid-template-columns:repeat(2,minmax(0,1fr)); }.wa-campaign-tools { gap:14px; }.wa-search { flex:1 1 260px; }.wa-date-navigator>button.wa-today { width:75px; }.wa-range-bar .wa-date-input { width:175px; } }
 @media(max-width:650px) { .whatsapp-reference-page>.channel-layout { grid-template-columns:minmax(0,1fr); }.whatsapp-reference-page>.channel-layout>aside>button { font-size:13px; min-height:52px; }.whatsapp-reference-page .wa-tab-content { padding:24px 16px; }.whatsapp-reference-page .wa-intro { padding:20px 16px; gap:12px; }.whatsapp-reference-page .wa-how-card { padding:22px 18px; }.wa-management-body { padding:22px 14px; }.wa-section-heading { padding-inline:16px; }.wa-range-bar { gap:16px; }.wa-range-bar>div,.wa-range-bar>label { width:100%; }.wa-range-bar>label:first-child select { width:100%; }.wa-range-bar .wa-date-input { flex:1; width:0; padding:0 8px; }.wa-date-navigator>button { width:32px; flex-shrink:0; }.wa-date-navigator>button.wa-today { width:58px; }.wa-date-input>span { font-size:11px; }.wa-overview { margin-top:28px; }.wa-overview article { padding:18px 14px; min-height:96px; }.wa-overview i { width:32px; height:32px; }.wa-overview article span { font-size:12px; }.wa-template-filters { margin-top:0; }.wa-template-filters label,.wa-template-filters>.wa-primary { flex-basis:100%; width:100%; }.wa-editor-fields { grid-template-columns:minmax(0,1fr); padding:20px; gap:16px; }.wa-editor>header h2 { font-size:18px; }.wa-powered-by { padding:18px; } }

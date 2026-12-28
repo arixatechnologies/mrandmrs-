@@ -9,6 +9,7 @@ import type { WorkspaceCollections } from "./workspace-data";
 import { validPaymentMethod } from "./operational-settings";
 import { validateCartAdjustments } from "./cart-items";
 import { validateInvoiceDiscount } from "./invoice-discount";
+import { validateStaffTips } from "./staff-tips";
 import { buildAutomation } from "./automation-rules";
 import { consumptionStockQuantity } from "./inventory-consumption";
 import { validateSettingsPolicies } from "./operational-policies";
@@ -30,7 +31,7 @@ export function validateSnapshot(value:unknown,previous:WorkspaceSnapshotData={}
   if(key.startsWith("arixa-data:"))validateCollection(key.slice(11),item);
   else if(key==="arixa-multi-location-settings")validateMultiLocationSettings(item);
   else if(key==="arixa-business-profiles") {if(!Array.isArray(item)||!item.length)throw new Error("Invalid business profiles.");for(const profile of item)validateBusinessProfile(profile);}
-  else if(key==="arixa-checkout-drafts") {if(!Array.isArray(item))throw new Error("Invalid drafts.");for(const draft of item){if(!draft?.id||!Array.isArray(draft.lines))throw new Error("Invalid draft.");validateGiftCardLines(draft.lines);draft.lines.forEach(validateCartAdjustments);validateInvoiceDiscount(draft.invoiceDiscount,draft.subtotal,draft.discount);}}
+  else if(key==="arixa-checkout-drafts") {if(!Array.isArray(item))throw new Error("Invalid drafts.");for(const draft of item){if(!draft?.id||!Array.isArray(draft.lines))throw new Error("Invalid draft.");validateGiftCardLines(draft.lines);draft.lines.forEach(validateCartAdjustments);validateInvoiceDiscount(draft.invoiceDiscount,draft.subtotal,draft.discount);validateStaffTips(draft.tips,draft.staffTips);}}
   else if(key==="arixa-checkout-transactions") {
    if(!Array.isArray(item))throw new Error("Invalid transactions.");const invoices=new Set();const ids=new Set();
    for(const record of item as Transaction[]) {
@@ -42,7 +43,7 @@ export function validateSnapshot(value:unknown,previous:WorkspaceSnapshotData={}
    const oldRecords=(previous[key]??[]) as Transaction[];
    for(const oldRecord of oldRecords) {
     const updated=(item as Transaction[]).find(record=>record.id===oldRecord.id);if(!updated)throw new Error("Recorded invoices cannot be deleted.");
-    const immutable=(record:Transaction)=>stableJson({invoice:record.invoice,createdAt:record.createdAt,saleDate:record.saleDate,lines:record.lines,customer:record.customer,total:record.total,subtotal:record.subtotal,tax:record.tax,discount:record.discount,invoiceDiscount:record.invoiceDiscount,tips:record.tips,charges:record.charges,note:record.note,roundOff:record.roundOff,invoiceFooter:record.invoiceFooter,gstNumber:record.gstNumber,cashierId:record.cashierId,cashierName:record.cashierName});
+    const immutable=(record:Transaction)=>stableJson({invoice:record.invoice,createdAt:record.createdAt,saleDate:record.saleDate,lines:record.lines,customer:record.customer,total:record.total,subtotal:record.subtotal,tax:record.tax,discount:record.discount,invoiceDiscount:record.invoiceDiscount,tips:record.tips,staffTips:record.staffTips,charges:record.charges,note:record.note,roundOff:record.roundOff,invoiceFooter:record.invoiceFooter,gstNumber:record.gstNumber,cashierId:record.cashierId,cashierName:record.cashierName});
     if(immutable(oldRecord)!==immutable(updated)||updated.paid<oldRecord.paid||stableJson(updated.payments.slice(0,oldRecord.payments.length))!==stableJson(oldRecord.payments))throw new Error("Finalised invoice contents and existing payment history cannot be changed.");
     if(oldRecord.whatsappReceiptConsent!==updated.whatsappReceiptConsent&&!(typeof updated.whatsappReceiptConsent==="boolean"&&updated.paid>oldRecord.paid))throw new Error("Receipt consent can only be recorded with a new payment.");
    }

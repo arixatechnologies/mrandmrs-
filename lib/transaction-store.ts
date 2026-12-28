@@ -1,6 +1,7 @@
 "use client";
 
 import { storageKey } from "./storage-scope";
+import { nextInvoiceSequence } from "./invoice-number";
 import { autoConsumptionEnabled, serviceConsumption } from "./inventory-consumption";
 import { validateGiftCardLines } from "./gift-cards";
 import { validateCheckoutPolicy } from "./operational-policies";
@@ -10,7 +11,7 @@ import { requirePaymentClient } from "./payment-client";
 import { useSyncExternalStore } from "react";
 import { readCollection } from "./workspace-store";
 import { availableStock, prepaidBalance } from "./workspace-selectors";
-import { applyTransactionPayment, createTransaction, type PaymentMethod, type Transaction, type TransactionInput } from "./transactions";
+import { applyTransactionPayment, createTransaction, indiaDate, type PaymentMethod, type Transaction, type TransactionInput } from "./transactions";
 
 const key = "arixa-checkout-transactions";
 const changeEvent = "arixa-checkout-transactions-change";
@@ -31,10 +32,11 @@ export function recordCheckoutTransaction(input: TransactionInput) {
   requirePaymentClient(input.customer,readCollection("clients"));
   const configuration = readCollection("operationalSettings");
   validateCheckoutPolicy(input, configuration, readCollection("staff"));
-  const nextSequence = records.reduce((max, record) => Math.max(max, Number(record.invoice.split("/").at(-1)) || 0), 0) + 1;
+  const now = new Date();
+  const nextSequence = nextInvoiceSequence(records, input.saleDate || indiaDate(now.toISOString()));
   const rules=readCollection("consumption");
   const lines=input.lines.map(line=>({...line,consumption:serviceConsumption(line.id,rules,readCollection("products"),autoConsumptionEnabled(readCollection("inventorySettings")))}));
-  const record = createTransaction({...input,lines}, nextSequence);
+  const record = createTransaction({...input,lines}, nextSequence, now);
   validateGiftCardLines([...records.flatMap(entry=>entry.lines), ...record.lines]);
   const products=readCollection("products");
   for(const product of products) {if(availableStock(product,[...records,record])<0)throw new Error(`Insufficient stock for ${product.name}. The sale has not been saved.`);}

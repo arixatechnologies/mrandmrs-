@@ -1,0 +1,43 @@
+/* Appointment-only pickers: a single readable input, no native segment overlay. */
+.appointment-editor-panel .appointment-picker-control { display:grid; align-content:start; gap:5px; min-width:0; }
+.appointment-picker-control>span:first-child { color:var(--muted); font-size:11px; font-weight:600; }
+.appointment-picker-field { position:relative; min-width:0; }
+.appointment-editor-panel[role=dialog] .appointment-picker-field>input[type=text] { width:100%; padding-right:37px; color:var(--navy); caret-color:var(--navy); font-variant-numeric:tabular-nums; transition:border-color 150ms ease,background-color 150ms ease,box-shadow 150ms ease; }
+.appointment-picker-field .appointment-picker-trigger { position:absolute; inset:4px 4px 4px auto; display:grid; place-items:center; width:28px; min-height:28px; padding:0; border:0; border-radius:5px; color:var(--navy); background:transparent; transition:background-color 150ms ease,color 150ms ease; }
+.appointment-picker-field .appointment-picker-trigger:hover,.appointment-picker-field .appointment-picker-trigger[aria-expanded=true] { background:var(--sandal); }
+.appointment-picker-error { color:var(--danger); font-size:11px; line-height:1.5; }
+.appointment-editor-panel .appointment-picker-popover { position:fixed; z-index:230; box-sizing:border-box; width:308px; max-width:calc(100vw - 24px); overflow:auto; overscroll-behavior:contain; padding:12px; border:1px solid var(--line); border-radius:12px; background:var(--surface); color:var(--navy); box-shadow:0 12px 38px #1B274A26,0 2px 8px #1B274A0D; animation:appointment-picker-enter 160ms ease-out both; }
+.appointment-picker-popover button { display:flex; align-items:center; justify-content:center; gap:5px; min-height:32px; padding:5px 8px; border:1px solid transparent; border-radius:6px; background:transparent; color:var(--navy); font:inherit; font-size:12px; font-weight:500; line-height:1.4; cursor:pointer; transition:background-color 130ms ease,border-color 130ms ease,box-shadow 130ms ease; }
+.appointment-picker-popover button:hover:not(:disabled) { background:var(--surface-soft); border-color:var(--line); }
+.appointment-picker-popover button:focus-visible { outline:2px solid var(--navy); outline-offset:1px; }
+.appointment-picker-popover .appointment-picker-calendar-header { display:flex; align-items:center; justify-content:space-between; gap:8px; padding:0 0 10px; border:0; }
+.appointment-picker-calendar-header strong { font-size:13px; font-weight:650; }
+.appointment-picker-calendar-header button { width:30px; padding:0; }
+.appointment-picker-calendar [role=row] { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:3px; margin-top:3px; }
+.appointment-picker-weekdays { margin-bottom:5px; color:var(--muted); text-align:center; font-size:10px; font-weight:600; line-height:24px; }
+.appointment-picker-calendar button { min-width:0; padding:4px 0; font-variant-numeric:tabular-nums; }
+.appointment-picker-calendar button[data-outside=true] { color:var(--muted); }
+.appointment-picker-calendar button[aria-current=date]:not([data-selected=true]) { border-color:var(--orange); }
+.appointment-editor-panel .appointment-picker-popover button:is([data-selected=true],[aria-pressed=true]) { background:var(--navy); color:#fff; border-color:var(--navy); box-shadow:0 2px 4px #1B274A1A; }
+.appointment-editor-panel .appointment-picker-popover button:is([data-selected=true],[aria-pressed=true]):hover { background:var(--navy); color:#fff; }
+.appointment-picker-popover .appointment-picker-time-header { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:0 0 12px; border:0; }
+.appointment-picker-time-header>div:first-child { display:grid; gap:3px; }
+.appointment-picker-time-header span { font-size:11px; color:var(--muted); }
+.appointment-picker-time-header strong { color:var(--navy); font-size:19px; line-height:1.4; font-weight:650; font-variant-numeric:tabular-nums; }
+.appointment-picker-period { display:flex; gap:3px; padding:3px; border:1px solid var(--line); border-radius:8px; background:var(--surface-soft); }
+.appointment-picker-period button { min-height:28px; padding:4px 9px; font-size:11px; }
+.appointment-picker-popover .appointment-picker-period button[aria-pressed=true] { background:var(--orange); color:var(--navy); border-color:var(--orange); }
+.appointment-picker-time-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:14px; }
+.appointment-picker-time-columns>section { min-width:0; }
+.appointment-picker-time-columns>section+section { border-left:1px solid var(--line); padding-left:14px; }
+.appointment-picker-time-columns h3 { margin:0 0 8px; color:var(--muted); font-size:11px; font-weight:600; }
+.appointment-picker-time-columns section>div { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; }
+.appointment-picker-time-columns button { min-width:0; padding:4px 0; font-variant-numeric:tabular-nums; }
+.appointment-picker-popover>footer { display:flex; align-items:center; justify-content:flex-end; gap:8px; margin-top:12px; padding-top:10px; border-top:1px solid var(--line); }
+.appointment-picker-popover>footer button { border-color:var(--line); padding:6px 12px; }
+.appointment-picker-popover>footer .appointment-picker-link { margin-right:auto; border-color:transparent; }
+.appointment-picker-popover>footer .appointment-picker-apply { background:var(--orange); border-color:var(--orange); color:var(--navy); font-weight:650; }
+.appointment-picker-popover>footer .appointment-picker-apply:hover { background:var(--primary-hover); border-color:var(--primary-hover); }
+@keyframes appointment-picker-enter { from { opacity:0; transform:translateY(-5px); } to { opacity:1; transform:translateY(0); } }
+@media(max-width:600px) { .appointment-picker-field .appointment-picker-trigger { width:30px; } .appointment-picker-popover button { min-height:36px; } .appointment-picker-period button { min-height:30px; } }
+@media(prefers-reduced-motion:reduce) { .appointment-editor-panel .appointment-picker-popover { animation:none; } .appointment-picker-popover button,.appointment-picker-field .appointment-picker-trigger,.appointment-editor-panel[role=dialog] .appointment-picker-field>input[type=text] { transition:none; } }

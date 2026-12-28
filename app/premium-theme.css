@@ -1,0 +1,187 @@
+/* Arixa Atelier: Navy / Sandal / Orange. Presentation only; invoice documents
+   and customer-selected public booking colours keep their own brand styling. */
+:root {
+  color-scheme: light;
+  --navy: #1B274A;
+  --navy-deep: #14203D;
+  --sandal: #E7D7BA;
+  --orange: #F58C2B;
+  --primary: var(--orange);
+  --primary-hover: #E47B1B;
+  --primary-text: var(--navy);
+  --accent-ink: #98430F;
+  --accent-soft: #FCF0DF;
+  --surface: #FFFFFF;
+  --surface-soft: #FAF7F1;
+  --canvas: #F6F3ED;
+  --ink: var(--navy);
+  --muted: #626B7C;
+  --line: #DDD8CF;
+  --line-strong: #958977;
+  --violet: var(--accent-ink); /* Compatibility for existing component tokens. */
+  --violet-soft: var(--accent-soft);
+  --sidebar: var(--navy);
+  --success: #21674D;
+  --success-hover: #194F3B;
+  --danger: #B42336;
+  --focus-fill: #FFF2E1;
+  --shadow-card: 0 3px 14px #1B274A06;
+  --shadow-menu: 0 16px 44px #1B274A1F, 0 2px 6px #1B274A0A;
+  --color-brand: var(--accent-ink);
+  --color-ink: var(--navy);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-surface: var(--surface-soft);
+  --color-success: var(--success);
+  --color-violet-50: var(--accent-soft);
+  --color-violet-100: #F4E4CC;
+  --color-violet-500: var(--navy);
+  --color-violet-600: var(--navy);
+}
+
+@media screen {
+  body { background:var(--canvas); color:var(--ink); }
+  ::selection { background:var(--sandal); color:var(--navy); }
+  .shell { background:var(--canvas); color:var(--navy); }
+  .shell :is(.main,.workspace-page-content,.dashboard-page,.ops-page,.management-page,.marketing-page,.channel-page,.clients-page,.client-reference-list,.settings-workspace,.business-list-workspace,.loyalty-page,.online-booking-page,.operational-settings-page,.reference-business-page,.account-settings-page,.automation-reference-page,.reports-workspace) { background-color:var(--canvas); }
+  .shell .main h1 { color:var(--navy); font-weight:700; letter-spacing:-.55px; }
+  .shell .main :is(h2,h3) { color:var(--navy); }
+  .shell :is(.ops-heading,.management-heading,.clients-heading,.reference-business-heading,.loyalty-heading) { border-color:var(--line); }
+
+  /* The rail is deliberately quieter than the orange active destination. */
+  .shell>.sidebar,.shell>.sidebar.collapsed { background:linear-gradient(165deg,var(--navy),var(--navy-deep)); color:#EEE7DB; border-right:1px solid #FFFFFF0D; }
+  .shell .sidebar :is(.nav-link,.checkout-toggle) { color:#EDE8DD; transition:background-color 160ms ease,color 160ms ease; }
+  .shell .sidebar :is(.nav-link,.checkout-toggle):hover { background:#FFFFFF12; color:#FFF; }
+  .shell .sidebar :is(.nav-link,.checkout-toggle).active { background:var(--orange); color:var(--navy); box-shadow:0 4px 12px #00000014; }
+  .shell .sidebar :is(.nav-link,.checkout-toggle).active svg { color:var(--navy); }
+  .shell .sidebar :is(a,button):focus-visible { outline:2px solid var(--sandal); outline-offset:3px; }
+  .shell .sidebar .brand-mark { background:var(--sandal); color:var(--navy); }
+  .shell .sidebar :is(.brand-copy small,.sidebar-bottom small,.nav-group>p) { color:#D0C8B9; }
+  .shell .sidebar-bottom { border-color:#FFFFFF25; }
+  .shell .sidebar .avatar { background:var(--sandal); color:var(--navy); }
+  .compact-sidebar-tooltip { background:var(--navy); color:#FFF; border-color:var(--navy); box-shadow:var(--shadow-menu); }
+  .shell .checkout-side-navigation { background:var(--surface); border-color:var(--line); }
+  .shell :is(.checkout-subnav-link,.checkout-side-navigation>header) { color:var(--navy); }
+  .shell .checkout-subnav-link:hover { background:var(--surface-soft); }
+  .shell .checkout-subnav-link.active { background:var(--accent-soft); color:var(--navy); border-color:var(--orange); font-weight:650; }
+
+  .shell>.topbar { background:#FFFEFC; border-bottom:1px solid var(--line); box-shadow:0 2px 12px #1B274A04; }
+  .shell :is(.header-brand,.studio-switcher,.desktop-navigation-toggle,.sidebar-expand-toggle,.header-action) { color:var(--navy); }
+  .shell .header-brand>b { font-weight:750; letter-spacing:-1px; }
+  .shell .header-brand>small { color:var(--muted); letter-spacing:1px; }
+  .shell .header-action.create { background:var(--orange); color:var(--navy); border-radius:7px; }
+  .shell .header-profile { background:var(--navy); color:#FFF; box-shadow:0 0 0 3px var(--surface-soft); }
+  .shell .header-recharge { color:var(--navy); }
+  .shell .header-recharge :is(svg,a,button) { color:var(--accent-ink); }
+  .workspace-connection-status { background:var(--surface-soft); color:var(--muted); border-color:var(--line); font-size:12px; }
+  .workspace-connection-status :is(button,a) { color:var(--accent-ink); text-underline-offset:3px; }
+  .connection-screen { background:var(--canvas); color:var(--navy); }
+
+  /* Strong orange actions always have navy lettering, not low-contrast white. */
+  :is(.shell,.auth-page,[role=dialog],dialog) :is(.ops-primary,.marketing-primary,.advanced-marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.sms-buy-button,.sms-send-button,.sms-panel-primary,.wa-primary,.appointment-add,.booking-save,.auth-primary,.service-total-button,.button:not(.secondary):not(.danger),.loyalty-actions>button,.appointment-editor-form>footer button,.blocked-time-dialog footer button[type=submit],.cart-item-dialog>footer button[type=submit],.checkout-profile-footer button:last-child,.sms-packages article>button) {
+    background:var(--primary); border-color:var(--primary); color:var(--primary-text); border-radius:8px; font-weight:650; box-shadow:0 2px 4px #B65C0E0A;
+  }
+  :is(.shell,.auth-page,[role=dialog],dialog) :is(.ops-primary,.marketing-primary,.advanced-marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.sms-buy-button,.sms-send-button,.sms-panel-primary,.wa-primary,.appointment-add,.booking-save,.auth-primary,.service-total-button,.button:not(.secondary):not(.danger),.loyalty-actions>button,.appointment-editor-form>footer button,.blocked-time-dialog footer button[type=submit],.cart-item-dialog>footer button[type=submit],.checkout-profile-footer button:last-child):hover:not(:disabled) { background:var(--primary-hover); border-color:var(--primary-hover); color:var(--navy); }
+  .shell .service-total-button :is(strong,b,span) { color:inherit; }
+  .shell .service-total-button>.checkout-payment-arrow { background:var(--navy); color:#FFF; }
+  :is(.shell,[role=dialog],dialog) :is(.button.secondary,.config-outline-button,.account-outline-button,.data-options-trigger,.export-button,.auth-mode-switch) { background:var(--surface); border-color:var(--line-strong); color:var(--navy); border-radius:8px; }
+  :is(.shell,[role=dialog],dialog) :is(.button.secondary,.config-outline-button,.account-outline-button,.data-options-trigger,.export-button):hover:not(:disabled) { background:var(--surface-soft); border-color:#9A8F7D; }
+  :is(.shell,.auth-page,[role=dialog],dialog) :is(button,a,input,select,textarea):focus-visible { outline:2px solid var(--navy); outline-offset:3px; }
+  :is(.shell,.auth-page,[role=dialog],dialog) button:disabled { cursor:not-allowed; box-shadow:none; }
+
+  /* Sandal grounds table headings and small icon surfaces; rows stay white. */
+  .shell :is(.dashboard-panel,.dashboard-analytics-card,.dashboard-metric,.metric,.card,.ob-card,.resource-reference-card,.billing-card,.loyalty-summary>article,.loyalty-records,.client-segment-card,.advanced-marketing-card) { background:var(--surface); border:1px solid var(--line); border-radius:12px; box-shadow:var(--shadow-card); }
+  .shell :is(.dashboard-panel,.dashboard-analytics-card)>header { background:transparent; border-color:var(--line); }
+  .shell :is(.metric-symbol,.loyalty-summary>article>span,.business-menu-icon) { background:var(--sandal); color:var(--navy); border-radius:10px; }
+  .shell :is(.client-reference-card,.ops-table,.inventory-table,.management-table,.client-records-table,.reference-report-scroll,.connected-report-scroll,.inventory-layout) { background:var(--surface); border-color:var(--line); }
+  .shell :is(thead th,.inventory-table>header,.management-table>header,.ops-table>header,.lead-table>header,.client-table>header,.transactions-table>header,.loyalty-table>header,.staff-report-table th) { background:var(--sandal); color:var(--navy); border-color:#D3C3A8; font-weight:700; }
+  .shell thead :is(button,span,svg) { color:inherit; }
+  .shell :is(th,td) { border-color:var(--line); }
+  .shell tbody tr { background:var(--surface); }
+  .shell :is(tbody tr,.ops-table>article,.inventory-table>article,.management-table>article):hover { background:var(--surface-soft); }
+  .shell tfoot :is(th,td) { background:var(--surface-soft); color:var(--navy); font-weight:650; }
+  .shell :is(.ops-filters,.client-wishes-filters,.client-filters,.lead-filters,.reference-report-filters,.dashboard-filters) { background:var(--surface-soft); border-color:var(--line); }
+  .shell .expense-filter-card { background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-card); }
+  .shell .expense-metrics>article { background:var(--surface-soft); border-color:var(--line); border-radius:12px; }
+  .shell .expense-metrics>article>i { background:var(--sandal); color:var(--navy); }
+  .shell .expense-table-card { margin-top:20px; padding:20px; background:var(--surface); border:1px solid var(--line); border-radius:14px; box-shadow:var(--shadow-card); }
+  .shell .expense-table-card .ops-search { background:var(--surface); border-color:var(--line-strong); }
+  .shell .expense-table-card .ops-table>header { border-radius:7px 7px 0 0; }
+  .shell .dashboard-page :is(.revenue-card,.analytics-small,.analytics-card,.dashboard-metric,.revenue-total,.collection-card) strong { color:var(--navy); }
+  .shell .cohort-tiles article { background:var(--surface-soft); color:var(--navy); border-color:var(--line); }
+  .shell .cohort-tiles article:first-child { background:var(--accent-soft); border-color:#E7C8A0; }
+  .shell .cohort-tiles article :is(strong,small) { color:var(--navy); }
+  .shell .additional-tiles article { background:var(--surface-soft); border-color:var(--line); color:var(--navy); }
+  .shell .additional-tiles article:nth-child(2) { background:var(--accent-soft); border-color:#E7C8A0; color:var(--navy); }
+  .shell :is(.chart-range-select,.chart-period-picker,.dashboard-metric>a,.inventory-edit,.service-edit) { color:var(--accent-ink); }
+  .shell :is(.client-segment-card.selected,.quick-sale-card.selected) { background:var(--accent-soft); border-color:var(--orange); box-shadow:inset 0 0 0 1px var(--orange); }
+  .shell .inventory-layout>aside button.selected { background:var(--accent-soft); color:var(--navy); border-color:var(--orange); }
+  .shell .ob-status { background:var(--surface-soft); color:var(--navy); border-color:var(--line); }
+  .shell .ob-steps button b { color:var(--navy); background:var(--sandal); }
+  .shell .ob-preview-tabs button { color:var(--navy); }
+  .shell .ob-live-preview>header button { background:var(--surface-soft); color:var(--navy); }
+  .shell .ob-live-preview>header button[aria-pressed=true] { background:var(--sandal); color:var(--navy); }
+  .shell .notification-reference-sidebar nav>button[aria-current=page] { background:var(--accent-soft); border-color:var(--orange); }
+  .shell .notification-reference-sidebar nav>button[aria-current=page] small { color:var(--navy); }
+  .shell .whatsapp-reference-page .channel-content>h2 small { background:var(--orange); color:var(--navy); border-radius:5px; font-weight:650; }
+  .shell .current-plan-banner>span { background:var(--sandal); color:var(--navy); }
+  .shell button[aria-selected=true] { background-color:var(--accent-soft); }
+  .shell :is(.inventory-tabs,.management-tabs,.client-tabs,.channel-tabs,.settings-reference-tabs,.resource-reference-tabs,.account-settings-tabs,.loyalty-tabs) button.selected { color:var(--navy); border-color:var(--orange); }
+  .shell .dashboard-tabs>button { background:#E9E2D6; color:#424D64; box-shadow:none; }
+  .shell .dashboard-tabs>button[aria-selected=true] { background:var(--orange); color:var(--navy); box-shadow:0 2px 8px #F58C2B22; }
+
+  :is(.shell,.auth-page,[role=dialog],dialog) :is(input,select,textarea) { accent-color:var(--navy); border-color:var(--line-strong); color:var(--navy); }
+  :is(.shell,.auth-page,[role=dialog],dialog) :is(input,textarea)::placeholder { color:var(--muted); opacity:1; }
+  :is(.shell,.auth-page,[role=dialog],dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden],[type=submit],[type=button]),select,textarea):focus {
+    outline:none; outline-offset:0; background-color:var(--focus-fill); border-color:#936A3D; box-shadow:inset 0 0 0 1px #D8B88A;
+  }
+  :is([role=dialog],dialog) :is(.formatted-date-input,.entry-prefixed,.prepaid-amount,.denomination-currency-input,.client-search,.wa-search):focus-within { background:var(--focus-fill); border-color:#936A3D; box-shadow:none; }
+  :is(.shell,.auth-page,[role=dialog],dialog) [aria-invalid=true] { border-color:var(--danger); }
+  :is(.shell,[role=dialog],dialog) :is(.danger-button,.delete-client,.client-delete,.clients-delete-selected,.button.danger) { color:var(--danger); background:#FFF0F2; border-color:#E8A6AE; }
+
+  /* Portalled controls receive the same finish, without touching invoice art. */
+  :is(dialog,[role=dialog]):not(.invoice-bill-dialog),.checkout-staff-menu { color:var(--navy); border-color:var(--line); border-radius:14px; box-shadow:var(--shadow-menu); }
+  :is(.entry-dialog,.inventory-dialog,.client-add-dialog,.sale-dialog,.cart-item-dialog,.customer-picker-dialog,.staff-access-panel,.blocked-time-dialog,.business-profile-dialog) { background:var(--surface); }
+  :is(.entry-dialog,.inventory-dialog,.client-add-dialog,.cart-item-dialog,.customer-picker-dialog,.business-profile-dialog)>header { background:var(--surface-soft); border-color:var(--line); }
+  :is(.entry-dialog,.inventory-dialog,.client-add-dialog,.cart-item-dialog,.business-profile-dialog)>footer { border-color:var(--line); background:#FFFEFC; }
+  :is(.business-menu-dropdown,.profile-menu,.data-options-menu,.calendar-interval-menu,.checkout-staff-menu,.chart-tooltip) { border-color:var(--line); box-shadow:var(--shadow-menu); }
+  .checkout-staff-menu .checkout-staff-apply { color:var(--accent-ink); }
+  .checkout-staff-menu .checkout-staff-total { color:var(--muted); border-color:var(--line); }
+  .checkout-staff-menu .checkout-staff-total b { color:var(--success); }
+  .checkout-staff-menu .checkout-staff-total.invalid b { color:var(--danger); }
+  .shell .checkout-item-row .checkout-item-staff[aria-expanded=true] { background:var(--orange); color:var(--navy); border-color:var(--orange); }
+  .shell .checkout-item-row .checkout-item-staff.has-allocation { background:#EAF4EF; color:var(--success); border-color:#99BCA9; }
+  .shell .checkout-item-row .checkout-item-staff-chip { background:var(--surface); color:var(--navy); border-color:var(--line); }
+  .shell .checkout-item-staff-chip b { background:var(--surface-soft); }
+  .shell :is(.calendar-toolbar,.appointment-toolbar,.calendar-date-control) { background:var(--surface); border-color:var(--line); }
+  .shell :is(.calendar-slot-add,.schedule-cell) { border-color:#C7C0B4; }
+  .shell :is(.calendar-slot-add,.calendar-day-cell):hover { background:var(--accent-soft); }
+
+  .shell .staff-revenue-grid text,.shell .staff-revenue-name,.shell .staff-revenue-empty,.shell .staff-revenue-subtitle { color:var(--muted); fill:var(--muted); }
+  .shell .staff-revenue-value { fill:var(--navy); }
+  .shell .staff-revenue-grid line { stroke:#D7D0C5; }
+  .shell .staff-revenue-highlight { fill:var(--surface-soft); }
+  .shell .staff-revenue-tooltip { border-color:var(--line); color:var(--navy); box-shadow:var(--shadow-menu); }
+  .shell .staff-revenue-tooltip>div { background:var(--sandal); color:var(--navy); }
+  .shell .chart-hover-tooltip { background:var(--navy); color:#FFF; border:1px solid var(--navy); border-radius:8px; box-shadow:var(--shadow-menu); }
+  .shell .revenue-report-current .revenue-report-value-segment,.shell .revenue-report-current-value-key { fill:var(--navy); background:var(--navy); }
+  .shell .revenue-report-current .revenue-report-count-segment,.shell .revenue-report-current-count-key { fill:var(--orange); background:var(--orange); }
+  .shell .revenue-report-previous .revenue-report-value-segment,.shell .revenue-report-previous-value-key { fill:#81725C; background:#81725C; }
+  .shell .revenue-report-previous .revenue-report-count-segment,.shell .revenue-report-previous-count-key { fill:var(--sandal); background:var(--sandal); }
+
+  .auth-page { background:radial-gradient(ellipse at 15% 20%,#E7D7BA66,transparent 50%),radial-gradient(ellipse at 90% 90%,#F58C2B12,transparent 45%),var(--canvas); color:var(--navy); }
+  .auth-shell { border:1px solid var(--line); border-radius:18px; box-shadow:0 24px 80px #1B274A12; }
+  .auth-brand-panel { background:linear-gradient(150deg,var(--navy),var(--navy-deep)); }
+  .auth-brand-panel>p,.auth-brand>small { color:var(--sandal); }
+  .auth-brand-art { stroke:#AF9774; opacity:.45; }
+  .auth-brand-panel .auth-brand-art { bottom:0; height:350px; width:100%; }
+  .auth-page .auth-field em { color:var(--danger); }
+  .auth-page .auth-channel-tabs>button { background:var(--surface-soft); color:var(--navy); border-color:var(--line); }
+  .auth-page .auth-channel-tabs>button[aria-selected=true] { background:var(--accent-soft); border-color:var(--orange); box-shadow:inset 0 -2px 0 var(--orange); }
+  .auth-page .auth-link { color:var(--accent-ink); }
+  .auth-page .auth-mode-switch { border-color:var(--line-strong); color:var(--navy); border-radius:8px; }
+  .auth-page .auth-back { background:var(--navy); color:#FFF; }
+  .auth-page .auth-availability { color:var(--muted); }
+  .auth-page :is(.auth-phone-field,.auth-password-input):focus-within { background:var(--focus-fill); border-color:#936A3D; box-shadow:inset 0 0 0 1px #D8B88A; }
+  @media(prefers-reduced-motion:reduce) { .shell .sidebar :is(.nav-link,.checkout-toggle) { transition:none; } }
+}

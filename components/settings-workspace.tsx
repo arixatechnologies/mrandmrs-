@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BadgeCheck, BellRing, Box, Building2, ChevronLeft, CreditCard, FileCode2, IdCard, Mail, MapPin, MessageCircle, MessageSquareText, MonitorCheck, Plus, ReceiptText, ShieldCheck, Trophy, UserRound, UsersRound, Wallet, X } from "lucide-react";
+import { BadgeCheck, BellRing, Box, Building2, ChevronLeft, ChevronRight, CreditCard, FileCode2, IdCard, Mail, MapPin, MessageCircle, MessageSquareText, MonitorCheck, Plus, ReceiptText, Search, ShieldCheck, Trophy, UserRound, UsersRound, Wallet, X } from "lucide-react";
 import Image from "next/image";
 import { defaultBusiness, type BusinessProfile, type BusinessProfileInput } from "@/lib/business-profiles";
 import { saveBusinessProfile, useBusinessProfiles } from "@/lib/business-profile-store";
@@ -29,12 +29,28 @@ type SettingsItem = { title: string; text: string; icon: typeof Building2; href?
 
 export function SettingsWorkspace() {
   const { profiles, loaded, error } = useBusinessProfiles();
+  const [query, setQuery] = useState("");
   const [detail, setDetail] = useState<SettingsItem | null>(null);
   const [editing, setEditing] = useState(false);
   const [notice, setNotice] = useState("");
   const business = profiles.find((profile) => profile.id === defaultBusiness.id) ?? defaultBusiness;
-  const tiles = (items: SettingsItem[]) => <div className="settings-tile-grid">{items.map((item) => { const Icon = item.icon; const content = <><span className="settings-tile-icon"><Icon size={23} strokeWidth={1.7} /></span><span><b>{item.title}</b><small>{item.text}</small></span></>; return item.href ? <Link href={item.href} key={item.title} className="settings-tile">{content}</Link> : <button className="settings-tile" key={item.title} onClick={() => item.detail === "business" ? setEditing(true) : setDetail(item)} disabled={!loaded || Boolean(error)}>{content}</button>; })}</div>;
-  return <main className="settings-workspace"><header><h1>Settings</h1></header>{error && <p className="settings-form-error" role="alert">{error}</p>}<section aria-labelledby="account-settings-heading"><h2 id="account-settings-heading">Account Settings</h2>{tiles(accountSettings)}</section><section aria-labelledby="business-settings-heading"><h2 id="business-settings-heading">Business Settings</h2>{tiles(businessSettings)}</section>
+  const matches = (item: SettingsItem) => `${item.title} ${item.text}`.toLowerCase().includes(query.trim().toLowerCase());
+  const accounts = accountSettings.filter(matches), businesses = businessSettings.filter(matches), count = accounts.length + businesses.length;
+  const tiles = (items: SettingsItem[]) => <div className="settings-tile-grid">{items.map((item) => {
+    const Icon = item.icon;
+    const content = <><span className="settings-tile-icon" aria-hidden="true"><Icon size={22} strokeWidth={1.7} /></span><span className="settings-tile-copy"><b>{item.title}</b><small>{item.text}</small></span><ChevronRight className="settings-tile-arrow" size={18} aria-hidden="true" /></>;
+    return item.href ? <Link href={item.href} key={item.title} className="settings-tile">{content}</Link> : <button className="settings-tile" key={item.title} onClick={() => item.detail === "business" ? setEditing(true) : setDetail(item)} disabled={!loaded || Boolean(error)}>{content}</button>;
+  })}</div>;
+  return <main className="settings-workspace settings-overview">
+    <header className="settings-overview-heading"><div><span className="settings-overview-eyebrow">Workspace preferences</span><h1>Settings</h1><p>Manage your account, business and everyday operations.</p></div></header>
+    <div className="settings-overview-toolbar">
+      <div className="settings-overview-search" role="search"><Search size={19} aria-hidden="true" /><input type="search" aria-label="Search settings" placeholder="Search settings…" value={query} onChange={event => setQuery(event.target.value)} onKeyDown={event => { if (event.key === "Escape") setQuery(""); }} />{query && <button type="button" aria-label="Clear settings search" onClick={() => setQuery("")}><X size={16} /></button>}</div>
+      <span className="settings-overview-count" role="status">{count} {count === 1 ? "setting" : "settings"}{query.trim() ? " found" : " available"}</span>
+    </div>
+    {error && <p className="settings-form-error" role="alert">{error}</p>}
+    {accounts.length > 0 && <section className="settings-overview-group" aria-labelledby="account-settings-heading"><header><span className="settings-group-icon" aria-hidden="true"><UserRound size={20} /></span><div><h2 id="account-settings-heading">Account Settings</h2><p>Access, subscriptions and messaging credits.</p></div><span className="settings-group-count" aria-label={`${accounts.length} account settings`}>{accounts.length}</span></header>{tiles(accounts)}</section>}
+    {businesses.length > 0 && <section className="settings-overview-group" aria-labelledby="business-settings-heading"><header><span className="settings-group-icon" aria-hidden="true"><Building2 size={20} /></span><div><h2 id="business-settings-heading">Business Settings</h2><p>Your business, billing preferences and client experience.</p></div><span className="settings-group-count" aria-label={`${businesses.length} business settings`}>{businesses.length}</span></header>{tiles(businesses)}</section>}
+    {count === 0 && <div className="settings-overview-empty"><Search size={28} aria-hidden="true" /><h2>No settings found</h2><p>Try a different name, such as invoices, security or rewards.</p><button type="button" onClick={() => setQuery("")}>Clear search</button></div>}
     {editing && <BusinessProfileDialog profile={business} onClose={() => setEditing(false)} onSave={() => { setEditing(false); setNotice("Business details saved."); }} />}
     {detail && <SettingsDetail item={detail} onClose={() => setDetail(null)} />}
     {notice && <div className="sale-toast" role="status">{notice}<button aria-label="Dismiss message" onClick={() => setNotice("")}>×</button></div>}

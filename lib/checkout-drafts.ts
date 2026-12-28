@@ -1,6 +1,7 @@
 "use client";
 
 import { storageKey } from "./storage-scope";
+import { validateStaffTips, type StaffTip } from "./staff-tips";
 import { validateInvoiceDiscount, type InvoiceDiscount } from "./invoice-discount";
 
 import { useCallback, useSyncExternalStore } from "react";
@@ -12,7 +13,7 @@ const STORAGE_KEY = "arixa-checkout-drafts";
 const CHANGE_EVENT = "arixa-checkout-drafts-change";
 
 export type DraftLine = { membership?:import("./memberships").MembershipDefinition; id: string; name: string; category: string; duration: string; price: number; original: number; validFor?: string; sessions?: string; prepaid?: PrepaidDetails; quantity: number; giftCard?: GiftCardIssue; hsnCode?:string; taxRate?:number;consumption?:{productId:number;quantity:number}[] } & CartItemAdjustments;
-export type CheckoutDraft = { id: string; createdAt: string; route: string; checkoutType: string; customer: { name: string; phone: string } | null; lines: DraftLine[]; discount: number; invoiceDiscount?:InvoiceDiscount; tips: number; charges: number; note: string; subtotal: number; tax: number; total: number;staff?:string;saleDate?:string;roundOff?:number;invoiceFooter?:string[];gstNumber?:string;cashierId?:number;cashierName?:string };
+export type CheckoutDraft = { id: string; createdAt: string; route: string; checkoutType: string; customer: { name: string; phone: string } | null; lines: DraftLine[]; discount: number; invoiceDiscount?:InvoiceDiscount; tips: number; staffTips?:StaffTip[]; charges: number; note: string; subtotal: number; tax: number; total: number;staff?:string;saleDate?:string;roundOff?:number;invoiceFooter?:string[];gstNumber?:string;cashierId?:number;cashierName?:string };
 
 // Older prepaid drafts already contain their chosen date on the credit line.
 // Other legacy drafts did not store a sale date; do not parse their locale text.
@@ -36,6 +37,7 @@ export function listCheckoutDrafts() { return readDrafts(); }
 export function getCheckoutDraft(id: string) { return readDrafts().find((draft) => draft.id === id) ?? null; }
 export function saveCheckoutDraft(draft: Omit<CheckoutDraft, "id" | "createdAt">, existingId?: string | null) {
   draft.lines.forEach(validateCartAdjustments);
+  validateStaffTips(draft.tips, draft.staffTips);
   validateInvoiceDiscount(draft.invoiceDiscount,draft.subtotal,draft.discount);
   validateGiftCardLines(draft.lines);
   const current = readDrafts();

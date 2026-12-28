@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { createPortal } from "react-dom";
 import { useEffect, useState, type FocusEvent, type MouseEvent } from "react";
-import { Award, BadgeIndianRupee, Box, CalendarDays, ChartColumnIncreasing, ChartPie, ChevronRight, ClipboardCheck, Copy, CreditCard, Files, FileText, FunnelPlus, Gift, Globe, ListChecks, Megaphone, Network, Package, ReceiptText, Scissors, Settings, ShoppingBag, ShoppingCart, UserRoundCheck, UsersRound } from "lucide-react";
+import { Award, BadgeIndianRupee, Box, CalendarDays, ChartColumnIncreasing, ChartPie, ClipboardCheck, Copy, CreditCard, Files, FileText, FunnelPlus, Gift, Globe, ListChecks, Megaphone, Network, Package, ReceiptText, Scissors, Settings, ShoppingBag, ShoppingCart, UserRoundCheck, UsersRound } from "lucide-react";
 import { useWorkspaceConnection } from "./workspace-connection";
 import { useCheckoutDrafts } from "@/lib/checkout-drafts";
 
@@ -71,7 +71,7 @@ export function WorkspaceNavigation({ open, pathname, onTransactions, onCheckout
     <nav aria-label="Main navigation">
       {!checkoutOnly&&<section className="nav-group sidebar-dashboard-link"><Link aria-label="Dashboard" aria-describedby={describedBy("Dashboard")} href="/dashboard" aria-current={pathname === "/dashboard" ? "page" : undefined} className={pathname === "/dashboard" ? "nav-link active" : "nav-link"} onMouseEnter={event => showHint(event, "Dashboard")} onMouseLeave={clearHint} onFocus={event => showHint(event, "Dashboard")} onBlur={clearHint}><ChartColumnIncreasing aria-hidden="true" />{open && <span>Dashboard</span>}</Link></section>}
       <section className="nav-group checkout-nav">
-        <button aria-label="Checkout" aria-describedby={describedBy("Checkout")} className={`checkout-toggle ${isCheckout ? "active" : ""}`} aria-expanded={isCheckout} aria-controls={isCheckout ? open ? "mobile-checkout-navigation" : "checkout-navigation" : undefined} onMouseEnter={event => showHint(event, "Checkout")} onMouseLeave={clearHint} onFocus={event => showHint(event, "Checkout")} onBlur={clearHint} onClick={() => { clearHint(); onCheckout(); }}><ClipboardCheck aria-hidden="true" />{open && <><span>Checkout</span><ChevronRight size={16} /></>}</button>
+        <button aria-label="Checkout" aria-describedby={describedBy("Checkout")} className={`checkout-toggle ${isCheckout ? "active" : ""}`} aria-expanded={isCheckout} aria-controls={isCheckout ? open ? "checkout-navigation mobile-checkout-navigation" : "checkout-navigation" : undefined} onMouseEnter={event => showHint(event, "Checkout")} onMouseLeave={clearHint} onFocus={event => showHint(event, "Checkout")} onBlur={clearHint} onClick={() => { clearHint(); onCheckout(); }}><ClipboardCheck aria-hidden="true" />{open && <span>Checkout</span>}</button>
         {open && isCheckout && <div id="mobile-checkout-navigation" className="checkout-subnav"><CheckoutLinks pathname={pathname} onTransactions={onTransactions} /></div>}
       </section>
       {!checkoutOnly&&<section className="nav-group sidebar-primary">{primaryItems.map(([label, href, Icon]) => {

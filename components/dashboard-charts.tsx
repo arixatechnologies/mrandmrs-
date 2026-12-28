@@ -24,7 +24,7 @@ export function DonutChart({ data: source, title, currency = false }: { data: Ch
     <div className="relative size-48 shrink-0">
       <svg className="block size-full -rotate-90" viewBox="0 0 200 200" role="img" aria-labelledby={titleId}>
         <title id={titleId}>{title}: {valueLabel(total, currency)}{total === 0 ? ". No recorded data." : ""}</title>
-        <circle cx="100" cy="100" r="76" fill="none" stroke="#edf0f6" strokeWidth="28" />
+        <circle cx="100" cy="100" r="76" fill="none" stroke="#EEE8DF" strokeWidth="28" />
         {slices.filter(item => item.length > 0).map(item => { const detail = `${displayDate(item.label)} | ${valueLabel(item.value, currency)}`; return <circle key={item.key} cx="100" cy="100" r="76" pathLength="100" fill="none" stroke={item.color} strokeWidth="28" strokeDasharray={`${item.length} ${100 - item.length}`} strokeDashoffset={-item.offset} tabIndex={0} role="img" aria-label={detail} {...tooltip.events(detail)} />; })}
       </svg>
       <ChartTooltip detail={tooltip.detail}/>
@@ -81,15 +81,15 @@ export function RevenueChart({ data, title, currency = true }: { data: ChartDatu
       <ChartTooltip detail={tooltip.detail}/>
       <svg className="block h-64 w-full" viewBox={`0 0 ${width} 260`} role="img" aria-labelledby={titleId}>
         <title id={titleId}>{title}. {data.length ? `${data.length} periods, ${valueLabel(total, currency)} ${currency ? "sales" : "appointments"}.` : "No recorded activity."}</title>
-        <defs><linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#6851ff" stopOpacity=".18" /><stop offset="100%" stopColor="#6851ff" stopOpacity="0" /></linearGradient></defs>
-        {[0, 1, 2, 3, 4].map(index => <g key={index}><line x1={left} x2={right} y1={40 + index * 40} y2={40 + index * 40} stroke="#e8ebf1" strokeDasharray="4 4" /><text x={left - 10} y={45 + index * 40} textAnchor="end" fill="#65748a" fontSize="13">{compact(maximum * (4 - index) / 4)}</text></g>)}
+        <defs><linearGradient id={gradientId} x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stopColor="#1B274A" stopOpacity=".18" /><stop offset="100%" stopColor="#1B274A" stopOpacity="0" /></linearGradient></defs>
+        {[0, 1, 2, 3, 4].map(index => <g key={index}><line x1={left} x2={right} y1={40 + index * 40} y2={40 + index * 40} stroke="#e8ebf1" strokeDasharray="4 4" /><text x={left - 10} y={45 + index * 40} textAnchor="end" fill="#626B7C" fontSize="13">{compact(maximum * (4 - index) / 4)}</text></g>)}
         <line x1={left} x2={right} y1="200" y2="200" stroke="#cbd3df" />
-        {points.length > 1 && <><polygon points={`${points[0].x},200 ${points.map(p => `${p.x},${p.y}`).join(" ")} ${points.at(-1)!.x},200`} fill={`url(#${gradientId})`} /><polyline points={points.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#6851ff" strokeWidth="3" strokeLinejoin="round" /></>}
+        {points.length > 1 && <><polygon points={`${points[0].x},200 ${points.map(p => `${p.x},${p.y}`).join(" ")} ${points.at(-1)!.x},200`} fill={`url(#${gradientId})`} /><polyline points={points.map(p => `${p.x},${p.y}`).join(" ")} fill="none" stroke="#1B274A" strokeWidth="3" strokeLinejoin="round" /></>}
         {data.map((item, index) => <g key={displayDate(item.label)}>
-          <circle cx={points[index].x} cy={points[index].y} r={data.length > 40 ? 2 : 4} fill="#f3932b" stroke="transparent" strokeWidth="10" tabIndex={0} role="img" aria-label={`${displayDate(item.label)}: ${valueLabel(item.value, currency)}`} {...tooltip.events(`${displayDate(item.label)} | ${valueLabel(item.value, currency)}`)} />
-          {indices.has(index) && !(width < 400 && index > 0 && index < data.length - 1) && <text x={points[index].x} y="230" textAnchor={data.length === 1 ? "middle" : index === 0 ? "start" : index === data.length - 1 ? "end" : "middle"} fill="#65748a" fontSize="13">{displayDate(item.label)}</text>}
+          <circle cx={points[index].x} cy={points[index].y} r={data.length > 40 ? 2 : 4} fill="#F58C2B" stroke="transparent" strokeWidth="10" tabIndex={0} role="img" aria-label={`${displayDate(item.label)}: ${valueLabel(item.value, currency)}`} {...tooltip.events(`${displayDate(item.label)} | ${valueLabel(item.value, currency)}`)} />
+          {indices.has(index) && !(width < 400 && index > 0 && index < data.length - 1) && <text x={points[index].x} y="230" textAnchor={data.length === 1 ? "middle" : index === 0 ? "start" : index === data.length - 1 ? "end" : "middle"} fill="#626B7C" fontSize="13">{displayDate(item.label)}</text>}
         </g>)}
-        {!data.length && <text x={(left + right) / 2} y="126" textAnchor="middle" fill="#65748a" fontSize="14">No recorded activity</text>}
+        {!data.length && <text x={(left + right) / 2} y="126" textAnchor="middle" fill="#626B7C" fontSize="14">No recorded activity</text>}
       </svg>
     </div>
     <figcaption className="mt-2 flex flex-wrap justify-between gap-2 text-[13px] text-muted">{!currency&&<span>Appointment count</span>}<span>{data.length ? `${displayDate(data[0].label)} – ${displayDate(data.at(-1)!.label)}` : "No recorded activity"}</span></figcaption>

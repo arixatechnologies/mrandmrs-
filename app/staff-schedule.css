@@ -1,11 +1,11 @@
-.staff-schedule { min-width:0; padding:38px 36px 32px; color:#172b46; }
-.schedule-toolbar { margin-bottom:16px; border-bottom:1px solid #d4d7dd; padding:0 22px 11px; }
+.staff-schedule { min-width:0; padding:38px 36px 32px; color:#1B274A; }
+.schedule-toolbar { margin-bottom:16px; border-bottom:1px solid #DDD8CF; padding:0 22px 11px; }
 .schedule-legend { @apply text-base; }
-.schedule-legend>span { @apply size-7 rounded-lg bg-[#e8e6ff]; }
+.schedule-legend>span { @apply size-7 rounded-lg bg-[#FCF0DF]; }
 .schedule-week-control { @apply flex max-w-full items-stretch overflow-hidden rounded-full border border-line text-base; }
 .schedule-week-control button { @apply flex shrink-0 items-center justify-center border-0 border-r border-line bg-white px-3 py-3 hover:bg-surface disabled:opacity-40; }
 .schedule-week-control button:last-child { @apply border-r-0 border-l; }
-.schedule-week-control .schedule-this-week { @apply bg-[#e8e6ff]; }
+.schedule-week-control .schedule-this-week { @apply bg-[#FCF0DF]; }
 .schedule-week-control>span { @apply flex min-w-0 items-center justify-center px-5 text-center text-muted; }
 .schedule-table-scroll { @apply max-w-full overflow-x-auto outline-brand; }
 .schedule-table { @apply w-full min-w-[1200px] table-fixed border-collapse text-left text-base; max-width:1334px; }
@@ -14,18 +14,18 @@
 .schedule-table thead th:first-child { @apply text-left; }
 .schedule-table thead th { white-space:nowrap; }
 .schedule-table th[aria-current=date] { @apply text-brand; }
-.schedule-table tbody :is(th,td) { border:1px solid #d4d7dd; background:#fff; padding:11px 12px; vertical-align:middle; height:71px; }
+.schedule-table tbody :is(th,td) { border:1px solid #DDD8CF; background:#fff; padding:11px 12px; vertical-align:middle; height:71px; }
 .schedule-table tbody th { @apply font-normal; }
 .schedule-table tbody th b { @apply block truncate font-normal; }
 .schedule-table tbody th small { @apply mt-1 block text-sm; }
 .schedule-table .schedule-edit-cell { @apply px-1 text-center; }
 .schedule-edit-cell button { @apply inline-flex size-9 items-center justify-center rounded border-0 bg-transparent text-[#727a87] hover:bg-surface hover:text-brand; }
-.schedule-hours { display:flex; width:100%; min-height:40px; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; border-radius:7px; padding:8px 4px; color:#172b46; font-size:14px; white-space:nowrap; }
-.schedule-hours.working { @apply bg-[#e8e6ff] hover:bg-[#dcd8ff]; }
+.schedule-hours { display:flex; width:100%; min-height:40px; flex-direction:column; align-items:center; justify-content:center; gap:4px; border:0; border-radius:7px; padding:8px 4px; color:#1B274A; font-size:14px; white-space:nowrap; }
+.schedule-hours.working { @apply bg-[#FCF0DF] hover:bg-[#FCF0DF]; }
 .staff-page .management-heading h1 { font-size:24px; }
-.staff-page .staff-tabs button { font-size:16px; font-weight:600; color:#101e32; }
-.staff-page .staff-tabs button.selected { color:#6851ff; border-color:#6851ff; }
-.schedule-hours.off { @apply bg-surface text-muted hover:bg-[#e8e6ff]; }
+.staff-page .staff-tabs button { font-size:16px; font-weight:600; color:#1B274A; }
+.staff-page .staff-tabs button.selected { color:#1B274A; border-color:#1B274A; }
+.schedule-hours.off { @apply bg-surface text-muted hover:bg-[#FCF0DF]; }
 .schedule-hours.time-off { @apply bg-amber-50 text-amber-800 hover:bg-amber-100; }
 .schedule-edit-menu { @apply fixed z-140 w-[204px] rounded-lg border border-line bg-white py-1 text-ink shadow-lg; }
 .schedule-edit-menu button { @apply flex min-h-11 w-full items-center gap-3 border-0 bg-white px-4 text-left text-sm hover:bg-surface focus-visible:bg-surface focus-visible:outline-brand; }

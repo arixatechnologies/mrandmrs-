@@ -1,4 +1,6 @@
 import type { CheckoutDraft } from "./checkout-drafts";
+import { validateStaffTips } from "./staff-tips";
+import { formatInvoiceNumber } from "./invoice-number";
 import { validateInvoiceDiscount } from "./invoice-discount";
 import { validateMembership } from "./memberships";
 import { validatePrepaid } from "./prepaid";
@@ -27,6 +29,7 @@ const money = (amount: number) => Math.round((amount + Number.EPSILON) * 100) / 
 export const roundFinancialPayment=money;
 
 export function createTransaction(input: TransactionInput, sequence: number, now = new Date()): Transaction {
+  validateStaffTips(input.tips, input.staffTips);
   if(input.whatsappReceiptConsent!==undefined&&typeof input.whatsappReceiptConsent!=="boolean")throw new Error("Invalid WhatsApp receipt consent.");
   input.lines.forEach(validateCartAdjustments);
   input.lines.forEach(line=>{if(line.membership!==undefined){validateMembership(line.membership);if(!line.id.startsWith("membership-"))throw new Error("Invalid membership invoice item.");}});
@@ -50,8 +53,8 @@ export function createTransaction(input: TransactionInput, sequence: number, now
   const outstanding = money(total - paid);
   const issuedAt=input.saleDate&&input.saleDate!==indiaDate(now.toISOString())?new Date(input.saleDate+"T12:00:00+05:30"):now;
   if(input.saleDate&&(!/^\d{4}-\d{2}-\d{2}$/.test(input.saleDate)||Number.isNaN(issuedAt.getTime())||indiaDate(issuedAt.toISOString())!==input.saleDate))throw new Error("Choose a valid sale date.");
-  const invoiceDay = indiaDate(issuedAt.toISOString()).replaceAll("-", "");
-  return { ...input, subtotal, total, paid, outstanding, id: input.idempotencyKey, createdAt: issuedAt.toISOString(), invoice: `ARX/${invoiceDay}/${String(sequence).padStart(6, "0")}`, staff: input.staff || "—", payments: paid > 0 ? [{ method: input.method, amount: paid, recordedAt: now.toISOString() }] : [], paymentStatus: outstanding === 0 ? "Paid" : paid > 0 ? "Partial" : "Unpaid", status: outstanding === 0 ? "Completed" : "Pending" };
+  const invoiceDay = indiaDate(issuedAt.toISOString());
+  return { ...input, subtotal, total, paid, outstanding, id: input.idempotencyKey, createdAt: issuedAt.toISOString(), invoice: formatInvoiceNumber(invoiceDay, sequence), staff: input.staff || "—", payments: paid > 0 ? [{ method: input.method, amount: paid, recordedAt: now.toISOString() }] : [], paymentStatus: outstanding === 0 ? "Paid" : paid > 0 ? "Partial" : "Unpaid", status: outstanding === 0 ? "Completed" : "Pending" };
 }
 
 export function applyTransactionPayment(record: Transaction, payment: { method: PaymentMethod; paid: number; whatsappReceiptConsent?:boolean }, now = new Date()): Transaction {

@@ -1,3 +1,4 @@
+import { staffAssignmentLabel } from "./staff-allocation";
 import { indiaDate, shiftDate, type Transaction } from "./transactions";
 import { phoneKey, roundMoney, type Client, type StaffMember, type StaffSetting } from "./workspace-data";
 import { transactionRevenue } from "./workspace-selectors";
@@ -41,7 +42,7 @@ export function membershipReports(records:Transaction[],today:string) {
     if(!line.id.startsWith("membership-")&&!["memberships","Membership"].includes(line.category))return [];
     const start=indiaDate(record.createdAt),expiry=membershipExpiry(start,line.duration),paid=record.paymentStatus==="Paid";
     const visits=record.customer?records.filter(sale=>sale.customer&&phoneKey(sale.customer.phone)===phoneKey(record.customer!.phone)&&sale.lines.some(item=>!item.id.startsWith("membership-")&&!item.prepaid&&!item.giftCard&&!["memberships","Membership","gift-cards","Gift Card"].includes(item.category))&&indiaDate(sale.createdAt)>=start&&indiaDate(sale.createdAt)<=today&&(!expiry||indiaDate(sale.createdAt)<=expiry)).length:0;
-    return [{id:`${record.id}:${index}`,name:line.name,client:record.customer?.name??"Walk-in",phone:record.customer?.phone??"",start,expiry:expiry??"",visits,quantity:line.quantity,price:roundMoney(line.price*line.quantity*(record.subtotal?1-record.discount/record.subtotal:1)),soldBy:line.staffName||(record.staff!=="—"?record.staff:"Unassigned"),paid,active:paid&&!!record.customer&&!!expiry&&start<=today&&expiry>=today,invoice:record.invoice}];
+    return [{id:`${record.id}:${index}`,name:line.name,client:record.customer?.name??"Walk-in",phone:record.customer?.phone??"",start,expiry:expiry??"",visits,quantity:line.quantity,price:roundMoney(line.price*line.quantity*(record.subtotal?1-record.discount/record.subtotal:1)),soldBy:staffAssignmentLabel(line,record.staff),paid,active:paid&&!!record.customer&&!!expiry&&start<=today&&expiry>=today,invoice:record.invoice}];
   }));
   return {rows,active:rows.filter(row=>row.active).reduce((sum,row)=>sum+row.quantity,0),newThisMonth:rows.filter(row=>row.paid&&row.start.slice(0,7)===today.slice(0,7)&&row.start<=today).reduce((sum,row)=>sum+row.quantity,0),expiredThisMonth:rows.filter(row=>row.paid&&row.expiry.slice(0,7)===today.slice(0,7)&&row.expiry<today).reduce((sum,row)=>sum+row.quantity,0)};
 }
@@ -76,20 +77,21 @@ export function feedbackReportRows(entries:ReportEntry[],clients:Client[],record
   return entries.filter(entry=>entry.kind==="Feedback"&&inWindow(entry.date,window)).map(entry=>({id:entry.id,name:clients.find(client=>phoneKey(client.phone)===phoneKey(entry.phone))?.name??"Archived client",phone:entry.phone,invoice:records.find(record=>record.invoice===entry.reference&&record.customer&&phoneKey(record.customer.phone)===phoneKey(entry.phone))?.invoice??"",date:entry.date,feedback:`${entry.rating}/5${entry.notes?` — ${entry.notes}`:""}`,reference:entry.reference}));
 }
 
-const timeMinutes=(time:string)=>Number(time.slice(0,2))*60+Number(time.slice(3));
+const timeMinutes=(time:string)=>{const [hour,minute,second="0"]=time.split(":");return Number(hour)*3600+Number(minute)*60+Number(second);};
 export function attendanceReport(entries:ReportEntry[],settings:StaffSetting[],staff:StaffMember|undefined,year:number,month:number) {
   if(!staff||!Number.isInteger(year)||year<1900||year>9999||!Number.isInteger(month)||month<1||month>12)return {rows:[],working:0,present:0,leaves:0,notSet:0,minutes:0};
   const length=new Date(Date.UTC(year,month,0)).getUTCDate(),prefix=`${year}-${String(month).padStart(2,"0")}`;
   const rows=Array.from({length},(_,index)=>{
     const date=`${prefix}-${String(index+1).padStart(2,"0")}`,dayIndex=(new Date(date+"T00:00:00Z").getUTCDay()+6)%7;
     const scheduled=staffScheduleOnDate(settings,staff.id,date)?.schedule?.days[dayIndex],leave=staffTimeOffOnDate(settings,staff.id,date),closed=businessClosureOnDate(settings,date);
-    const logs=entries.filter(entry=>entry.kind==="Attendance"&&entry.staffId===String(staff.id)&&entry.date===date).sort((a,b)=>a.checkIn!.localeCompare(b.checkIn!));
-    const intervals=logs.map(entry=>({start:timeMinutes(entry.checkIn!),end:timeMinutes(entry.checkOut!)}));let minutes=0,end=-1;
-    for(const interval of intervals){minutes+=Math.max(0,interval.end-Math.max(end,interval.start));end=Math.max(end,interval.end);}
-    const status=logs.length?"Present":leave?"Leave":closed?"Closed":scheduled&&!scheduled.working?"Off":"Not Set";
+    const records=entries.filter(entry=>entry.kind==="Attendance"&&entry.staffId===String(staff.id)&&entry.date===date);
+    const logs=records.filter(entry=>entry.checkIn).sort((a,b)=>a.checkIn!.localeCompare(b.checkIn!));
+    const intervals=logs.filter(entry=>entry.checkOut).map(entry=>({start:timeMinutes(entry.checkIn!),end:timeMinutes(entry.checkOut!)}));let minutes=0,end=-1;
+    for(const interval of intervals){minutes+=Math.max(0,interval.end-Math.max(end,interval.start));end=Math.max(end,interval.end);} minutes=Math.floor(minutes/60);
+    const status=logs.length?"Present":records.find(entry=>entry.attendanceStatus)?.attendanceStatus??(leave?"Leave":closed?"Closed":scheduled&&!scheduled.working?"Off":"Not Set");
     const employed=(!staff.startDate||date>=staff.startDate)&&(!staff.endDate||date<=staff.endDate);
     const working=employed&&!!scheduled?.working&&!closed;
-    return {date,shift:employed&&scheduled?.working?scheduleIntervals(scheduled).map(period=>`${period.startTime} - ${period.endTime}`).join(", "):"",checkIn:logs[0]?.checkIn??"",checkOut:logs.map(entry=>entry.checkOut!).sort().at(-1)??"",minutes,status:employed||logs.length?status:"Not Employed",working};
+    return {date,shift:employed&&scheduled?.working?scheduleIntervals(scheduled).map(period=>`${period.startTime} - ${period.endTime}`).join(", "):"",checkIn:logs[0]?.checkIn??"",checkOut:logs.flatMap(entry=>entry.checkOut?[entry.checkOut]:[]).sort().at(-1)??"",minutes,status:employed||records.length?status:"Not Employed",working};
   });
   return {rows,working:rows.filter(row=>row.working).length,present:rows.filter(row=>row.status==="Present").length,leaves:rows.filter(row=>row.status==="Leave").length,notSet:rows.filter(row=>row.status==="Not Set").length,minutes:rows.reduce((sum,row)=>sum+row.minutes,0)};
 }

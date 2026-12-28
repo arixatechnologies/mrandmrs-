@@ -1,3 +1,4 @@
+import { staffAssignmentLabel } from "./staff-allocation";
 import type { Transaction } from "./transactions";
 import type { BusinessProfile } from "./business-profiles";
 import type { WorkspaceSnapshotData } from "./workspace-snapshot";
@@ -83,7 +84,7 @@ export function receiptDocument(record:Transaction,data:WorkspaceSnapshotData,bu
     paymentMethod:[...new Set(record.payments.map(payment=>paymentMethodLabel(payment.method)))].join(" + ")||paymentMethodLabel(record.method),
     paidAt:record.payments.at(-1)?.recordedAt??record.createdAt,
     payments:record.payments.map(payment=>({...payment,method:paymentMethodLabel(payment.method)})),
-    lines:record.lines.map(line=>({name:line.name,quantity:line.quantity,price:line.price,amount:Math.round(line.price*line.quantity*100)/100,staff:line.staffName||record.staff||"—",...(line.lineDiscount&&line.lineDiscountUnit?{discount:{unit:line.lineDiscountUnit,value:line.lineDiscount}}:{})})),
+    lines:record.lines.map(line=>({name:line.name,quantity:line.quantity,price:line.price,amount:Math.round(line.price*line.quantity*100)/100,staff:staffAssignmentLabel(line,record.staff),...(line.lineDiscount&&line.lineDiscountUnit?{discount:{unit:line.lineDiscountUnit,value:line.lineDiscount}}:{})})),
     subtotal:record.subtotal,discount:record.discount,...(record.invoiceDiscount?{invoiceDiscount:record.invoiceDiscount}:{}),paymentStatus:record.paymentStatus,tax:record.tax,tips:record.tips,charges:record.charges,roundOff:record.roundOff??0,
     total:record.total,paid:record.paid,outstanding:record.outstanding,gstNumber:record.gstNumber??"",footer:record.invoiceFooter??[],
   };

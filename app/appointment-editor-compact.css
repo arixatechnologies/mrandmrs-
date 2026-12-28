@@ -1,0 +1,73 @@
+/* Compact, full-height right drawer; other forms keep their own sizing. */
+@media screen {
+  .side-panel-overlay [role=dialog].appointment-editor-panel { width:min(560px,100vw); max-width:100%; height:100dvh; max-height:100dvh; align-self:stretch; margin:0; border:0; border-left:1px solid var(--line); border-radius:0; box-shadow:var(--shadow-menu); }
+  .appointment-editor-panel>header { min-height:54px; padding:12px 16px; justify-content:space-between; gap:12px; background:var(--surface-soft); }
+  .appointment-editor-panel>header::before { display:none; }
+  .appointment-editor-panel>header h2 { font-size:18px; line-height:1.4; }
+  .appointment-editor-panel>header>button { position:static; flex:0 0 30px; width:30px; height:30px; transform:none; border-radius:6px; }
+  .appointment-editor-panel>header>button:hover { background:var(--sandal); }
+  .appointment-editor-panel>header>button>svg { width:18px; height:18px; }
+  .appointment-editor-panel .appointment-editor-layout { display:flex; flex-direction:column; flex:1; min-height:0; }
+  .appointment-editor-panel .appointment-editor-layout>nav { display:flex; flex-shrink:0; gap:6px; border-right:0; border-bottom:1px solid var(--line); padding:7px 16px; background:var(--surface); }
+  .appointment-editor-panel .appointment-editor-layout>nav button { display:flex; align-items:center; justify-content:center; gap:6px; width:auto; min-height:32px; padding:6px 13px; border:1px solid transparent; border-radius:6px; font-size:12px; line-height:1.4; color:var(--muted); background:var(--surface); }
+  .appointment-editor-panel .appointment-editor-layout>nav button span { display:flex; width:auto; height:auto; border-radius:0; background:transparent; color:inherit; }
+  .appointment-editor-panel .appointment-editor-layout>nav button svg { width:16px; height:16px; }
+  .appointment-editor-panel .appointment-editor-layout>nav button.selected { background:var(--accent-soft); border-color:var(--line); color:var(--navy); font-weight:600; }
+  .appointment-editor-panel .appointment-editor-form { flex:1; }
+  .appointment-editor-panel .appointment-editor-date { min-height:0; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; padding:12px 16px; background:var(--surface-soft); }
+  .appointment-editor-panel .appointment-editor-date>label { display:grid; gap:4px; padding:0; font-size:11px; font-weight:500; }
+  .appointment-editor-panel .appointment-editor-date>label+label { border:0; }
+  .appointment-editor-panel .appointment-editor-date .formatted-date-input { height:36px; font-size:13px; }
+  .appointment-editor-panel .appointment-editor-date input { border:1px solid var(--line); background:var(--surface); }
+  .appointment-editor-panel .appointment-editor-content { flex:1; max-height:none; padding:14px 16px; overscroll-behavior:contain; scrollbar-gutter:stable; }
+  .appointment-editor-panel .appointment-client-button { min-height:40px; gap:7px; padding:8px 10px; justify-content:flex-start; font-size:13px; font-weight:600; }
+  .appointment-editor-panel .appointment-client-button>svg { width:17px; height:17px; }
+  .appointment-editor-panel .appointment-client-button small { margin-left:auto; font-size:11px; font-weight:400; }
+  .appointment-editor-panel .appointment-editor-selects { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin:12px 0; }
+  .appointment-editor-panel .appointment-editor-selects label,.appointment-editor-panel .appointment-services article label { font-size:11px; gap:4px; }
+  .appointment-editor-panel[role=dialog] :is(input:not([type=checkbox]),select) { height:36px; min-height:36px; padding:7px 9px; font-size:13px; line-height:20px; border-radius:6px; }
+  .appointment-editor-panel .appointment-services { gap:10px; }
+  .appointment-editor-panel .appointment-services article { padding:10px; }
+  .appointment-editor-panel .appointment-services article b { font-size:13px; line-height:1.5; }
+  .appointment-editor-panel .appointment-services article>header>div { min-width:0; overflow-wrap:anywhere; }
+  .appointment-editor-panel .appointment-services article>header>button { flex:0 0 28px; min-height:28px; display:grid; place-items:center; }
+  .appointment-editor-panel .appointment-services article>div { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; margin-top:10px; }
+  .appointment-editor-panel .appointment-add-services { justify-content:flex-start; gap:8px; padding:12px 0 0; }
+  .appointment-editor-panel :is(.appointment-add-services,.appointment-empty-services>div) button { min-height:32px; padding:6px 10px; border-radius:6px; font-size:12px; }
+  .appointment-editor-panel .appointment-empty-services { gap:12px; margin:0; padding:23px 12px; border-style:dashed; border-radius:8px; }
+  .appointment-editor-panel .appointment-empty-services>svg { width:36px; height:36px; }
+  .appointment-editor-panel .appointment-empty-services p { margin:0; font-size:13px; }
+  .appointment-editor-panel .appointment-empty-services>div { gap:8px; }
+  .appointment-editor-panel .appointment-service-picker { padding:10px; margin-top:12px; }
+  .appointment-editor-panel .appointment-service-results { max-height:220px; }
+  .appointment-editor-panel .appointment-service-results button { padding:9px 4px; }
+  .appointment-editor-panel .appointment-notes { gap:8px; font-size:12px; }
+  .appointment-editor-panel[role=dialog] .appointment-notes textarea { min-height:130px; height:170px; padding:10px; font-size:13px; resize:vertical; }
+  .appointment-editor-panel .appointment-booking-hint { margin:10px 0; padding:8px 10px; font-size:12px; }
+  .appointment-editor-panel .appointment-editor-form>footer { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; padding:12px 16px; text-align:left; background:var(--surface); }
+  .appointment-editor-total { display:grid; grid-template-columns:auto auto; align-items:baseline; column-gap:7px; row-gap:3px; }
+  .appointment-editor-total>span { grid-column:1/-1; font-size:11px; color:var(--muted); }
+  .appointment-editor-panel .appointment-editor-total>strong { font-size:16px; line-height:1.4; }
+  .appointment-editor-total>small { font-size:11px; color:var(--muted); }
+  .appointment-editor-footer-actions { display:flex; align-items:center; gap:8px; }
+  .appointment-editor-panel .appointment-editor-form>footer button { min-height:38px; padding:8px 13px; border:1px solid var(--orange); border-radius:7px; font-size:13px; line-height:1.4; }
+  .side-panel-overlay [role=dialog].appointment-editor-panel .appointment-editor-form>footer button[type=button] { border-color:var(--line); background:var(--surface); color:var(--navy); }
+  .side-panel-overlay [role=dialog].appointment-editor-panel .appointment-editor-form>footer button[type=button]:hover { background:var(--surface-soft); }
+  @media(max-width:600px) {
+    .side-panel-overlay [role=dialog].appointment-editor-panel { width:100%; height:100dvh; max-height:100dvh; margin:0; border:0; border-radius:0; }
+    .appointment-editor-panel .appointment-editor-layout,.appointment-editor-panel .appointment-editor-form { flex:1; }
+    .appointment-editor-panel .appointment-editor-content { flex:1; max-height:none; padding:14px; }
+    .appointment-editor-panel>header { padding:12px 14px; }
+    .appointment-editor-panel .appointment-editor-layout>nav { padding:7px 14px; }
+    .appointment-editor-panel .appointment-editor-date { padding:10px 14px; gap:10px; }
+    .appointment-editor-panel[role=dialog] :is(input:not([type=checkbox]),select) { height:40px; min-height:40px; font-size:16px; }
+    .appointment-editor-panel .appointment-editor-date .formatted-date-input { height:40px; font-size:13px; }
+    .appointment-editor-panel .appointment-services article>div { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .appointment-editor-panel .appointment-editor-form>footer { gap:10px; padding:12px 14px max(12px,env(safe-area-inset-bottom)); }
+    .appointment-editor-panel .appointment-editor-form>footer button { min-height:42px; }
+  }
+  @media(max-width:360px) {
+    .appointment-editor-panel .appointment-editor-form>footer { display:grid; grid-template-columns:minmax(0,1fr); }
+    .appointment-editor-footer-actions>button { flex:1; }
+  }
+}

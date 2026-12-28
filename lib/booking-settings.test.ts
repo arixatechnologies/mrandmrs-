@@ -3,7 +3,9 @@ import { test } from "node:test";
 import { bookingDays, bookingEditorValues, bookingEmbedCode, bookingSocialUrl, safeBookingUrl, validateBookingHours } from "./booking-settings";
 import { initialBooking, validateCollection } from "./workspace-data";
 import { validateSnapshot } from "./workspace-snapshot";
-import { createPublicBooking, publicBookingPage } from "./public-booking";
+import { createPublicBooking, publicBookingPage, publicBookingAvailability } from "./public-booking";
+import { publicBookingHeaders } from "./public-booking-origin";
+import { calendarAppointments } from "./appointment-calendar";
 import type { ResourceSettings } from "./operational-settings";
 import type { StaffSetting } from "./workspace-data";
 
@@ -16,6 +18,58 @@ const bookingFixture = () => ({
 });
 const bookingInput = { name: "New Customer", phone: "9876543211", date: "2026-12-03", time: "10:00", serviceId: 1, staffId: "1", acceptPolicy: true };
 const bookingNow = new Date("2026-12-02T04:00:00Z");
+
+test("website booking origins are exact, scoped and never share authenticated cookies", () => {
+  const env = { NEXTAUTH_URL:"http://localhost:3000", PUBLIC_BOOKING_ALLOWED_ORIGINS:"https://mrmrs.example,http://localhost:3001" };
+  const request = (origin:string, method="POST") => new Request("http://localhost:3000/api/public-booking/workspace", {method,headers:{Origin:origin}});
+  for (const origin of ["https://mrmrs.example","http://localhost:3001","http://localhost:3000"]) {
+    const headers=publicBookingHeaders(request(origin),env);
+    assert.equal(headers.get("Access-Control-Allow-Origin"),origin);
+    assert.equal(headers.get("Access-Control-Allow-Credentials"),null);
+    assert.equal(headers.get("Access-Control-Allow-Headers"),"Content-Type");
+    assert.equal(headers.get("Cache-Control"),"no-store");
+  }
+  for (const origin of ["null","https://evil.example","https://mrmrs.example.evil.test","https://mrmrs.example:444","http://mrmrs.example"]) assert.throws(()=>publicBookingHeaders(request(origin),env),/not enabled/);
+  assert.throws(()=>publicBookingHeaders(new Request("http://localhost:3000/api/public-booking/workspace",{method:"POST"}),env),/origin/);
+  assert.equal(publicBookingHeaders(new Request("http://localhost:3000/api/public-booking/workspace"),env).get("Access-Control-Allow-Origin"),null);
+  assert.throws(()=>publicBookingHeaders(request("https://any.example"),{...env,PUBLIC_BOOKING_ALLOWED_ORIGINS:"*"}),/not enabled/);
+});
+
+test("multiple website services reserve one continuous staff slot with live prices in the calendar", () => {
+  const fixture=bookingFixture();
+  fixture["arixa-data:services"].push({id:2,name:"Hair wash",price:99,duration:15,category:"Hair"});
+  const saved=createPublicBooking(fixture,{...bookingInput,serviceIds:[1,2],price:1,duration:1,notes:"Please use a gentle shampoo"},bookingNow);
+  assert.equal(saved.record.duration,45);assert.equal(saved.record.price,199);assert.equal(saved.record.staffId,"1");
+  assert.deepEqual(saved.record.items?.map(item=>item.serviceId),[1,2]);
+  assert.ok(saved.record.notes?.includes("gentle shampoo"));
+  assert.equal(calendarAppointments([saved.record],bookingInput.date,bookingInput.date,"1").length,1);
+  validateSnapshot(saved.data,fixture);
+  for(const serviceIds of [[],[1,1],[999],["1"],Array.from({length:11},(_,index)=>index+1)])assert.throws(()=>createPublicBooking(fixture,{...bookingInput,serviceIds},bookingNow));
+});
+
+test("live availability omits occupied slots and never exposes diaries, contacts or leave details", () => {
+  const fixture=bookingFixture(),saved=createPublicBooking(fixture,bookingInput,bookingNow);
+  const available=publicBookingAvailability(saved.data,{date:bookingInput.date,serviceIds:[1],staffId:"1"},bookingNow);
+  assert.ok(!available.slots.includes("10:00"));assert.ok(!available.slots.includes("10:15"));assert.ok(available.slots.includes("10:30"));
+  assert.equal(available.duration,30);assert.equal(available.timezone,"Asia/Kolkata");
+  for(const secret of ["Stylist","Private","9876543211","private@example.invalid","client","appointments"])assert.ok(!JSON.stringify(available).includes(secret));
+  assert.throws(()=>publicBookingAvailability(fixture,{date:"2026-02-30",serviceIds:[1]},bookingNow));
+  const sameDay=publicBookingAvailability(fixture,{date:"2026-12-02",serviceIds:[1]},new Date("2026-12-02T05:00:00Z"));
+  assert.ok(sameDay.slots.every(time=>time>"10:30"));
+});
+
+test("availability and booking enforce working shifts, breaks, leave, closures and resources identically", () => {
+  const fixture=bookingFixture();
+  const days=bookingDays.map(()=>({working:true,startTime:"10:00",endTime:"12:00",intervals:[{startTime:"10:00",endTime:"12:00"},{startTime:"14:00",endTime:"16:00"}]}));
+  fixture["arixa-data:staffSettings"]=[{id:1,kind:"Schedule",name:"Private shift",value:"",schedule:{staffId:1,weekStart:"2026-11-30",repeat:true,days}}];
+  const available=publicBookingAvailability(fixture,{date:bookingInput.date,serviceIds:[1],staffId:"1"},bookingNow);
+  assert.ok(available.slots.includes("10:00"));assert.ok(available.slots.includes("14:00"));
+  for(const time of ["09:00","11:45","12:00","13:45","15:45","17:00"]) {assert.ok(!available.slots.includes(time));assert.throws(()=>createPublicBooking(fixture,{...bookingInput,time},bookingNow));}
+  fixture["arixa-data:staffSettings"].push({id:2,kind:"Time off",name:"Private reason",value:"",timeOff:{staffId:1,startDate:bookingInput.date,endDate:bookingInput.date,reason:"Secret"}});
+  assert.deepEqual(publicBookingAvailability(fixture,{date:bookingInput.date,serviceIds:[1]},bookingNow).slots,[]);
+  const resources:ResourceSettings={id:"resources",enabled:true,required:true,resources:[]};
+  assert.deepEqual(publicBookingAvailability({...bookingFixture(),"arixa-data:operationalSettings":[resources]},{date:bookingInput.date,serviceIds:[1]},bookingNow).slots,[]);
+});
 test("public booking projection is an allowlist with no client or staff contact leaks", () => {
   const fixture = bookingFixture(), page = publicBookingPage(fixture)!;
   const json = JSON.stringify(page);

@@ -4,26 +4,26 @@
 .tax-summary-report>header h2 small { font-size:17px; color:var(--ink); }
 .tax-summary-report .reports-layout>section { padding:16px 24px; }
 .tax-summary-report .reports-layout>aside button { min-height:72px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:7px; border-bottom:1px solid var(--line); font-size:14px; }
-.tax-summary-report .reports-layout>aside button.selected { border-right:4px solid var(--violet); color:var(--violet); background:#f2f9fa; }
-.tax-report-filters { display:grid; grid-template-columns:minmax(180px,300px) minmax(180px,255px) minmax(320px,490px); gap:20px; align-items:end; padding:14px 34px; border-radius:8px; background:#f8f7fb; }
+.tax-summary-report .reports-layout>aside button.selected { border-right:4px solid var(--violet); color:var(--violet); background:#FAF7F1; }
+.tax-report-filters { display:grid; grid-template-columns:minmax(180px,300px) minmax(180px,255px) minmax(320px,490px); gap:20px; align-items:end; padding:14px 34px; border-radius:8px; background:#FAF7F1; }
 .tax-report-filters>label,.tax-report-date-field { display:grid; min-width:0; gap:9px; font-size:17px; }
-.tax-report-filters select { width:100%; min-width:0; height:47px; border:1px solid #cfd5df; border-radius:4px; padding:0 13px; background:white; color:#40516a; font:inherit; }
-.tax-report-date-controls { display:flex; min-width:0; height:47px; overflow:hidden; border:1px solid #cfd5df; border-radius:4px; background:white; }
-.tax-report-date-controls>button { display:grid; flex-shrink:0; place-items:center; width:46px; border:0; border-right:1px solid #e2e4e8; background:white; color:var(--ink); }
-.tax-report-date-controls>button:last-child { border-left:1px solid #e2e4e8; border-right:0; }
-.tax-report-date-controls>button:disabled { color:#a3abb7; }
+.tax-report-filters select { width:100%; min-width:0; height:47px; border:1px solid #DDD8CF; border-radius:4px; padding:0 13px; background:white; color:#40516a; font:inherit; }
+.tax-report-date-controls { display:flex; min-width:0; height:47px; overflow:hidden; border:1px solid #DDD8CF; border-radius:4px; background:white; }
+.tax-report-date-controls>button { display:grid; flex-shrink:0; place-items:center; width:46px; border:0; border-right:1px solid #DDD8CF; background:white; color:var(--ink); }
+.tax-report-date-controls>button:last-child { border-left:1px solid #DDD8CF; border-right:0; }
+.tax-report-date-controls>button:disabled { color:#626B7C; }
 .tax-report-date-controls>.tax-report-today { width:100px; background:#acd5f2; font-size:14px; font-weight:600; color:#40556b; }
 .tax-report-date { position:relative; display:grid; flex:1; min-width:0; place-items:center; padding:0 8px; font-size:14px; white-space:nowrap; }
 .tax-report-date input { position:absolute; inset:0; width:100%; height:100%; min-width:0; opacity:0; cursor:pointer; }
 .tax-report-date:focus-within { outline:2px solid var(--violet); outline-offset:-3px; }
 .tax-summary-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:13px; width:min(100%,1000px); margin:20px 0 26px; }
-.tax-summary-metrics article { display:grid; place-content:center; min-height:100px; gap:9px; padding:15px; border:1px solid #d5d8df; border-radius:8px; box-shadow:0 2px 9px #172b4610; text-align:center; }
-.tax-summary-metrics article>span { font-size:18px; color:#718096; }
-.tax-summary-metrics article>b { font-size:25px; font-weight:600; color:#101f35; }
-.tax-report-scroll { width:100%; border-left:1px solid #d5d8df; }
+.tax-summary-metrics article { display:grid; place-content:center; min-height:100px; gap:9px; padding:15px; border:1px solid #DDD8CF; border-radius:8px; box-shadow:0 2px 9px #172b4610; text-align:center; }
+.tax-summary-metrics article>span { font-size:18px; color:#626B7C; }
+.tax-summary-metrics article>b { font-size:25px; font-weight:600; color:#1B274A; }
+.tax-report-scroll { width:100%; border-left:1px solid #DDD8CF; }
 .tax-report-table { min-width:1440px; table-layout:fixed; }
-.tax-report-table th,.tax-report-table td { height:62px; padding:14px 16px; border:1px solid #d5d8df; text-align:center; font-size:15px; color:#091b35; }
-.tax-report-table th { height:46px; background:#f8f7fb; font-weight:600; }
+.tax-report-table th,.tax-report-table td { height:62px; padding:14px 16px; border:1px solid #DDD8CF; text-align:center; font-size:15px; color:#1B274A; }
+.tax-report-table th { height:46px; background:#FAF7F1; font-weight:600; }
 .tax-report-table th[rowspan] { width:15%; }
 .tax-report-table td a { color:var(--violet); }
 .tax-report-table td:nth-child(3) { white-space:normal; overflow-wrap:anywhere; }

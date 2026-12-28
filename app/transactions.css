@@ -12,72 +12,72 @@
   width: 100%;
   min-height: 0;
   overflow: hidden;
-  border: 1px solid #dce1e7;
+  border: 1px solid #DDD8CF;
   border-radius: 5px;
   outline: none;
   background: #fff;
-  color: #243247;
+  color: #1B274A;
   box-shadow: 0 16px 48px #15263c29;
 }
-.transactions-heading { position: relative; flex-shrink: 0; display: flex; justify-content: center; align-items: center; min-height: 54px; border-bottom: 1px solid #e1e5ea; }
+.transactions-heading { position: relative; flex-shrink: 0; display: flex; justify-content: center; align-items: center; min-height: 54px; border-bottom: 1px solid #DDD8CF; }
 .transactions-heading h1 { margin: 0; font-size: 18px; font-weight: 600; }
-.transactions-heading > button { position: absolute; right: 15px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color: #6a7686; }
+.transactions-heading > button { position: absolute; right: 15px; display: grid; place-items: center; width: 32px; height: 32px; border: 0; background: transparent; color:#626B7C; }
 .transactions-controls { flex-shrink: 0; padding: 26px 24px 22px; }
 .transactions-filters { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.transactions-filters select, .transactions-filters > input { height: 39px; min-width: 170px; padding: 0 12px; border: 1px solid #d6dce4; border-radius: 4px; background-color: #fff; color: #435166; font: inherit; font-size: 14px; }
-.transactions-date { display: flex; height: 39px; overflow: hidden; border: 1px solid #d6dce4; border-radius: 4px; }
-.transactions-date button { display: grid; min-width: 32px; place-items: center; border: 0; background: #fff; color: #5b687b; }
+.transactions-filters select, .transactions-filters > input { height: 39px; min-width: 170px; padding: 0 12px; border: 1px solid #DDD8CF; border-radius: 4px; background-color: #fff; color: #435166; font: inherit; font-size: 14px; }
+.transactions-date { display: flex; height: 39px; overflow: hidden; border: 1px solid #DDD8CF; border-radius: 4px; }
+.transactions-date button { display: grid; min-width: 32px; place-items: center; border: 0; background: #fff; color:#626B7C; }
 .transactions-date button:disabled { opacity: .4; cursor: not-allowed; }
 .transactions-date .transactions-today { min-width: 90px; padding: 0 14px; background: #acd5ef; color: #34536d; font-weight: 600; }
-.transactions-date input { width: 145px; min-width: 0; padding: 0 10px; border: 0; border-left: 1px solid #e5e9ee; border-right: 1px solid #e5e9ee; background: #fff; color: #435166; font: inherit; font-size: 14px; }
-.transactions-search { display: flex; width: min(550px, 100%); height: 36px; gap: 9px; align-items: center; margin-top: 15px; padding: 0 12px; border: 1px solid #dce1e8; border-radius: 20px; color: #7d8998; }
-.transactions-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: #fff; color: #26374c; font-size: 14px; }
+.transactions-date input { width: 145px; min-width: 0; padding: 0 10px; border: 0; border-left: 1px solid #DDD8CF; border-right: 1px solid #DDD8CF; background: #fff; color: #435166; font: inherit; font-size: 14px; }
+.transactions-search { display: flex; width: min(550px, 100%); height: 36px; gap: 9px; align-items: center; margin-top: 15px; padding: 0 12px; border: 1px solid #DDD8CF; border-radius: 20px; color:#626B7C; }
+.transactions-search input { flex: 1; min-width: 0; padding: 0; border: 0; outline: none; background: #fff; color: #1B274A; font-size: 14px; }
 .transactions-error { margin: 10px 0 0; color: #bd3546; }
 .transactions-table-scroll { flex: 1 1 auto; min-height: 0; margin: 0 14px 14px; overflow: auto; scrollbar-gutter: stable; }
 .transactions-table { width: 100%; min-width: 1260px; border-collapse: collapse; text-align: left; font-size: 14px; }
 .transactions-table thead { position: sticky; top: 0; z-index: 1; background: #fff; }
-.transactions-table th { height: 47px; padding: 10px 11px; border-bottom: 1px solid #dce1e8; color: #536071; font-size: 13px; font-weight: 500; white-space: nowrap; }
+.transactions-table th { height: 47px; padding: 10px 11px; border-bottom: 1px solid #DDD8CF; color:#626B7C; font-size: 13px; font-weight: 500; white-space: nowrap; }
 .transactions-table th > span { display: flex; align-items: center; gap: 6px; }
-.transactions-table td { height: 57px; padding: 10px 11px; border-bottom: 1px solid #e7ebef; white-space: nowrap; }
+.transactions-table td { height: 57px; padding: 10px 11px; border-bottom: 1px solid #DDD8CF; white-space: nowrap; }
 .transactions-table td b { font-weight: 500; }
-.transactions-table tbody > tr:hover { background: #f0f1fc; }
-.transactions-table .transactions-empty { height: 58px; border: 0; text-align: center; color: #5e6878; }
+.transactions-table tbody > tr:hover { background: #FCF0DF; }
+.transactions-table .transactions-empty { height: 58px; border: 0; text-align: center; color:#626B7C; }
 .transaction-invoice-link { display: block; max-width: 150px; overflow: hidden; padding: 0; border: 0; background: transparent; color: #536bc8; font: inherit; text-overflow: ellipsis; white-space: nowrap; }
 .transaction-payment-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; background: #eaf6e8; color: #56814a; font-size: 11px; font-weight: 600; }
 .transaction-payment-badge.partial { background: #fff2d5; color: #94680e; }
 .transaction-payment-badge.unpaid { background: #fdeced; color: #a53d46; }
-.transaction-status { display: inline-flex; min-width: 100px; min-height: 33px; align-items: center; justify-content: center; padding: 0 12px; border-radius: 4px; background: #dce9e1; color: #466252; font-size: 13px; }
+.transaction-status { display: inline-flex; min-width: 100px; min-height: 33px; align-items: center; justify-content: center; padding: 0 12px; border-radius: 4px; background: #DDD8CF; color: #466252; font-size: 13px; }
 .transaction-status.pending { background: #fff1da; color: #936d29; }
-.transaction-view { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 4px; background: transparent; color: #697b9d; }
+.transaction-view { display: grid; width: 30px; height: 30px; place-items: center; border: 0; border-radius: 4px; background: transparent; color:#626B7C; }
 .transaction-invoice { flex: 1; min-height: 0; overflow: auto; padding: 24px; }
 .transaction-invoice > nav { display: flex; flex-wrap: wrap; gap: 12px; margin-bottom: 24px; }
-.transaction-invoice > nav button { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #d6dce4; border-radius: 5px; background: #fff; color: #4b60a6; }
-.transaction-invoice > header { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid #e1e5ea; }
+.transaction-invoice > nav button { display: flex; align-items: center; gap: 7px; padding: 8px 12px; border: 1px solid #DDD8CF; border-radius: 5px; background: #fff; color: #4b60a6; }
+.transaction-invoice > header { display: flex; justify-content: space-between; gap: 18px; padding-bottom: 18px; border-bottom: 1px solid #DDD8CF; }
 .transaction-invoice h2 { margin: 0; font-size: 22px; }
 .transaction-invoice p { margin: 8px 0; }
 .transaction-invoice-lines { overflow-x: auto; margin-top: 20px; }
 .transaction-invoice table { width: 100%; min-width: 500px; border-collapse: collapse; text-align: left; }
-.transaction-invoice th, .transaction-invoice td { padding: 13px; border-bottom: 1px solid #e3e7ee; }
-.transaction-invoice th { background: #f7f8fb; }
-.transaction-invoice td small { display: block; margin-top: 4px; color: #6d7989; }
+.transaction-invoice th, .transaction-invoice td { padding: 13px; border-bottom: 1px solid #DDD8CF; }
+.transaction-invoice th { background: #FAF7F1; }
+.transaction-invoice td small { display: block; margin-top: 4px; color:#626B7C; }
 .transaction-invoice dl { max-width: 380px; margin: 24px 0 0 auto; }
-.transaction-invoice dl div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #e5e9ee; }
+.transaction-invoice dl div { display: flex; justify-content: space-between; padding: 9px 0; border-bottom: 1px solid #DDD8CF; }
 .transaction-invoice dd { margin: 0; font-weight: 600; }
-.transaction-invoice-note { padding: 18px; background: #f7f8fb; white-space: pre-wrap; }
+.transaction-invoice-note { padding: 18px; background: #FAF7F1; white-space: pre-wrap; }
 .transaction-payment-overlay { z-index: 110; }
-.transaction-payment-dialog { width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 12px; background: #fff; color: #24374e; box-shadow: 0 16px 40px #16233830; }
-.transaction-payment-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 19px 24px; border-bottom: 1px solid #dce1e8; }
+.transaction-payment-dialog { width: min(480px, 100%); max-height: calc(100dvh - 32px); overflow-y: auto; border-radius: 12px; background: #fff; color: #1B274A; box-shadow: 0 16px 40px #16233830; }
+.transaction-payment-dialog header { display: flex; align-items: center; justify-content: space-between; padding: 19px 24px; border-bottom: 1px solid #DDD8CF; }
 .transaction-payment-dialog h2 { margin: 0; font-size: 20px; }
-.transaction-payment-dialog header button { border: 0; background: transparent; color: #657389; }
+.transaction-payment-dialog header button { border: 0; background: transparent; color:#626B7C; }
 .transaction-payment-dialog > div { padding: 20px 24px; }
 .transaction-payment-dialog label { display: grid; gap: 8px; margin-top: 17px; font-size: 14px; }
-.transaction-payment-dialog input, .transaction-payment-dialog select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #d2dae6; border-radius: 5px; background: #fff; color: #26374e; font: inherit; }
-.transaction-payment-dialog p { margin: 0 0 15px; color: #66758a; }
+.transaction-payment-dialog input, .transaction-payment-dialog select { width: 100%; height: 44px; padding: 0 12px; border: 1px solid #DDD8CF; border-radius: 5px; background: #fff; color: #1B274A; font: inherit; }
+.transaction-payment-dialog p { margin: 0 0 15px; color:#626B7C; }
 .transaction-amount-due { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; }
 .transaction-amount-due strong { font-size: 24px; }
 .transaction-payment-dialog .transaction-outstanding { display: flex; justify-content: space-between; margin: 18px 0 0; }
-.transaction-payment-dialog footer { display: flex; justify-content: flex-end; gap: 12px; padding: 18px 24px; border-top: 1px solid #dce1e8; }
-.transaction-payment-dialog footer > button { min-height: 42px; padding: 0 18px; border: 1px solid #d2dae6; border-radius: 5px; background: #fff; color: #3a4e68; }
+.transaction-payment-dialog footer { display: flex; justify-content: flex-end; gap: 12px; padding: 18px 24px; border-top: 1px solid #DDD8CF; }
+.transaction-payment-dialog footer > button { min-height: 42px; padding: 0 18px; border: 1px solid #DDD8CF; border-radius: 5px; background: #fff; color: #3a4e68; }
 .transaction-payment-dialog footer > .ops-primary { border: 0; background: #1bb77b; color: #fff; }
 .sale-toast { z-index: 160; }
 @media (max-width: 650px) {

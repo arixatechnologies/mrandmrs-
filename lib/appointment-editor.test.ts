@@ -55,3 +55,13 @@ test("Confirmed and In Service block conflicts; cancellation releases time, upda
  assert.doesNotThrow(()=>validateCollection("appointments",[updated]));
  assert.equal(legacy.status,"Booked");assert.equal(Object.hasOwn(legacy,"price"),false);
 });
+
+test("online booking source survives editing notes and legacy appointments migrate only when edited",()=>{
+ const online={...buildAppointment(empty,input,[],staff,[]),id:1,bookingSource:undefined,notes:"Booked through the customer booking page."};
+ const edited=buildAppointment(online,{...input,notes:"Changed customer note"},[online],staff,[]);
+ assert.equal(edited.bookingSource,"online");assert.equal(edited.notes,"Changed customer note");
+ assert.equal(buildAppointment(edited,{...input,notes:""},[edited],staff,[]).bookingSource,"online");
+ assert.equal(buildAppointment(empty,input,[],staff,[]).bookingSource,"salon");
+ assert.throws(()=>validateCollection("appointments",[{...edited,bookingSource:"invalid"}]),/booking source/);
+ assert.equal(online.bookingSource,undefined);
+});

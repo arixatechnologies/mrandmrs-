@@ -3,7 +3,7 @@ import { transactionRevenue } from "./workspace-selectors";
 import { phoneKey, type Appointment } from "./workspace-data";
 
 export type ChartDatum = { id?: string; label: string; value: number };
-export const chartColors = ["#6851ff", "#1bb47c", "#3494da", "#f1a44b", "#e7739d", "#8894ac"];
+export const chartColors = ["#1B274A", "#F58C2B", "#82715A", "#387F80", "#B35D40", "#5D708F"];
 const money = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 
 /** Includes zero-sales dates; long histories use monthly buckets instead of
@@ -35,10 +35,15 @@ export function revenueSeries(records: Transaction[], window?: { from: string; t
   return result;
 }
 
-export function paymentSeries(records: Transaction[]): ChartDatum[] {
-  return [...new Set(["Cash", "UPI", "Card", "Bank Transfer", "Prepaid", ...records.flatMap(record=>record.payments.map(payment=>payment.method))])].map(label => ({
+export function paymentSeries(records: Transaction[], window?: { from: string; to: string } | null): ChartDatum[] {
+  const payments = records.flatMap(record => record.payments).filter(payment => {
+    const date = indiaDate(payment.recordedAt);
+    return !window || date >= window.from && date <= window.to;
+  });
+  return [...new Set(["Cash", "UPI", "Card", "Bank Transfer", "Prepaid", ...payments.map(payment => payment.method)])].map(label => ({
+    id: label,
     label: label.startsWith("custom:") ? label.slice(7) : label,
-    value: money(records.flatMap(record => record.payments).filter(payment => payment.method === label).reduce((sum, payment) => sum + payment.amount, 0)),
+    value: money(payments.filter(payment => payment.method === label).reduce((sum, payment) => sum + payment.amount, 0)),
   }));
 }
 

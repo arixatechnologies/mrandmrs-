@@ -4,6 +4,23 @@ import { appointmentSeries, clientAnalytics, itemSalesSeries, monthlyRevenue, mo
 import { createTransaction, type TransactionInput } from "./transactions";
 import { clientGenderCharts, clientMonthlyCharts, prepaidSalesMix, walkInGenderChart } from "./client-dashboard";
 import type { Client } from "./workspace-data";
+import {staffRevenueColors,staffRevenueData,staffRevenueScale,staffRevenueTick} from "./staff-revenue-chart";
+
+test("staff revenue columns use the actual top five values without mutating their source",()=>{
+ const rows=[{label:"Chandu",value:419},{label:"Naheem",value:2140},{label:"Mustufa",value:2086},{label:"Kasib",value:1992},{label:"Yasoda",value:499},{label:"Other",value:200}];
+ const before=structuredClone(rows),data=staffRevenueData(rows);
+ assert.deepEqual(data.map(item=>item.label),["Naheem","Mustufa","Kasib","Yasoda","Chandu"]);
+ assert.deepEqual(data.map(item=>item.value),[2140,2086,1992,499,419]);assert.deepEqual(rows,before);
+ assert.equal(new Set(staffRevenueColors).size,5);
+});
+
+test("staff chart currency axis has honest zero and fractional states with headroom",()=>{
+ assert.deepEqual(staffRevenueScale([{label:"Staff",value:2140}]),{maximum:5000,ticks:[5000,4000,3000,2000,1000,0]});
+ assert.deepEqual(staffRevenueData([{label:"Zero",value:0},{label:"Paise",value:.25},{label:"Invalid",value:NaN}]),[{label:"Paise",value:.25},{label:"Zero",value:0}]);
+ assert.equal(staffRevenueData([]).length,0);assert.ok(staffRevenueScale([]).maximum>0);
+ assert.ok(staffRevenueScale([{label:"Paise",value:.25}]).maximum>.25);
+ assert.equal(staffRevenueTick(5000),"₹5k");assert.equal(staffRevenueTick(100000),"₹1L");assert.equal(staffRevenueTick(0),"₹0");
+});
 
 const input: TransactionInput = { idempotencyKey: "chart-sale", route: "/catalogue/services", checkoutType: "service", customer: null, lines: [{ id: "service-1", name: "Haircut", category: "Hair", duration: "30 mins", price: 100, original: 100, quantity: 1 }], discount: 0, tips: 0, charges: 0, subtotal: 100, tax: 0, total: 100, note: "", method: "Cash", paid: 100 };
 const sale = (date: string) => createTransaction(input, 1, new Date(date));
@@ -95,6 +112,19 @@ test("charts keep empty selections explicit without invented activity", () => {
   assert.deepEqual(revenueSeries([], { from: "2026-11-24", to: "2026-11-25" }), [{ label: "2026-11-24", value: 0 }, { label: "2026-11-25", value: 0 }]);
   assert.ok(paymentSeries([]).every(item => item.value === 0));
   assert.ok(itemSalesSeries([]).every(item => item.value === 0));
+});
+
+test("payment mode uses actual India payment dates, including settlements of older bills", () => {
+  const record = { ...sale("2026-11-24T10:00:00Z"), payments: [
+    { method: "Cash" as const, amount: 40, recordedAt: "2026-11-24T10:00:00Z" },
+    { method: "UPI" as const, amount: 30, recordedAt: "2026-11-25T10:00:00Z" },
+    { method: "custom:Cash" as const, amount: 30, recordedAt: "2026-11-24T20:00:00Z" },
+  ] };
+  const values = paymentSeries([record], { from: "2026-11-25", to: "2026-11-25" });
+  assert.equal(values.find(row => row.id === "Cash")?.value, 0);
+  assert.equal(values.find(row => row.id === "UPI")?.value, 30);
+  assert.equal(values.find(row => row.id === "custom:Cash")?.value, 30);
+  assert.equal(paymentSeries([record], { from: "2026-11-26", to: "2026-11-26" }).reduce((sum, row) => sum + row.value, 0), 0);
 });
 
 test("monthly revenue comparison pairs the last three months with the same months in the prior year", () => {

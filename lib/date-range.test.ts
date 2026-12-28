@@ -54,7 +54,7 @@ test("Period arrows preserve month, week, yesterday and inclusive custom periods
 });
 test("Month filter is inclusive at both edges and excludes adjacent dates",()=>{
   const dates=["2026-10-31","2026-11-01","2026-11-30","2026-12-01"];
-  const records=dates.map((date,index)=>createTransaction({idempotencyKey:String(index),route:"/sales/quick-sale",checkoutType:"service",customer:null,lines:[{id:"service-1",name:"Haircut",category:"Services",price:100,original:100,duration:"30 mins",quantity:1}],subtotal:100,discount:0,tips:0,charges:0,tax:0,total:100,paid:100,method:"Cash",note:""},index,new Date(date+"T06:00:00Z")));
+  const records=dates.map((date,index)=>createTransaction({idempotencyKey:String(index),route:"/sales/quick-sale",checkoutType:"service",customer:null,lines:[{id:"service-1",name:"Haircut",category:"Services",price:100,original:100,duration:"30 mins",quantity:1}],subtotal:100,discount:0,tips:0,charges:0,tax:0,total:100,paid:100,method:"Cash",note:""},index+1,new Date(date+"T06:00:00Z")));
   const period=transactionWindow("month:2026-11","2026-12-02")!;
   assert.deepEqual(filterTransactions(records,{query:"",method:"all",paymentStatus:"all",...period}).map(row=>row.id),["1","2"]);
 });

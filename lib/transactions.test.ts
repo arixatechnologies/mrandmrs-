@@ -8,6 +8,7 @@ import { validateSnapshot } from "./workspace-snapshot";
 import { checkoutInput } from "../validations/sale";
 import { invoiceDiscountAmount, invoiceDiscountLabel } from "./invoice-discount";
 import { receiptDocument, receiptTotalDisplay } from "./invoice-receipts";
+import { formatInvoiceNumber, nextInvoiceSequence } from "./invoice-number";
 
 test("item discount units are frozen on invoice documents for services, products and quick sales",()=>{
   for(const unit of ["percent","amount"] as const){
@@ -21,6 +22,55 @@ test("item discount units are frozen on invoice documents for services, products
 
 const input: TransactionInput = { idempotencyKey: "sale-1", route: "/catalogue/services", checkoutType: "service", customer: { name: "Priya", phone: "9876543021" }, lines: [{ id: "service-1", name: "Haircut", category: "Service", duration: "45 mins", price: 499, original: 580, quantity: 1 }], subtotal: 499, discount: 0, tax: 24.95, tips: 0, charges: 0, note: "", total: 523.95, method: "Cash", paid: 523.95 };
 const clients=[{id:1,name:"Priya",phone:"9876543021",segment:"active" as const,lastVisit:"Never"}];
+
+test("Aniq invoice numbers use YYMMDD and grow naturally after nine and ninety-nine bills", () => {
+  for (const sequence of [1, 2, 3, 9, 10, 11, 99, 100, 101]) assert.equal(formatInvoiceNumber("2027-12-28", sequence), "AS271228" + String(sequence).padStart(2, "0"));
+  assert.equal(formatInvoiceNumber("2026-12-28", 1), "AS26122801");
+  assert.equal(formatInvoiceNumber("2028-02-29", 1), "AS28022901");
+  for (const sequence of [0, -1, 1.5, NaN, Infinity, Number.MAX_SAFE_INTEGER + 1]) assert.throws(() => formatInvoiceNumber("2027-12-28", sequence), /sequence/);
+  for (const day of ["2027-02-29", "2027-12-32", "2027-13-01", "2027-1-1", "invalid"]) assert.throws(() => formatInvoiceNumber(day, 1), /date/);
+});
+
+test("daily numbering uses the highest new-format invoice without reusing gaps or old formats", () => {
+  const records = ["ARX/20271228/999999", "AS271227999", "AS27122801", "AS27122803", "AS27122810", "AS271228100"].map(invoice => ({ invoice }));
+  assert.equal(nextInvoiceSequence([], "2027-12-28"), 1);
+  assert.equal(nextInvoiceSequence(records, "2027-12-28"), 101);
+  assert.equal(nextInvoiceSequence(records, "2027-12-29"), 1);
+  assert.equal(nextInvoiceSequence([{ invoice: "AS27122803" }], "2027-12-28"), 4);
+  assert.equal(nextInvoiceSequence([{ invoice: "ARX/20271228/000001" }], "2027-12-28"), 1);
+  assert.throws(() => nextInvoiceSequence([{ invoice: "AS2712289007199254740992" }], "2027-12-28"), /sequence/);
+});
+
+test("checkout continues each day's AS sequence across backdated sales, retries and partial payments", () => {
+  const previous = Object.getOwnPropertyDescriptor(globalThis, "window"), storage = new Map<string, string>();
+  Object.defineProperty(globalThis, "window", { configurable:true, value:{ localStorage:{ getItem:(key:string)=>storage.get(key)??null, setItem:(key:string,value:string)=>storage.set(key,value) }, dispatchEvent:()=>true } });
+  try {
+    storage.set("arixa-data:clients", JSON.stringify(clients));
+    const first = recordCheckoutTransaction({ ...input, idempotencyKey:"as-first", saleDate:"2027-12-28", paid:100 });
+    assert.equal(first.invoice, "AS27122801");
+    assert.equal(recordCheckoutTransaction({ ...input, idempotencyKey:"as-first", saleDate:"2027-12-28" }).invoice, first.invoice);
+    const completed = recordOutstandingPayment(first.id, { method:"Cash", paid:423.95 });
+    assert.equal(completed.invoice, first.invoice);
+    assert.equal(recordCheckoutTransaction({ ...input, idempotencyKey:"as-second", saleDate:"2027-12-28" }).invoice, "AS27122802");
+    assert.equal(recordCheckoutTransaction({ ...input, idempotencyKey:"as-next-day", saleDate:"2027-12-29" }).invoice, "AS27122901");
+    assert.equal(recordCheckoutTransaction({ ...input, idempotencyKey:"as-backdated", saleDate:"2027-12-28" }).invoice, "AS27122803");
+    const before = JSON.parse(storage.get("arixa-checkout-transactions")!);
+    validateSnapshot({ "arixa-checkout-transactions":before });
+    assert.equal(receiptDocument(first, {}, "Aniq Studio").invoice, "AS27122801");
+    assert.deepEqual(JSON.parse(storage.get("arixa-checkout-transactions")!), before);
+  } finally { if (previous) Object.defineProperty(globalThis,"window",previous); else Reflect.deleteProperty(globalThis,"window"); }
+});
+
+test("old ARX invoices remain readable and keep their number on receipts and later payments", () => {
+  const legacy = { ...createTransaction({ ...input, paid:100 }, 1, new Date("2026-12-28T06:00:00Z")), invoice:"ARX/20261228/000001" };
+  const before = structuredClone(legacy);
+  validateSnapshot({ "arixa-checkout-transactions":[legacy] });
+  const completed = applyTransactionPayment(legacy, { method:"Cash", paid:423.95 });
+  validateSnapshot({ "arixa-checkout-transactions":[completed] }, { "arixa-checkout-transactions":[legacy] }, false);
+  assert.equal(receiptDocument(completed, {}, "Aniq Studio").invoice, legacy.invoice);
+  assert.deepEqual(legacy, before);
+  assert.throws(() => validateSnapshot({ "arixa-checkout-transactions":[{ ...legacy, invoice:"AS26122801" }] }, { "arixa-checkout-transactions":[legacy] }), /Finalised/);
+});
 
 test("percentage invoice discounts recalculate with the cart, retain their unit on bills and cannot change after saving",()=>{
   const choice={unit:"percent" as const,value:10};
@@ -55,7 +105,7 @@ test("relational checkout API input requires a customer ID",()=>{
 test("checkout snapshots distinguish paid, partial and unpaid invoices", () => {
   const now = new Date("2026-11-24T21:00:00Z");
   const full = createTransaction(input, 1, now);
-  assert.equal(full.invoice, "ARX/20261125/000001");
+  assert.equal(full.invoice, "AS26112501");
   assert.equal(full.outstanding, 0);
   assert.equal(full.paymentStatus, "Paid");
   assert.equal(full.status, "Completed");
@@ -86,7 +136,7 @@ test("a resumed checkout's sale date controls the invoice date without backdatin
   const record = createTransaction({ ...input, saleDate: "2026-11-21" }, 1, now);
   assert.equal(record.saleDate, "2026-11-21");
   assert.equal(indiaDate(record.createdAt), "2026-11-21");
-  assert.equal(record.invoice, "ARX/20261121/000001");
+  assert.equal(record.invoice, "AS26112101");
   assert.equal(record.payments[0].recordedAt, now.toISOString());
   assert.equal(createTransaction({ ...input, saleDate: "2026-11-26" }, 2, now).createdAt, now.toISOString(), "A current-day checkout keeps the real issue time rather than noon");
   assert.throws(() => createTransaction({ ...input, saleDate: "2026-02-30" }, 1, now));

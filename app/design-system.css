@@ -8,11 +8,11 @@
   --text-body: 14px;
   --text-label: 14px;
   --text-meta: 13px;
-  --ink: #172b46;
-  --muted: #65748a;
-  --line: #dfe3e9;
-  --violet: #6851ff;
-  --violet-soft: #eeebff;
+  --ink: #1B274A;
+  --muted: #626B7C;
+  --line: #DDD8CF;
+  --violet: #1B274A;
+  --violet-soft: #FCF0DF;
   --success: #12845a;
   --success-hover: #106d4c;
   --field-height: 40px;
@@ -92,7 +92,7 @@
   /* Preserve the requested shaded inset focus, while keeping keyboard indicators
      on buttons/links and all red validation borders. No outer input halo. */
   .shell :is([role=dialog],dialog) :is(input:not([type=checkbox],[type=radio],[type=range],[type=color],[type=file],[type=hidden]),select,textarea):focus {
-    outline:none; box-shadow:none; background-color:#f5f2ff;
+    outline:none; box-shadow:none; background-color:#FCF0DF;
   }
   .shell .main [aria-invalid=true]:not([role=dialog]) { border-color:#b72e45; }
   .shell button:disabled { cursor:not-allowed; }

@@ -1,0 +1,41 @@
+/* Readable staff management sizing; do not resize checkout staff selectors. */
+@media screen {
+  .shell .staff-page { --text-body:15px; --text-label:15px; --text-page:26px; min-width:0; font-size:15px; }
+  .shell .staff-page .management-heading { min-height:82px; padding:20px 32px; }
+  .shell .staff-page .management-heading h1 { font-size:26px; font-weight:650; line-height:1.35; }
+  .shell .staff-page .staff-tabs { min-width:0; max-width:100%; gap:24px; padding:0 32px; }
+  .shell .main .staff-page .staff-tabs>button { min-height:56px; height:auto; padding:14px 2px; font-size:16px; font-weight:600; }
+  .shell .staff-page .staff-tools { gap:16px; padding:24px 32px 12px; }
+  .shell .staff-page .staff-tools .management-search { flex:1 1 280px; width:auto; max-width:420px; height:46px; margin:0; padding:0 14px; gap:10px; border-radius:9px; background:var(--surface); }
+  .shell .staff-page .staff-tools .management-search:focus-within { outline:2px solid var(--navy); outline-offset:2px; }
+  .shell .staff-page .staff-tools .management-search input { min-width:0; height:100%; font-size:16px; background:transparent; }
+  .shell .staff-page .staff-tools .management-search>svg { flex:0 0 20px; width:20px; height:20px; }
+  .shell .staff-page .staff-tools-actions { gap:12px; }
+  .shell .staff-page .staff-tools-actions :is(.account-outline-button,.data-options-trigger,.ops-primary) { min-height:46px; height:auto; padding:10px 16px; border-radius:8px; font-size:15px; line-height:1.5; }
+  .shell .staff-page .staff-tools-actions .data-options-menu button { min-height:44px; font-size:15px; }
+  .shell .staff-page .management-table.staff-table { max-width:calc(100% - 64px); margin:12px 32px 32px; border:1px solid var(--line); border-radius:12px; background:var(--surface); font-size:15px; }
+  .shell .staff-page .management-table.staff-table>:is(header,article) { grid-template-columns:minmax(180px,1.25fr) minmax(136px,.95fr) minmax(210px,1.5fr) minmax(112px,.8fr) minmax(102px,.7fr) minmax(110px,.75fr) minmax(138px,.9fr); min-width:1120px; gap:12px; padding:16px 18px; }
+  .shell .staff-page .staff-table>header { min-height:56px; font-size:14px; line-height:1.5; }
+  .shell .staff-page .staff-table>header>span:last-child { position:static; padding:0; background:transparent; }
+  .shell .staff-page .staff-table>article { min-height:78px; color:var(--navy); font-size:15px; line-height:1.5; }
+  .shell .staff-page .staff-table>article:last-child { border-bottom:0; }
+  .shell .staff-page .staff-table article>b { gap:12px; min-width:0; }
+  .shell .staff-page .staff-table article>b>i { flex:0 0 40px; width:40px; height:40px; background:var(--sandal); color:var(--navy); font-size:17px; font-weight:650; }
+  .shell .staff-page .staff-table .staff-name-edit { min-height:44px; font-size:16px; font-weight:600; line-height:1.5; overflow-wrap:anywhere; }
+  .shell .staff-page .staff-table article>span { overflow-wrap:anywhere; }
+  .shell .staff-page .staff-table .staff-status { min-height:44px; gap:10px; font-size:15px; cursor:pointer; }
+  .shell .staff-page .staff-status input { flex:0 0 20px; width:20px; height:20px; }
+  .shell .staff-page .staff-login-value { font-size:15px; }
+  .shell .staff-page .staff-access-control { min-height:40px; padding:8px 12px; border:1px solid var(--line); border-radius:7px; background:var(--surface-soft); color:var(--navy); font-size:14px; line-height:1.5; white-space:nowrap; }
+  .shell .staff-page .staff-access-control:hover { background:var(--accent-soft); border-color:var(--line-strong); }
+  @media(max-width:750px) {
+    .shell .staff-page .management-heading { min-height:74px; padding:18px 16px; }
+    .shell .staff-page .management-heading h1 { font-size:24px; }
+    .shell .staff-page .staff-tabs { gap:22px; padding:0 16px; }
+    .shell .staff-page .staff-tools { flex-direction:column; align-items:stretch; gap:14px; padding:20px 16px 8px; }
+    .shell .staff-page .staff-tools .management-search { flex:0 0 46px; width:100%; max-width:none; }
+    .shell .staff-page .staff-tools-actions { width:100%; margin-left:0; gap:10px; }
+    .shell .staff-page .staff-mode-switch { max-width:100%; }
+    .shell .staff-page .management-table.staff-table { max-width:calc(100% - 32px); margin:12px 16px 24px; }
+  }
+}

@@ -1,5 +1,6 @@
 import { PrismaPg } from "@prisma/adapter-pg";
 import { isSerializationFailure } from "./transaction-retry";
+import { postgresConnectionOptions } from "./postgres-connection";
 
 type PgAdapter = Awaited<ReturnType<PrismaPg["connect"]>>;
 type PgTransaction = Awaited<ReturnType<PgAdapter["startTransaction"]>>;
@@ -32,7 +33,7 @@ export function releaseFailedSerializationCommit(transaction: PgTransaction): Pg
 }
 
 export function postgresAdapter(connectionString: string, schema: string) {
-  const factory = new PrismaPg({ connectionString, max: 10, connectionTimeoutMillis: 5000 }, { schema });
+  const factory = new PrismaPg({ ...postgresConnectionOptions(connectionString), max: 10, connectionTimeoutMillis: 5000 }, { schema });
   const connect = factory.connect.bind(factory);
   factory.connect = async () => {
     const adapter = await connect();

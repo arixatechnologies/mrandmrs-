@@ -1,5 +1,7 @@
 import type { Client, Expense, StaffMember } from "./workspace-data";
+import { staffShares, validateStaffAllocation } from "./staff-allocation";
 import { requirePaymentClient } from "./payment-client";
+import { validateStaffTips } from "./staff-tips";
 import type { TransactionInput, Transaction } from "./transactions";
 import { expenseSettings, posSettings, type OperationalSetting } from "./operational-settings";
 import { indiaDate } from "./transactions";
@@ -15,13 +17,16 @@ export function validateExpensePolicy(expense: Pick<Expense, "date" | "category"
   if (!category || !category.types.includes(expense.type)) throw new Error("Choose a configured expense category and a type belonging to that category.");
 }
 export function validateCheckoutPolicy(input: TransactionInput, rows: OperationalSetting[], staff: StaffMember[], today = indiaDate(new Date().toISOString())) {
+  validateStaffTips(input.tips, input.staffTips);
+  if (input.staffTips?.some(tip => !staff.some(member => member.id === tip.staffId && member.active && member.name === tip.staffName))) throw new Error("Choose an active staff member for each personal tip.");
+  for(const line of input.lines){validateStaffAllocation(line);if(line.staffAllocations?.some(item=>!staff.some(member=>member.id===item.staffId&&member.active&&member.name===item.staffName)))throw new Error("Choose an active staff member for each work allocation.");}
   if (!rows.some(row => row.id === "pos")) return;
   const config = posSettings(rows);
   if (!config.methods.includes(input.method)) throw new Error("This payment method is disabled in Point of sale settings.");
   const day = input.saleDate || today;
   if (!config.allowPast && day < today) throw new Error("Invoices for past dates are disabled in Point of sale settings.");
   if (config.cashierEnabled && (!input.cashierId || !config.cashierIds.includes(input.cashierId) || !staff.some(member => member.id === input.cashierId && member.active && member.name === input.cashierName))) throw new Error("Select an enabled, active cashier before recording payment.");
-  if (!config.multipleStaff && new Set(input.lines.map(line => line.staffName || input.staff).filter(name => name && name !== "—")).size > 1) throw new Error("Multiple Staff is disabled. Assign the same staff member to all items, or enable Multiple Staff in Settings.");
+  if (!config.multipleStaff && new Set(input.lines.flatMap(line => staffShares(line,input.staff)).filter(item=>item.staffName!=="Unassigned").map(item=>item.staffId??staff.find(member=>member.name===item.staffName)?.id??item.staffName)).size > 1) throw new Error("Multiple Staff is disabled. Assign the same staff member to all items, or enable Multiple Staff in Settings.");
   if (config.gstRegistered === false && input.tax !== 0) throw new Error("GST is disabled for new checkouts. Refresh the cart tax before paying.");
   if (!config.roundOff && input.roundOff) throw new Error("Round-off is disabled for new invoices.");
   if (config.roundOff && input.total !== Math.round(input.total)) throw new Error("Round this invoice to the nearest whole rupee before recording payment.");

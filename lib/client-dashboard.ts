@@ -2,6 +2,7 @@ import { indiaDate, type Transaction } from "./transactions";
 import { phoneKey, type Client } from "./workspace-data";
 import { transactionRevenue } from "./workspace-selectors";
 import type { ChartDatum } from "./dashboard-charts";
+import { uiChartColors } from "./ui-colors";
 
 const money = (value: number) => Math.round((value + Number.EPSILON) * 100) / 100;
 const hasSale = (record: Transaction) => { const sale = transactionRevenue(record); return sale.gross > 0 || sale.creditReceipts === 0; };
@@ -10,7 +11,7 @@ export type ClientChartDatum = ChartDatum & { color: string };
 
 export function clientGenderCharts(clients: Client[], records: Transaction[]) {
   const profiles = new Map(clients.map(client => [phoneKey(client.phone), client]));
-  const revenue = ["Male", "Female", "Other", "No Data"].map((label, index) => ({ label, value: 0, color: ["#6b4cf3", "#1bb47c", "#3694ff", "#ec56a9"][index] }));
+  const revenue = ["Male", "Female", "Other", "No Data"].map((label, index) => ({ label, value: 0, color: uiChartColors[index] }));
   const customers = revenue.map(row => ({ ...row }));
   const seen = new Set<string>();
   for (const record of records.filter(hasSale)) {
@@ -46,8 +47,8 @@ export function clientMonthlyCharts(allRecords: Transaction[], records: Transact
     const key = phoneKey(record.customer.phone), date = indiaDate(record.createdAt);
     if (!first.has(key) || date < first.get(key)!) first.set(key, date);
   }
-  const revenue: ClientChartSeries[] = ["Total Revenue", "New Clients Revenue", "Existing Clients Revenue", "Walk-in Revenue"].map((label, index) => ({ label, color: ["#2196ff", "#00d79a", "#ffb324", "#ff4e79"][index], values: months.map(() => 0) }));
-  const segment: ClientChartSeries[] = ["Total customer", "New customer", "Active customer", "Churn customer", "Defected customer", "Lead / No Data"].map((label, index) => ({ label, color: ["#2196ff", "#00d79a", "#ffb324", "#ff4e79", "#8063d8", "#8b96a7"][index], values: months.map(() => 0) }));
+  const revenue: ClientChartSeries[] = ["Total Revenue", "New Clients Revenue", "Existing Clients Revenue", "Walk-in Revenue"].map((label, index) => ({ label, color: uiChartColors[index], values: months.map(() => 0) }));
+  const segment: ClientChartSeries[] = ["Total customer", "New customer", "Active customer", "Churn customer", "Defected customer", "Lead / No Data"].map((label, index) => ({ label, color: uiChartColors[index], values: months.map(() => 0) }));
   const seen = months.map(() => new Set<string>());
   for (const record of records.filter(hasSale)) {
     const date = indiaDate(record.createdAt), month = date.slice(0, 7), index = months.indexOf(month);
@@ -70,7 +71,7 @@ export function clientMonthlyCharts(allRecords: Transaction[], records: Transact
     values[index]++; sourceCounts.set(source, values);
   }
   const sources = [...sourceCounts].sort((a, b) => b[1].reduce((sum, value) => sum + value, 0) - a[1].reduce((sum, value) => sum + value, 0) || a[0].localeCompare(b[0]));
-  const source: ClientChartSeries[] = sources.slice(0, 5).map(([label, values], index) => ({ label, values, color: ["#1497ff", "#00c992", "#ffb324", "#8063d8", "#ec56a9"][index] }));
+  const source: ClientChartSeries[] = sources.slice(0, 5).map(([label, values], index) => ({ label, values, color: uiChartColors[index] }));
   if (sources.length > 5) source.push({ label: "Other sources", color: "#8b96a7", values: months.map((_, index) => sources.slice(5).reduce((sum, row) => sum + row[1][index], 0)) });
   return { months, revenue: revenue.map(row => ({ ...row, values: row.values.map(money) })), segment: segment.filter((row, index) => index < 5 || row.values.some(Boolean)), source };
 }
@@ -86,5 +87,5 @@ export function prepaidSalesMix(records: Transaction[]): ClientChartDatum[] {
     const credit = Math.min(paid, record.payments.filter(payment => payment.method === "Prepaid").reduce((sum, payment) => sum + payment.amount, 0));
     prepaid += money(gross * credit / record.total); paidSales += money(gross * paid / record.total);
   }
-  return [{ label: "Prepaid Redemption", value: money(prepaid), color: "#b44ade" }, { label: "Non-Prepaid Value", value: money(paidSales - prepaid), color: "#387dff" }];
+  return [{ label: "Prepaid Redemption", value: money(prepaid), color: uiChartColors[1] }, { label: "Non-Prepaid Value", value: money(paidSales - prepaid), color: uiChartColors[0] }];
 }

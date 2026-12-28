@@ -21,7 +21,7 @@ export type StaffMember = { id: number; name: string; mobile: string; email: str
 export type Expense = { id: number; date: string; category: string; type: string; reference: string; payment: string; amount: number;notes?:string };
 export const appointmentStatuses=["Booked","Confirmed","In Service","Completed","Cancelled","No show"] as const;
 export type AppointmentItem={id:string;serviceId?:number;name:string;duration:number;price?:number;packageId?:number;packageName?:string;resourceId?:string};
-export type Appointment = { id: number; date: string; staffId: string; time: string; client: string; clientId?: number; service: string; serviceId?: number; duration: number; status: typeof appointmentStatuses[number]; location?: string;items?:AppointmentItem[];notes?:string;price?:number;createdAt?:string;paymentStatus?:string };
+export type Appointment = { id: number; date: string; staffId: string; time: string; client: string; clientId?: number; service: string; serviceId?: number; duration: number; status: typeof appointmentStatuses[number]; location?: string;items?:AppointmentItem[];notes?:string;price?:number;createdAt?:string;paymentStatus?:string;bookingSource?:"online"|"salon" };
 export type Lead = { id: number; name: string; contact: string; email: string; source: string; status: string; followUp: string; owner: string;firstName?:string;lastName?:string;gender?:string;campaign?:string;address?:string;location?:string;pincode?:string;leadDate?:string;notes?:string;followUpDate?:string;followUpTime?:string };
 export type Automation = { id: string; days: number; channel: string; message: string; enabled: boolean; kind?: "Service Reminder" | "Greeting"; name?: string; serviceIds?: number[]; templateId?: number; templateName?: string; reminderCount?: number; greetingType?: "Birthday" | "Anniversary"; segment?: string; createdAt?: string; updatedAt?: string };
 export type StaffSetting = { id: number; kind: string; name: string; value: string; startTime?: string; endTime?: string; schedule?: StaffSchedule; timeOff?: StaffTimeOff; closedDates?: ClosedDates; commissionProfile?: CommissionProfile; timeOffType?: TimeOffType };
@@ -107,6 +107,7 @@ export function validateCollection(key:string,value:unknown) {
     if(key==="products"&&(record.volume!==undefined&&(!Number.isFinite(record.volume)||record.volume<=0)||record.volumeUnit!==undefined&&!["g","ml"].includes(record.volumeUnit)))throw new Error("Enter a positive product volume in g or ml.");
     if(key==="suppliers"&&record.createdAt!==undefined&&(typeof record.createdAt!=="string"||!Number.isFinite(new Date(record.createdAt).getTime())))throw new Error("Invalid supplier creation date.");
     if(key==="appointments"&&(!/^\d{4}-\d{2}-\d{2}$/.test(record.date)||!record.client||!record.service||!record.staffId))throw new Error("Enter complete appointment details.");
+    if(key==="appointments"&&record.bookingSource!==undefined&&!["online","salon"].includes(record.bookingSource))throw new Error("Choose a valid appointment booking source.");
     // Keep legacy free-text shift settings readable; validate new structured
     // records on both the browser write path and the PostgreSQL snapshot API.
     if(key==="staffSettings"&&record.kind==="Shift Timings"&&("startTime" in record||"endTime" in record))validateShiftTiming(record,value,record.id);

@@ -1,3 +1,4 @@
+import { allocateStaffAmount, staffShares } from "./staff-allocation";
 import type { Appointment, Client, InventoryItem, StaffMember } from "./workspace-data";
 import { phoneKey, roundMoney } from "./workspace-data";
 import { indiaDate, type Transaction } from "./transactions";
@@ -42,13 +43,15 @@ export function staffSalesReports(records:Transaction[], window:Window, selected
     const prepaidShares=allocate(prepaid,[...net.map((value,index)=>value+taxes[index]),record.charges,record.tips]);
     record.lines.forEach((line,index)=>{
       if(credit(line))return;
-      const name=line.staffName||(record.staff!=="—"?record.staff:"")||"Unassigned", memberId=line.staffId??staff.find(member=>member.name===name)?.id, id=memberId!==undefined?String(memberId):`name:${name}`;
-      if(selected!=="all"&&selected!==id&&selected!==`name:${name}`)return;
-      const rows=groups.get(kindFor(line))!;
-      const row=rows.get(id)??{id,name,customers:0,services:0,amount:0,discount:0,net:0,tax:0,prepaid:0,gross:0,average:0,seen:new Set<string>()};
-      const amount=roundMoney(Math.max(line.price,line.unitPrice??line.original??line.price)*line.quantity);
-      row.seen.add(record.customer?phoneKey(record.customer.phone):`walkin:${record.id}`);row.customers=row.seen.size;row.services+=line.quantity;
-      row.amount=roundMoney(row.amount+amount);row.discount=roundMoney(row.discount+amount-net[index]);row.net=roundMoney(row.net+net[index]);row.tax=roundMoney(row.tax+taxes[index]);row.prepaid=roundMoney(row.prepaid+prepaidShares[index]);row.gross=roundMoney(row.net+row.tax-row.prepaid);row.average=roundMoney(row.gross/row.customers);rows.set(id,row);
+      const shares=staffShares(line,record.staff),netAmounts=allocateStaffAmount(net[index],shares),discountAmounts=allocateStaffAmount(roundMoney(Math.max(line.price,line.unitPrice??line.original??line.price)*line.quantity-net[index]),shares),taxAmounts=allocateStaffAmount(taxes[index],shares),prepaidAmounts=allocateStaffAmount(prepaidShares[index],shares);
+      shares.forEach((share,staffIndex)=>{
+        const name=share.staffName,memberId=share.staffId??staff.find(member=>member.name===name)?.id,id=memberId!==undefined?String(memberId):`name:${name}`;
+        if(selected!=="all"&&selected!==id&&selected!==`name:${name}`)return;
+        const rows=groups.get(kindFor(line))!;
+        const row=rows.get(id)??{id,name,customers:0,services:0,amount:0,discount:0,net:0,tax:0,prepaid:0,gross:0,average:0,seen:new Set<string>()};
+        row.seen.add(record.customer?phoneKey(record.customer.phone):`walkin:${record.id}`);row.customers=row.seen.size;row.services+=line.quantity;
+        row.amount=roundMoney(row.amount+netAmounts[staffIndex]+discountAmounts[staffIndex]);row.discount=roundMoney(row.discount+discountAmounts[staffIndex]);row.net=roundMoney(row.net+netAmounts[staffIndex]);row.tax=roundMoney(row.tax+taxAmounts[staffIndex]);row.prepaid=roundMoney(row.prepaid+prepaidAmounts[staffIndex]);row.gross=roundMoney(row.net+row.tax-row.prepaid);row.average=roundMoney(row.gross/row.customers);rows.set(id,row);
+      });
     });
   }
   return staffReportKinds.map(kind=>({kind,rows:[...groups.get(kind)!.values()].map(({seen,...row})=>{void seen;return row;}).sort((a,b)=>a.name.localeCompare(b.name))}));

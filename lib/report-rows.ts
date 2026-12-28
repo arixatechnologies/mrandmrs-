@@ -31,8 +31,8 @@ export function operationalReportRows(section: string, records: Transaction[], c
   };
   if (section === "Attendance") return {
     headings: ["Date", "Reference", "Staff", "Staff ID", "Check in", "Check out", "Minutes worked", "Notes"],
-    rows: selected.map(entry => [entry.date, entry.reference, staff.find(member => String(member.id) === entry.staffId)?.name ?? "Archived staff", entry.staffId, entry.checkIn!, entry.checkOut!, attendanceMinutes(entry), entry.notes]),
-    hint: "Imported same-day attendance, separate from planned staff schedules. Biometric tracking is not connected. Gender applies only to client-related reports.",
+    rows: selected.map(entry => [entry.date, entry.reference, staff.find(member => String(member.id) === entry.staffId)?.name ?? "Archived staff", entry.staffId, entry.checkIn ?? "", entry.checkOut ?? "", attendanceMinutes(entry), entry.notes]),
+    hint: "Manual and imported same-day attendance, separate from planned staff schedules. Open entries count hours after check-out. Biometric tracking is not connected.",
   };
   if (section === "Reward Points") return {
     headings: ["Date", "Reference", "Client", "Mobile", "Points", "Notes"],

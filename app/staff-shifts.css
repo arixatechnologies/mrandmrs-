@@ -1,18 +1,22 @@
 .staff-shift-timings { min-width:0; padding:40px 36px; }
-.shift-timings-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:0 22px 12px; margin-bottom:16px; border-bottom:1px solid #d4d7dd; }
+.shift-timings-toolbar { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:16px; padding:0 22px 12px; margin-bottom:16px; border-bottom:1px solid #DDD8CF; }
 .shift-timings-toolbar p { margin:0; font-size:16px; }
 .shift-timings-toolbar .ops-primary { min-height:50px; border-radius:9px; padding:12px 22px; font-size:16px; }
 .shift-timings-scroll { @apply max-w-full overflow-x-auto; }
-.shift-timings-table { width:100%; min-width:800px; table-layout:fixed; border:1px solid #d4d7dd; border-collapse:collapse; font-size:14px; text-align:center; }
-.shift-timings-table :is(th,td) { border-bottom:1px solid #d4d7dd; padding:12px 0; }
-.shift-timings-table th { height:40px; background:#f7f7fa; color:#101e32; font-size:14px; font-weight:500; white-space:nowrap; }
+.shift-timings-table { width:100%; min-width:800px; table-layout:fixed; border:1px solid #DDD8CF; border-collapse:collapse; font-size:14px; text-align:center; }
+.shift-timings-table :is(th,td) { border-bottom:1px solid #DDD8CF; padding:12px 0; }
+.shift-timings-table th { height:40px; background:#FAF7F1; color:#1B274A; font-size:14px; font-weight:500; white-space:nowrap; }
 .shift-timings-table td { height:68px; font-size:16px; }
-.shift-timings-table :is(th,td):nth-child(3) { text-align:left; }
-.shift-timings-table :is(th,td):nth-child(3)>span { display:inline-block; width:33.333333%; text-align:center; }
 .shift-timings-table td small { @apply mt-1 block text-xs text-muted; }
-.shift-timings-table td .shift-name-edit { max-width:100%; padding:4px 10px; border:0; background:transparent; color:#101e32; font-size:16px; font-weight:400; }
-.shift-name-edit:hover { color:#6851ff; text-decoration:underline; }
-.shift-name-edit:focus-visible { outline:2px solid #6851ff; outline-offset:3px; }
+.shift-timings-table td .shift-name-edit { max-width:100%; padding:4px 10px; border:0; background:transparent; color:#1B274A; font-size:16px; font-weight:400; }
+.shift-name-edit:hover { color:#1B274A; text-decoration:underline; }
+.shift-name-edit:focus-visible { outline:2px solid #1B274A; outline-offset:3px; }
+.shift-row-actions { display:flex; justify-content:center; align-items:center; gap:8px; }
+.shift-row-actions button { display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:36px; padding:6px 12px; border:1px solid #d9cbbc; border-radius:6px; background:#fff; color:#1b274a; font-size:13px; font-weight:600; }
+.shift-row-actions button:hover { background:#f8f3eb; border-color:#bda98f; }
+.shift-row-actions .shift-row-delete { color:#ad302c; border-color:#e6c4bd; }
+.shift-row-actions .shift-row-delete:hover { background:#fff3f1; }
+.shift-row-actions button:focus-visible { outline:2px solid #b65a08; outline-offset:2px; }
 .shift-timings-table .shift-timings-empty { @apply py-10 text-center text-muted; }
 .shift-timings-empty svg { @apply mx-auto; }
 .shift-timing-overlay { @apply fixed inset-0 z-150 flex items-center justify-center bg-black/40 p-4; }

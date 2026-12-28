@@ -1,18 +1,19 @@
 /* Reference compact rail: white line icons, green current item, no clipped text. */
 .sidebar:not(.collapsed) :is(.nav-link,.checkout-toggle) { @apply text-[15px]; }
 .sidebar:not(.collapsed) .checkout-subnav-link { @apply text-sm; }
+@media (min-width: 951px) { .sidebar .checkout-subnav { display: none; } }
 .sidebar:not(.collapsed) .brand { display:grid; grid-template-columns:28px minmax(0,1fr) 20px; gap:9px; min-height:52px; height:auto; flex-shrink:0; padding:0 4px; }
 .sidebar .brand .brand-mark { width:28px; height:30px; font-size:17px; }
 .sidebar .brand .brand-copy { min-width:0; gap:5px; }
 .sidebar .brand .brand-copy b { font-size:15px; line-height:1.2; font-weight:650; letter-spacing:-.2px; white-space:nowrap; }
-.sidebar .brand .brand-copy small { margin:0; font-size:9px; line-height:1.3; letter-spacing:.35px; white-space:nowrap; color:#b9b5c9; }
+.sidebar .brand .brand-copy small { margin:0; font-size:9px; line-height:1.3; letter-spacing:.35px; white-space:nowrap; color:#D7BC91; }
 .sidebar .brand>button { display:grid; place-items:center; width:20px; min-width:0; margin:0; padding:0; }
 .sidebar .nav-link>svg { @apply size-4.5 shrink-0; }
 .sidebar .checkout-toggle>svg:first-child { @apply size-4.5 shrink-0; }
 .sidebar-expand-toggle { @apply mr-auto flex size-9 shrink-0 items-center justify-center rounded-md border border-line bg-white text-ink; }
 .sidebar.collapsed {
   @apply w-18 min-w-18 shrink-0 overflow-hidden px-3 py-1.5;
-  background:#101a29;
+  background:#1B274A;
   /* All 15 icons fit even on shorter laptop screens; retain room for the
      connection banner without clipping the last navigation item. */
   --compact-rail-step:min(46px,calc((100dvh - 64px) / 15));
@@ -32,7 +33,7 @@
   height:min(24px,calc(var(--compact-rail-step) - var(--compact-rail-gap) - 4px));
   stroke-width:1.9;
 }
-.sidebar.collapsed :is(.nav-link,.checkout-toggle):hover { background:#243247; }
+.sidebar.collapsed :is(.nav-link,.checkout-toggle):hover { background:#1B274A; }
 .sidebar.collapsed :is(.nav-link,.checkout-toggle).active { @apply bg-success text-white; }
 .sidebar :is(a,button):focus-visible { @apply outline-2 outline-offset-2 outline-success; }
 .compact-sidebar-tooltip { @apply pointer-events-none fixed z-250 flex min-h-9 items-center whitespace-nowrap rounded-md border border-slate-600 bg-slate-900 px-3 py-2 text-sm font-medium text-white shadow-lg; }

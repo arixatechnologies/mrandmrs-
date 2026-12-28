@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronDown, X } from "lucide-react";
+import { ChevronDown, Pencil, Trash2, X } from "lucide-react";
 import { useWorkspaceData } from "@/lib/workspace-store";
 import { nextId, type StaffSetting } from "@/lib/workspace-data";
 import { formatShiftTime, validateShiftTiming, type ShiftTimingValues } from "@/lib/staff-shifts";
@@ -20,10 +20,16 @@ export function StaffShiftTimings({ editor, onEdit }: { editor: ShiftEditor; onE
     if (!setRecords(current => existing ? current.map(entry => entry.id === existing.id ? record : entry) : [...current, record])) throw new Error("Could not save the shift. Your entries are still available; please try again.");
     onEdit(null); setNotice(existing ? "Shift timing updated." : "Shift timing saved.");
   }
+  function remove(shift: StaffSetting) {
+    if (!window.confirm(`Delete the shift “${shift.name}”? Existing saved schedules will be retained.`)) return;
+    if (setRecords(current => current.filter(record => !(record.id === shift.id && record.kind === "Shift Timings")))) {
+      onEdit(null); setNotice("Shift timing deleted.");
+    }
+  }
   return <section className="staff-shift-timings" aria-label="Shift timings">
     <div className="shift-timings-toolbar"><p>Create shift timings for your business</p><button type="button" className="ops-primary" onClick={() => onEdit("new")}>Add Shift</button></div>
-    <div className="shift-timings-scroll" role="region" aria-label="Shift timings table" tabIndex={0}><table className="shift-timings-table"><colgroup><col style={{width:"20%"}}/><col style={{width:"20%"}}/><col style={{width:"60%"}}/></colgroup><thead><tr><th scope="col">SHIFT NAME</th><th scope="col">START TIME</th><th scope="col"><span>END TIME</span></th></tr></thead><tbody>{shifts.length ? shifts.map(shift => <tr key={shift.id}><td><button className="shift-name-edit" type="button" aria-label={`Edit shift ${shift.name}`} onClick={() => onEdit(shift)}>{shift.name}</button>{!shift.startTime && <small>{shift.value} · Edit to set start and end times</small>}</td><td>{formatShiftTime(shift.startTime)}</td><td><span>{formatShiftTime(shift.endTime)}</span></td></tr>) : <tr><td colSpan={3} className="shift-timings-empty"><p>No shift timings added yet.</p></td></tr>}</tbody></table></div>
-    {editor && <ShiftTimingDialog key={editor === "new" ? "new" : editor.id} shift={editor === "new" ? null : editor} onClose={() => onEdit(null)} onSave={save} onDelete={editor==="new"?undefined:()=>{if(window.confirm(`Delete the shift “${editor.name}”? Existing saved schedules will be retained.`)&&setRecords(current=>current.filter(record=>record.id!==editor.id))){onEdit(null);setNotice("Shift timing deleted.");}}} />}
+    <div className="shift-timings-scroll" role="region" aria-label="Shift timings table" tabIndex={0}><table className="shift-timings-table"><colgroup><col style={{width:"30%"}}/><col style={{width:"20%"}}/><col style={{width:"20%"}}/><col style={{width:"30%"}}/></colgroup><thead><tr><th scope="col">SHIFT NAME</th><th scope="col">START TIME</th><th scope="col">END TIME</th><th scope="col">ACTION</th></tr></thead><tbody>{shifts.length ? shifts.map(shift => <tr key={shift.id}><td>{shift.name}{!shift.startTime && <small>{shift.value} · Edit to set start and end times</small>}</td><td>{formatShiftTime(shift.startTime)}</td><td>{formatShiftTime(shift.endTime)}</td><td><div className="shift-row-actions"><button type="button" aria-label={`Edit shift ${shift.name}`} onClick={() => onEdit(shift)}><Pencil size={16} aria-hidden="true"/> Edit</button><button type="button" className="shift-row-delete" aria-label={`Delete shift ${shift.name}`} onClick={() => remove(shift)}><Trash2 size={16} aria-hidden="true"/> Delete</button></div></td></tr>) : <tr><td colSpan={4} className="shift-timings-empty"><p>No shift timings added yet.</p></td></tr>}</tbody></table></div>
+    {editor && <ShiftTimingDialog key={editor === "new" ? "new" : editor.id} shift={editor === "new" ? null : editor} onClose={() => onEdit(null)} onSave={save} onDelete={editor === "new" ? undefined : () => remove(editor)} />}
     {notice && <div className="sale-toast" role="status">{notice}<button type="button" aria-label="Dismiss shift message" onClick={() => setNotice("")}>×</button></div>}
   </section>;
 }

@@ -66,7 +66,7 @@ try {
   }
   if(process.argv.includes("--operational-settings")) data["arixa-data:products"][0]={...data["arixa-data:products"][0],price:100.4,taxRate:18};
   data["arixa-data:staff"] = [{ id: 1, name: "QA Staff", mobile: "", email: "", active: true }];
-  if(process.argv.includes("--reference-settings")) data["arixa-data:staff"].push({id:2,name:"QA Second",mobile:"",email:"",active:true});
+  if(process.argv.includes("--reference-settings")||process.argv.includes("--staff-allocation")) data["arixa-data:staff"].push({id:2,name:"QA Second",mobile:"",email:"",active:true});
   if(process.argv.includes("--staff-layout")) {
     const names=["Chandu","Kasib","Mari","Naheem","Yamini"],week=scheduleMonday(indiaDate(new Date().toISOString()));
     data["arixa-data:staff"]=names.map((name,index)=>({id:index+1,name,mobile:"",email:"",active:true}));
@@ -95,13 +95,21 @@ try {
   if(process.argv.includes("--settings")) {
     data["arixa-data:staff"].push({ id: 2, name: "QA Access Requested", mobile: "9876543211", email: "qa-staff@example.invalid", active: false, loginAccessRequested: true });
   }
-  if(process.argv.includes("--cart")||process.argv.includes("--layout")||process.argv.includes("--checkout-refinements")) {
+  if(process.argv.includes("--cart")||process.argv.includes("--layout")||process.argv.includes("--checkout-refinements")||process.argv.includes("--staff-allocation")) {
     data["arixa-data:products"]=referenceProducts.map((product,index)=>({...product,id:1000+index}));
     data["arixa-data:packages"]=referencePackages.map((plan,index)=>({...plan,id:1000+index}));
     data["arixa-data:services"]=mergeReferenceServices([]).services;
   }
   const sale = { idempotencyKey: prefix + "-invoice", route: "/catalogue/products", checkoutType: "product", customer: { name: "QA Client", phone: "9876543210" }, lines: [{ id: "product-1", name: "QA Product", category: "Product", duration: "", price: 100, original: 100, quantity: 2 }], discount: 0, tips: 0, charges: 0, subtotal: 200, tax: 0, total: 200, note: "QA only", method: "Cash" as const, paid: 200, staff: "QA Staff" };
   data["arixa-checkout-transactions"] = [createTransaction(sale, 1)];
+  if(process.argv.includes("--staff-revenue")) {
+    const people=["Naheem","Mustufa","Kasib","Yasoda","Chandu"],values=[2140,2086,1992,499,419],day=indiaDate(new Date().toISOString());
+    for(const [index,name] of people.entries()){
+      const id=index+2,value=values[index];data["arixa-data:staff"].push({id,name,mobile:"",email:"",active:true});
+      data["arixa-checkout-transactions"].push(createTransaction({...sale,idempotencyKey:prefix+"-staff-chart-"+id,lines:[{id:"service-1",name:"QA Service",category:"Services",duration:"30 mins",price:value,original:value,quantity:1,staffId:id,staffName:name}],subtotal:value,total:value,paid:value,staff:name},index+2));
+    }
+    data["arixa-checkout-transactions"].push(createTransaction({...sale,idempotencyKey:prefix+"-staff-chart-older",lines:[{...sale.lines[0],quantity:1,price:9999,original:9999}],subtotal:9999,total:9999,paid:9999},7,new Date(shiftDate(day,-1)+"T12:00:00+05:30")));
+  }
   if(process.argv.includes('--client-profile')) {
     const day=indiaDate(new Date().toISOString());
     Object.assign(data['arixa-data:clients'][0],{createdAt:'2025-02-03',gender:'Male',email:'profile@example.invalid',notes:'QA allergy note',appointmentWhatsAppNotification:true,marketingNotification:false});
@@ -244,7 +252,8 @@ try {
     validateSnapshot(finalSnapshot.data);
     const finalBusiness=await prisma.business.findUniqueOrThrow({where:{id:first.id}});
     assert.equal(finalBusiness.name,(finalSnapshot.data as Record<string,{id:string;name:string}[]>)["arixa-business-profiles"].find(profile=>profile.id==="aniq-studio-vizag")!.name,"Business identity in PostgreSQL follows the saved profile");
-    assert.ok(finalSnapshot.revision >= (process.argv.includes("--ui")||headerOnly||process.argv.includes("--layout")||process.argv.includes("--tax")||process.argv.includes("--settings")||process.argv.includes("--clients")||process.argv.includes("--reports")||process.argv.includes("--client-reports")||process.argv.includes("--sales-reports")?1:2), "Browser interactions were persisted to PostgreSQL");
+    if(process.argv.includes("--staff-revenue"))assert.equal(finalSnapshot.revision,1,"Read-only chart interactions must not save or change the workspace");
+    else assert.ok(finalSnapshot.revision >= (process.argv.includes("--ui")||headerOnly||process.argv.includes("--layout")||process.argv.includes("--tax")||process.argv.includes("--settings")||process.argv.includes("--clients")||process.argv.includes("--reports")||process.argv.includes("--client-reports")||process.argv.includes("--sales-reports")?1:2), "Browser interactions were persisted to PostgreSQL");
     const secondSession = await (await request("/api/workspace", otherCookie)).json();
     assert.equal(secondSession.revision, finalSnapshot.revision, "Another session reads the browser's saved revision");
     assert.deepEqual(secondSession.data, finalSnapshot.data, "A separate session reads the browser-created data from PostgreSQL");

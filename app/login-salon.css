@@ -1,0 +1,28 @@
+/* Keep the original compact login form; only the brand panel and finish change. */
+@media screen {
+  .auth-page.auth-salon-page { padding:24px; background:radial-gradient(ellipse at 10% 10%,#FFF9F3 0%,transparent 60%),#FCF6F0; color:#141E42; }
+  .auth-salon-page .auth-shell { grid-template-columns:260px minmax(0,1fr); width:min(900px,100%); min-height:600px; border:1px solid #DAD4CE; border-radius:20px; background:#FFF; box-shadow:0 14px 60px #1B274A07; }
+  .auth-salon-page .auth-salon-brand { padding:0; background:linear-gradient(130deg,#162447,#101B37); min-height:100%; }
+  .auth-salon-brand-copy { position:relative; z-index:2; padding:44px 18px 0; mix-blend-mode:screen; }
+  .auth-salon-logo { position:relative; width:100%; height:114px; margin:auto; overflow:hidden; }
+  .auth-salon-logo img { display:block; width:100%; height:100%; object-fit:contain; mix-blend-mode:screen; }
+  .auth-salon-brand-copy p { margin:12px 0 0; font-size:14px; line-height:1.5; color:#FFF; font-weight:400; }
+  .auth-salon-photo { position:absolute; inset:34% 0 0; z-index:0; overflow:hidden; }
+  .auth-salon-photo img { object-fit:cover; object-position:35% center; }
+  .auth-salon-photo::after { content:""; position:absolute; inset:0; background:linear-gradient(180deg,#111E3D 0%,#111E3D66 9%,transparent 24%); }
+  .auth-page.auth-salon-page .auth-link { color:#A84400; }
+  .auth-salon-page .auth-heading>h1 { color:#141E42; }
+  @media(max-width:948px) and (min-width:701px) {
+    .auth-salon-page .auth-shell { grid-template-columns:28.9% minmax(0,1fr); }
+    .auth-salon-brand-copy { padding-left:16px; padding-right:16px; }
+  }
+  @media(max-width:700px) {
+    .auth-page.auth-salon-page { padding:12px; }
+    .auth-salon-page .auth-shell { display:block; min-height:0; border-radius:18px; }
+    .auth-salon-page .auth-salon-brand { min-height:0; padding:0; }
+    .auth-salon-brand-copy { padding:20px 24px 18px; }
+    .auth-salon-logo { width:min(220px,100%); height:84px; }
+    .auth-salon-brand-copy p { margin:10px 0 0; font-size:12px; }
+    .auth-salon-photo { display:none; }
+  }
+}

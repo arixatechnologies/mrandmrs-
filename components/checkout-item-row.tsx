@@ -1,6 +1,9 @@
 "use client";
 
-import { Pencil, Plus, X } from "lucide-react";
+import { Pencil, X } from "lucide-react";
+import { CheckoutStaffPicker } from "./checkout-staff-picker";
+import { staffShares, type StaffAssignment } from "@/lib/staff-allocation";
+import type { StaffMember } from "@/lib/workspace-data";
 import { editCartItem } from "@/lib/cart-items";
 import { formatINR } from "@/lib/money";
 import { invoiceDiscountLabel, type InvoiceDiscount } from "@/lib/invoice-discount";
@@ -10,24 +13,31 @@ type Props = {
   price: number;
   discount?: InvoiceDiscount;
   quantity: number;
-  staffName?: string;
+  assignment: StaffAssignment;
+  staff: StaffMember[];
+  multipleStaff: boolean;
   available?: number;
   quantityLocked?: boolean;
   className?: string;
   formatPrice?: (value: number) => string;
   onQuantityChange: (quantity: number) => void;
-  onStaff: () => void;
+  onStaffChange: (assignment:StaffAssignment,allServices:boolean) => void;
   onEdit: () => void;
   onRemove: () => void;
 };
 
 /** The same selected-item controls for every checkout, including Quick Sale. */
-export function CheckoutItemRow({name,price,discount,quantity,staffName,available=Infinity,quantityLocked=false,className="",formatPrice=formatINR,onQuantityChange,onStaff,onEdit,onRemove}: Props) {
+export function CheckoutItemRow({name,price,discount,quantity,assignment,staff,multipleStaff,available=Infinity,quantityLocked=false,className="",formatPrice=formatINR,onQuantityChange,onStaffChange,onEdit,onRemove}: Props) {
+  const assignedStaff=staffShares(assignment).filter(item=>item.staffId!==undefined);
   return <article className={`checkout-item-row ${className}`}>
     <div className="checkout-item-description">
-      <span className="checkout-item-name" title={name}>{name}</span>
-      <button type="button" className="checkout-item-staff" aria-label={`Assign staff to ${name}`} title={staffName??"Assign staff"} onClick={onStaff}><Plus size={13}/><span>{staffName??"Staff"}</span></button>
-      <span className="checkout-item-unit-price">{formatPrice(price)}</span>{discount&&<small className="checkout-item-discount">Discount: {invoiceDiscountLabel(discount.value,discount,formatPrice)}</small>}
+      <div className="checkout-item-mainline">
+        <span className="checkout-item-name" title={name}>{name}</span>
+        <CheckoutStaffPicker name={name} assignment={assignment} staff={staff} multiple={multipleStaff} onChange={onStaffChange}/>
+        <span className="checkout-item-unit-price">{formatPrice(price)}</span>
+      </div>
+      {assignedStaff.length>0&&<div className="checkout-item-staff-chips" aria-label={`Assigned staff for ${name}`}>{assignedStaff.map(item=><span key={item.staffId} className="checkout-item-staff-chip">{item.staffName}<b>{item.percentage}%</b></span>)}</div>}
+      {discount&&<small className="checkout-item-discount">Discount: {invoiceDiscountLabel(discount.value,discount,formatPrice)}</small>}
     </div>
     <div className="checkout-item-controls">
       <input key={quantity} className="checkout-item-quantity" aria-label={`Quantity for ${name}`} title={quantityLocked?"Edit this item using the pencil":undefined} type="number" inputMode="numeric" min="1" max={Number.isFinite(available)?available:undefined} step="1" defaultValue={quantity} readOnly={quantityLocked} onChange={event=>event.currentTarget.setCustomValidity("")} onKeyDown={event=>{if(event.key==="Enter"){event.preventDefault();event.currentTarget.blur();}if(event.key==="Escape"){event.currentTarget.value=String(quantity);event.currentTarget.setCustomValidity("");event.currentTarget.blur();}}} onBlur={event=>{

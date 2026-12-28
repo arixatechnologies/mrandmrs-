@@ -1,11 +1,10 @@
 "use client";
 
-        <Panel title="Staff commission"><p className="commission-empty m-0">Commission calculation is not connected.<Link className="text-brand underline" href="/staff">Manage commission settings</Link></p></Panel>
 import Link from "next/link";
 import { useState, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ClipboardList, Download, ReceiptText, Users } from "lucide-react";
-import { HorizontalBarChart } from "@/components/dashboard-charts";
+import { StaffRevenueChart } from "./staff-revenue-chart";
 import { ClientDashboardAnalytics } from "./client-dashboard-analytics";
 import { DashboardAnalytics } from "./dashboard-analytics";
 import { useTransactionLoadError, useTransactions } from "@/lib/transaction-store";
@@ -25,8 +24,8 @@ import { FormattedDateInput } from "./formatted-date-input";
 import { posSettings, revenueKinds, revenueLabels } from "@/lib/operational-settings";
 import { staffPerformance } from "@/lib/staff-performance";
 
-function Panel({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
-  return <section className="dashboard-panel flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-sm">
+function Panel({ title, children, action, className="" }: { title: string; children: ReactNode; action?: ReactNode; className?:string }) {
+  return <section className={`dashboard-panel flex min-w-0 flex-col rounded-xl border border-line bg-white shadow-sm ${className}`}>
     <header className="flex min-h-14 flex-wrap items-center justify-between gap-3 border-b border-line px-5 py-3"><h2 className="m-0 text-base font-semibold">{title}</h2>{action}</header>{children}
   </section>;
 }
@@ -80,7 +79,8 @@ export function DashboardView() {
         <div className="dashboard-metrics" aria-label="Sales summary">{metricRows.map(([label, value], index) => <section className={`dashboard-metric ${["blue", "violet", "teal", "orange", "mint", "cyan"][index]}`} key={label}><span className="metric-symbol" aria-hidden="true"><ReceiptText size={18} /></span><div><p>{label}</p><strong className="tabular-nums">{value}</strong></div></section>)}</div>
         <DashboardAnalytics allRecords={allRecords} records={records} appointments={appointments} anchor={chartDate} windowRange={windowRange}/>
       </> : tab === "Staff" ? <>
-        <Panel title="Top performers"><p className="m-0 px-5 pt-4 text-sm text-muted">Top 5 staff by revenue this period</p><HorizontalBarChart title="Staff revenue" data={[...staffRecords].sort((a, b) => b.revenue - a.revenue).slice(0, 5).map(record => ({ label: record.name, value: record.revenue }))} currency /></Panel>
+        <Panel title="Top performers" className="staff-top-performers"><p className="staff-revenue-subtitle">Top 5 staff by revenue this period</p><StaffRevenueChart key={`${range}-${anchor}-${end}`} data={staffRecords.map(record => ({ label: record.name, value: record.revenue }))} /></Panel>
+        <Panel title="Staff commission"><p className="commission-empty m-0">Commission calculation is not connected. <Link className="text-brand underline" href="/staff">Manage commission settings</Link></p></Panel>
         <Panel title="Staff Performance Summary Report" action={<DataOptions label="staff performance" filename="staff-performance.csv" rows={staffExportRows} importHref="/staff"/>}><div className="staff-table-wrap"><table className="staff-report-table"><thead><tr>{["Staff", "Clients served", "Invoices", "Services", "Total revenue", "Staff tips", "Avg ticket"].map(label => <th key={label}>{label}</th>)}</tr></thead><tbody>{staffRecords.map(record => <tr key={record.name}><td><Link href="/staff">{record.name}</Link></td><td>{record.clients}</td><td>{record.invoices}</td><td>{record.services}</td><td>{formatINR(record.revenue)}</td><td>{formatINR(record.tips)}</td><td>{formatINR(record.avg)}</td></tr>)}{!staffRecords.length && <tr><td colSpan={7}>No staff records yet.</td></tr>}</tbody></table></div></Panel>
         <Panel title="Staff Performance Revenue Breakdown"><p className="m-0 px-5 pt-4 text-sm text-muted">After invoice discounts, before tax, tips and charges. Excluded categories show —. <Link href="/settings/point-of-sale">Manage included sales</Link></p><div className="staff-table-wrap"><table className="staff-report-table staff-performance-breakdown"><thead><tr><th>Staff</th>{revenueKinds.map(kind=><th key={kind}>{revenueLabels[kind]}</th>)}<th>Total Performance Revenue</th></tr></thead><tbody>{performance.map(row=><tr key={row.name}><td>{row.name}</td>{revenueKinds.map(kind=><td key={kind}>{posSettings(configuration).revenue[kind]?formatINR(row.categories[kind]):"—"}</td>)}<td>{formatINR(row.revenue)}</td></tr>)}{!performance.length&&<tr><td colSpan={10}>No staff sales recorded.</td></tr>}</tbody></table></div></Panel>
       </> : <>

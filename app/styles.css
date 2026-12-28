@@ -52,11 +52,11 @@
 
 @theme {
   --font-sans: "Segoe UI", Arial, sans-serif;
-  --color-brand: #6851ff;
-  --color-ink: #172b46;
-  --color-muted: #65748a;
-  --color-line: #dfe3e9;
-  --color-surface: #f7f8fc;
+  --color-brand: #1B274A;
+  --color-ink: #1B274A;
+  --color-muted: #626B7C;
+  --color-line: #DDD8CF;
+  --color-surface: #FAF7F1;
   --color-success: #12845a;
 }
 
@@ -68,12 +68,12 @@
     box-shadow:none;
     --tw-ring-color:transparent;
     border-color:var(--line);
-    background-color:#f5f2ff;
+    background-color:#FCF0DF;
   }
   :is(dialog,[role=dialog],[role=alertdialog]) :is(.formatted-date-input,.wa-date-input,.entry-prefixed,.prepaid-amount,.denomination-currency-input,.client-search,.wa-search):focus-within {
     outline:none;
     box-shadow:none;
     border-color:var(--line);
-    background-color:#f5f2ff;
+    background-color:#FCF0DF;
   }
 }

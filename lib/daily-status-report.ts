@@ -1,3 +1,4 @@
+import { allocateStaffAmount, staffShares } from "./staff-allocation";
 import { indiaDate, shiftDate, transactionWindow, type Transaction } from "./transactions";
 import { netItemSales } from "./dashboard-charts";
 import { phoneKey, roundMoney, type StaffMember } from "./workspace-data";
@@ -31,12 +32,12 @@ export function dailyStatusReport(allRecords: Transaction[], date: string, staff
     const rows = new Map<string, { name: string; service: number; retail: number; custom: number; invoices: Transaction[] }>();
     for (const member of staff) rows.set(member.name, { name: member.name, service: 0, retail: 0, custom: 0, invoices: [] });
     for (const record of records) for (const line of record.lines.filter(line => !creditLine(line))) {
-      const name = line.staffName || (record.staff !== "—" ? record.staff : "") || "Unassigned";
-      const row = rows.get(name) ?? { name, service: 0, retail: 0, custom: 0, invoices: [] };
-      const kind = line.id.startsWith("product-") || line.category === "Product" ? "retail" : line.id.startsWith("custom-") ? "custom" : "service";
-      row[kind] += line.price * line.quantity * (record.subtotal ? 1 - record.discount / record.subtotal : 1);
-      if (!row.invoices.some(invoice => invoice.id === record.id)) row.invoices.push(record);
-      rows.set(name, row);
+      const shares=staffShares(line,record.staff),amounts=allocateStaffAmount(line.price*line.quantity*(record.subtotal?1-record.discount/record.subtotal:1),shares);
+      const kind=line.id.startsWith("product-")||line.category==="Product"?"retail":line.id.startsWith("custom-")?"custom":"service";
+      shares.forEach((share,index)=>{
+        const name=share.staffName,row=rows.get(name)??{name,service:0,retail:0,custom:0,invoices:[]};
+        row[kind]+=amounts[index];if(!row.invoices.some(invoice=>invoice.id===record.id))row.invoices.push(record);rows.set(name,row);
+      });
     }
     return [...rows.values()].map(row => ({ ...row, service: roundMoney(row.service), retail: roundMoney(row.retail), custom: roundMoney(row.custom), total: roundMoney(row.service + row.retail + row.custom), customers: customers(row.invoices, from) })).sort((a, b) => b.total - a.total || a.name.localeCompare(b.name));
   };
