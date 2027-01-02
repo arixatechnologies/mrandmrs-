@@ -62,6 +62,18 @@ Paid-bill previews show delivery failures and a **Send bill manually on WhatsApp
 
 `npm run test:whatsapp-alerts` runs warning/manual-link unit tests and disposable-tenant API/health tests with all Meta responses simulated. `npm run test:invoice-preview` also exercises actual React warnings, recovery, manual sharing without API configuration, invalid recipients and opt-out handling in the browser. Neither command sends real messages.
 
+## Hosted database deployment
+
+For hosted Supabase connections, `next.config.ts` explicitly includes the public `prisma/supabase-ca.crt` in every server-function trace. The adapter reads this file at runtime; keeping it only in Git does not guarantee that a Vercel function will receive it. Do not work around a missing certificate by disabling TLS verification. After `npm run build`, run `npm run test:production-assets` to check the login/API traces, retained invoice assets, exclusion of `.env` files, and certificate loading from a simulated packaged working directory. When changing the deployment domain, set `NEXTAUTH_URL` separately for production (the public origin, without `/login`); local development should keep its localhost value.
+
+## Public privacy policy
+
+`/privacy-policy` is an anonymous, statically rendered page outside the authenticated workspace. It describes the application's customer records, separate WhatsApp receipt/marketing permissions, provider sharing, browser storage, private invoice links and manual privacy/deletion requests. It reads only existing public salon contact information, never customer records or environment credentials. Login links to it. This adds no registration, deletion API or automatic consent.
+
+Before publishing, the salon owner must review the policy against actual practices, retention obligations and its public contacts: the existing profile email `aniqstudiovizag@gmail.com`, confirmed business number `+91 96427 71100`, and profile address. Keep these accurate when rebranding; this page is not a guarantee of legal compliance or Meta approval. Request handling is an operational responsibility, not an automatic erasure service. Terms of service remain unconfigured.
+
+After deploying, use `https://mrandmrs.vercel.app/privacy-policy` for Meta's Privacy Policy URL. Its `#data-deletion` section provides manual deletion-request instructions if an instructions URL is needed. Verify both open without login. Do not use the private dashboard URL or point Meta at an undeployed page. Run `npm run build` then `npm run test:privacy-policy` for production HTTP and mobile/desktop browser checks with JavaScript disabled, no database and no messaging.
+
 ## Request reliability checks
 
 With the local app running, `npm run test:reliability` reproduces business/session deletion between authentication and the next query, a real Prisma transaction-start timeout, four waves of concurrent revisioned saves/reads, and requests during QA-tenant cleanup. Only exact UUID-labelled QA records are created/deleted; the script refuses remote databases/origins. `node --env-file=.env --import tsx scripts/verify-local-database.ts --ui --busy-retry` separately simulates two HTTP 503 responses in a private browser profile and checks unsynced-data retention, deliberate Retry sync, exactly-once save and reload recovery. No production fault-injection endpoint is added.

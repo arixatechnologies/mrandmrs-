@@ -3,6 +3,7 @@
 import { useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { ArrowLeft, Eye, EyeOff, LogIn, Mail, Smartphone, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import aniqLogo from "@/public/aniq-logo.png";
 
 const subscribeReady = () => () => {};
@@ -174,8 +175,9 @@ export default function Login() {
           <p className="auth-availability">Self-service registration is not connected. Contact your administrator for an account.</p>
           <p className="auth-account-prompt">Already have an account? <button className="auth-link" type="button" onClick={() => navigate("signin", "owner")}>Sign In</button></p>
         </form>}
+        <p className="auth-account-prompt"><Link className="auth-link" href="/privacy-policy">Privacy Policy</Link></p>
       </section>
     </div>
-    {showPolicy && <dialog className="auth-policy-dialog" ref={element => { if (element && !element.open) element.showModal(); }} aria-labelledby="auth-policy-title" onCancel={event => { event.preventDefault(); closePolicy(); }} onClose={closePolicy}><header><h2 id="auth-policy-title">Terms &amp; Privacy</h2><button type="button" aria-label="Close terms and privacy" onClick={closePolicy}><X size={22}/></button></header><p>Published terms and a privacy policy have not been configured for this application. Self-service registration is unavailable. Please contact your administrator before sharing registration information.</p><button className="auth-primary" type="button" onClick={closePolicy}>Back to sign up</button></dialog>}
+    {showPolicy && <dialog className="auth-policy-dialog" ref={element => { if (element && !element.open) element.showModal(); }} aria-labelledby="auth-policy-title" onCancel={event => { event.preventDefault(); closePolicy(); }} onClose={closePolicy}><header><h2 id="auth-policy-title">Terms &amp; Privacy</h2><button type="button" aria-label="Close terms and privacy" onClick={closePolicy}><X size={22}/></button></header><p>Read our <Link className="auth-link" href="/privacy-policy">Privacy Policy</Link> for information about customer records, WhatsApp messages and privacy requests. Terms of service and self-service registration are not configured. Please contact your administrator for an account.</p><button className="auth-primary" type="button" onClick={closePolicy}>Back to sign up</button></dialog>}
   </main>;
 }

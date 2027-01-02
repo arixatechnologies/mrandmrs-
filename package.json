@@ -27,6 +27,8 @@
     "test:reliability": "node --env-file=.env --import tsx scripts/verify-request-reliability.ts",
     "test:invoice-receipts": "node --import tsx --test lib/invoice-receipts.test.ts && node --env-file=.env --import tsx scripts/verify-invoice-receipts.ts",
     "test:invoice-preview": "node scripts/verify-invoice-preview.mjs",
+    "test:privacy-policy": "node scripts/verify-privacy-policy.mjs",
+    "test:production-assets": "node scripts/verify-production-assets.mjs",
     "receipts:process": "node --env-file=.env --import tsx scripts/process-invoice-deliveries.ts",
     "whatsapp:check": "node --env-file=.env --import tsx scripts/check-whatsapp-billing.ts",
     "test:whatsapp-alerts": "node --import tsx --test lib/invoice-whatsapp-status.test.ts && node --env-file=.env --import tsx scripts/verify-whatsapp-alerts.ts",
