@@ -1,0 +1,26 @@
+@layer components {
+.whatsapp-billing-monitor { margin:12px 16px; padding:11px 13px; border:1px solid #d9d4c9; border-radius:10px; background:#f7f3eb; color:#1b274a; font-size:12px; }
+.whatsapp-billing-monitor.is-warning,.invoice-whatsapp-warning { border:1px solid #e0ac71; background:#fff3e3; color:#642e0a; }
+.whatsapp-billing-monitor-summary { display:flex; align-items:flex-start; gap:10px; }
+.whatsapp-billing-monitor-summary>svg { flex:none; margin-top:2px; }
+.whatsapp-billing-monitor-summary>div { flex:1; min-width:0; }
+.whatsapp-billing-monitor strong,.invoice-whatsapp-warning strong { display:block; font-size:13px; line-height:1.4; }
+.whatsapp-billing-monitor p,.invoice-whatsapp-warning p { margin:4px 0 0; font-size:12px; line-height:1.5; }
+.whatsapp-billing-monitor button,.invoice-whatsapp-manual a,.invoice-whatsapp-manual button { display:inline-flex; align-items:center; justify-content:center; gap:6px; flex:none; padding:7px 10px; border:1px solid #b76a24; border-radius:7px; background:#fff; color:#1b274a; font:inherit; font-size:12px; text-decoration:none; cursor:pointer; }
+.whatsapp-billing-monitor button:disabled { opacity:.65; cursor:wait; }
+.whatsapp-billing-monitor ul { margin:10px 0 0; padding:0; list-style:none; border-top:1px solid #e7c8a8; max-height:220px; overflow:auto; }
+.whatsapp-billing-monitor li { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:8px 0; }
+.whatsapp-billing-monitor li span { overflow-wrap:anywhere; min-width:0; }
+.whatsapp-billing-monitor li small { display:block; margin-top:3px; }
+.invoice-whatsapp-warning { margin:0 0 10px; padding:10px 12px; border-radius:8px; overflow-wrap:anywhere; }
+.invoice-whatsapp-warning small { display:block; margin-top:5px; font-size:11px; line-height:1.4; }
+.invoice-receipt-status>.invoice-whatsapp-warning { display:block; margin-top:10px; }
+.invoice-whatsapp-manual { padding:10px 12px; margin:0 0 10px; border:1px solid #dac8ae; border-radius:9px; background:#fff; color:#1b274a; }
+.invoice-whatsapp-manual summary { font-size:13px; font-weight:700; cursor:pointer; }
+.invoice-whatsapp-manual p { margin:5px 0 9px; font-size:12px; line-height:1.5; }
+.invoice-whatsapp-manual a { background:#f58c2b; border-color:#f58c2b; font-weight:700; }
+.invoice-whatsapp-manual small { display:block; margin-top:7px; color:#566177; font-size:11px; }
+.invoice-whatsapp-manual :is(a,button):focus-visible,.whatsapp-billing-monitor button:focus-visible { outline:2px solid #1b274a; outline-offset:3px; }
+@media(max-width:700px) { .whatsapp-billing-monitor { margin:8px; }.whatsapp-billing-monitor-summary { flex-wrap:wrap; }.whatsapp-billing-monitor-summary>div { flex-basis:calc(100% - 30px); }.whatsapp-billing-monitor-summary>button { margin-left:28px; }.whatsapp-billing-monitor-summary>button+button { margin-left:0; } }
+@media print { .whatsapp-billing-monitor,.invoice-whatsapp-manual,.invoice-whatsapp-warning { display:none; } }
+}

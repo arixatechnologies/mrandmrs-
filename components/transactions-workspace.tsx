@@ -14,6 +14,9 @@ import { useToday } from "@/lib/workspace-store";
 import { DateRangeOptions } from "./date-range-options";
 import { moveDateRange } from "@/lib/date-range";
 import { InvoiceReceiptStatus } from "./invoice-receipt-status";
+import { InvoiceLoyaltyStamp } from './loyalty-stamp-card';
+import { OverlayPanel } from './overlay-panel';
+import { Award } from 'lucide-react';
 import { downloadSpreadsheet } from "@/lib/spreadsheet";
 
 function displayDate(iso: string, time = false) {
@@ -37,6 +40,7 @@ export function TransactionsWorkspace({ onClose }: { onClose?: () => void }) {
   const [query, setQuery] = useState("");
   const [selected, setSelected] = useState<Transaction | null>(null);
   const [settling, setSettling] = useState<Transaction | null>(null);
+  const [loyaltyBill,setLoyaltyBill]=useState<Transaction|null>(null);
   const [notice, setNotice] = useState("");
   const dialog = useRef<HTMLElement>(null);
   const close = () => onClose ? onClose() : router.push("/sales/quick-sale");
@@ -81,9 +85,19 @@ export function TransactionsWorkspace({ onClose }: { onClose?: () => void }) {
       <select aria-label="Payment method filter" value={method} onChange={(event) => setMethod(event.target.value)}><option value="all">All Payment Methods</option>{[...new Set([...paymentMethods,...records.flatMap(record=>record.payments.map(payment=>payment.method))])].map((entry) => <option key={entry} value={entry}>{paymentMethodLabel(entry)}</option>)}</select>
       <select aria-label="Payment status filter" value={paymentStatus} onChange={(event) => setPaymentStatus(event.target.value)}><option value="all">All Payment Status</option><option>Paid</option><option>Partial</option><option>Unpaid</option></select>
     </div><label className="transactions-search"><Search size={19} /><input aria-label="Search transactions" placeholder="Invoice, Name, Phone..." value={query} onChange={(event) => setQuery(event.target.value)} /></label>{invalidDates && <p role="alert" className="transactions-error">End date must be on or after the start date.</p>}</div>
-    <div className="transactions-table-scroll"><table className="transactions-table"><thead><tr>{columns.map(({ label, icon: Icon }) => <th key={label}><span>{Icon && <Icon size={15} />}{label}</span></th>)}</tr></thead><tbody>{listed.length ? listed.map((record) => <tr key={record.id}><td>{displayDate(record.createdAt)}</td><td><b>{record.customer?.name ?? "Walk-in"}</b></td><td>Walk-in</td><td>{record.staff}</td><td>{displayDate(record.createdAt, true)}</td><td><a className="transaction-invoice-link" href={"/api/invoices/pdf?preview=1&transactionId="+encodeURIComponent(record.id)} target="_blank" rel="noopener noreferrer" title={`Preview ${record.invoice}`}>{record.invoice}</a></td><td>{formatINR(record.total)}</td><td>{formatINR(record.paid)}</td><td>{record.outstanding ? formatINR(record.outstanding) : "—"}</td><td><span className={`transaction-payment-badge ${record.paymentStatus.toLowerCase()}`} title={record.method}>{record.paymentStatus.toUpperCase()}</span></td><td><span className={`transaction-status ${record.status.toLowerCase()}`}>{record.status}</span></td><td>{record.outstanding > 0 && <button className="transaction-view" aria-label={`Collect payment for ${record.invoice}`} onClick={() => setSettling(record)}><CreditCard size={17} /></button>}<a className="transaction-view" aria-label={`View invoice ${record.invoice}`} href={"/api/invoices/pdf?preview=1&transactionId="+encodeURIComponent(record.id)} target="_blank" rel="noopener noreferrer"><Eye size={17} /></a></td></tr>) : <tr><td className="transactions-empty" colSpan={12}>No data found!</td></tr>}</tbody></table></div>
+    <div className="transactions-table-scroll"><table className="transactions-table"><thead><tr>{columns.map(({ label, icon: Icon }) => <th key={label}><span>{Icon && <Icon size={15} />}{label}</span></th>)}</tr></thead><tbody>{listed.length ? listed.map((record) => <tr key={record.id}>
+      <td>{displayDate(record.createdAt)}</td><td><b>{record.customer?.name ?? "Walk-in"}</b></td><td>Walk-in</td><td>{record.staff}</td><td>{displayDate(record.createdAt, true)}</td>
+      <td><a className="transaction-invoice-link" href={"/api/invoices/pdf?preview=1&transactionId="+encodeURIComponent(record.id)} target="_blank" rel="noopener noreferrer" title={`Preview ${record.invoice}`}>{record.invoice}</a></td>
+      <td>{formatINR(record.total)}</td><td>{formatINR(record.paid)}</td><td>{record.outstanding ? formatINR(record.outstanding) : "—"}</td>
+      <td><span className={`transaction-payment-badge ${record.paymentStatus.toLowerCase()}`} title={record.method}>{record.paymentStatus.toUpperCase()}</span></td><td><span className={`transaction-status ${record.status.toLowerCase()}`}>{record.status}</span></td>
+      <td>{record.outstanding > 0 && <button className="transaction-view" aria-label={`Collect payment for ${record.invoice}`} onClick={() => setSettling(record)}><CreditCard size={17} /></button>}
+        <a className="transaction-view" aria-label={`View invoice ${record.invoice}`} href={"/api/invoices/pdf?preview=1&transactionId="+encodeURIComponent(record.id)} target="_blank" rel="noopener noreferrer"><Eye size={17} /></a>
+        {record.paymentStatus==='Paid'&&record.customer&&<button type="button" className="transaction-view" aria-label={`Loyalty for ${record.invoice}`} title="Customer loyalty stamp" onClick={()=>setLoyaltyBill(record)}><Award size={17}/></button>}
+      </td>
+    </tr>) : <tr><td className="transactions-empty" colSpan={12}>No data found!</td></tr>}</tbody></table></div>
     </>}
     {selected?.customer?.phone&&selected.paymentStatus==="Paid"&&<InvoiceReceiptStatus key={selected.id} transactionId={selected.id}/>}
+    {loyaltyBill&&<div onKeyDown={event=>event.stopPropagation()}><OverlayPanel title="Customer loyalty" className="invoice-loyalty-dialog" onClose={()=>setLoyaltyBill(null)}><p className="invoice-loyalty-reference">Invoice {loyaltyBill.invoice}</p><InvoiceLoyaltyStamp key={loyaltyBill.id} transactionId={loyaltyBill.id}/></OverlayPanel></div>}
     {settling && <CheckoutPaymentDialog total={settling.outstanding} customer={settling.customer?.name ?? "Walk-in sale"} customerPhone={settling.customer?.phone} receiptConsent={settling.whatsappReceiptConsent} onClose={() => setSettling(null)} onConfirm={(payment) => {
       try { const updated = recordOutstandingPayment(settling.id, payment); if (selected?.id === updated.id) setSelected(updated); setSettling(null); setNotice("Payment recorded successfully."); return true; }
       catch (error) { setNotice(error instanceof Error ? error.message : "Could not record payment. Please try again."); return false; }

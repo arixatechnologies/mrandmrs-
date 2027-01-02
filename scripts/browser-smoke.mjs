@@ -540,7 +540,7 @@ export async function runBrowserSmoke({ origin, email, password, headerShortcuts
       const revoked=await workspace();assert.equal(revoked['arixa-data:clients'].find(row=>row.phone==='9876543210').invoiceWhatsAppNotification,false);
       const third=revoked['arixa-checkout-transactions'].find(row=>row.route==='/catalogue/services'&&![paid.id,second.id].includes(row.id));assert.equal(third.whatsappReceiptConsent,false);
       assert.equal(await evaluate(`fetch('/api/invoice-receipts?transactionId='+${JSON.stringify(third.id)}).then(r=>r.json()).then(r=>r.receipt)`),null,'Opt-out payment does not queue a receipt');
-      await until(`!!document.querySelector('.invoice-bill-card')`);assert.ok(await evaluate(`document.querySelector('.invoice-bill-card').textContent.includes('Download PDF')`),'Paid bill remains available without WhatsApp consent');
+      await until(`!!document.querySelector('.invoice-bill-card')`);assert.ok(await evaluate(`document.querySelector('.invoice-bill-dialog').textContent.includes('Download PDF')`),'Paid bill remains available without WhatsApp consent');
       assert.equal(await evaluate(`fetch('/api/invoices/pdf?transactionId='+${JSON.stringify(third.id)}).then(r=>r.headers.get('content-type'))`),'application/pdf');await evaluate(`document.querySelector('[aria-label="Close bill preview"]').click()`);
       await go('/catalogue/services');await until(`!!document.querySelector('.service-card b')`);
       await evaluate(`Array.from(document.querySelectorAll('.service-card')).find(el=>el.querySelector('b')?.textContent==='QA Haircut').click()`);

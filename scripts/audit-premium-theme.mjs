@@ -8,6 +8,13 @@ import { checkCheckoutTips } from './check-checkout-tips.mjs';
 import { checkSettingsOverview } from './check-settings-overview.mjs';
 import { checkShellBranding } from './check-shell-branding.mjs';
 import { checkMembershipManagement } from './check-membership-management.mjs';
+import { checkMembershipCheckout } from './check-membership-checkout.mjs';
+import { checkStaffChartTips } from './check-staff-chart-tips.mjs';
+import { checkDigitalLoyalty } from './check-digital-loyalty.mjs';
+import { checkMembershipPurchase } from './check-membership-purchase.mjs';
+import { checkAccountProfile } from './check-account-profile.mjs';
+import { checkSaveButtonTheme } from './check-save-button-theme.mjs';
+import { checkTopLoadingBar } from './check-top-loading-bar.mjs';
 
 // Isolated, read-only browser audit. Supply a short-lived test session in the
 // environment, never the command line. All API mutations are intercepted.
@@ -46,14 +53,46 @@ console.log(JSON.stringify({artifacts}));
 try{
   let port;for(let i=0;i<100;i++){try{port=Number((await readFile(path.join(artifacts,'DevToolsActivePort'),'utf8')).split('\n')[0]);break;}catch{await pause(100);}}
   assert.ok(port,'Browser could not start');const targets=await fetch(`http://127.0.0.1:${port}/json/list`).then(r=>r.json());socket=new WebSocket(targets.find(t=>t.type==='page').webSocketDebuggerUrl);await new Promise((resolve,reject)=>{socket.addEventListener('open',resolve,{once:true});socket.addEventListener('error',reject,{once:true});});
-  socket.addEventListener('message',event=>{const message=JSON.parse(event.data);if(message.id){const task=pending.get(message.id);if(task){pending.delete(message.id);clearTimeout(task.timer);if(message.error)task.reject(new Error(message.error.message));else task.resolve(message.result);}}if(message.method==='Runtime.exceptionThrown')consoleErrors.push(message.params.exceptionDetails.text);if(message.method==='Fetch.requestPaused'){const p=message.params;if(!['GET','HEAD','OPTIONS'].includes(p.request.method)){void send('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:200,responseHeaders:[{name:'content-type',value:'application/json'}],body:Buffer.from(JSON.stringify({ok:true,readOnlyVisualAudit:true})).toString('base64')}).catch(()=>{});}else void send('Fetch.continueRequest',{requestId:p.requestId}).catch(()=>{});}});
-  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Fetch.enable',{patterns:[{urlPattern:origin+'/api/*',requestStage:'Request'}]});await send('Emulation.setFocusEmulationEnabled',{enabled:true});
+  socket.addEventListener('message',event=>{
+    const message=JSON.parse(event.data);
+    if(message.id){const task=pending.get(message.id);if(task){pending.delete(message.id);clearTimeout(task.timer);if(message.error)task.reject(new Error(message.error.message));else task.resolve(message.result);}}
+    if(message.method==='Runtime.exceptionThrown')consoleErrors.push(message.params.exceptionDetails.text);
+    if(message.method==='Fetch.requestPaused'){
+      const p=message.params;
+      if(!['GET','HEAD','OPTIONS'].includes(p.request.method)){
+        void send('Fetch.fulfillRequest',{requestId:p.requestId,responseCode:200,responseHeaders:[{name:'content-type',value:'application/json'}],body:Buffer.from(JSON.stringify({ok:true,readOnlyVisualAudit:true})).toString('base64')}).catch(()=>{});
+      }else{
+        const proceed=()=>{void send('Fetch.continueRequest',{requestId:p.requestId}).catch(()=>{});};
+        const url=new URL(p.request.url);
+        if(process.env.THEME_AUDIT_TOP_LOADING==='1'&&(url.searchParams.has('_rsc')||['/api/session','/api/workspace'].includes(url.pathname)))setTimeout(proceed,1000);
+        else proceed();
+      }
+    }
+  });
+  // Temporary-profile edits are intentionally not saved to the real database.
+  // Do not let their beforeunload prompt block navigation between audit pages.
+  socket.addEventListener('message',event=>{const message=JSON.parse(event.data);if(message.method==='Page.javascriptDialogOpening'&&message.params.type==='beforeunload')void send('Page.handleJavaScriptDialog',{accept:true}).catch(()=>{});});
+  await send('Page.enable');await send('Runtime.enable');await send('Network.enable');await send('Fetch.enable',{patterns:[{urlPattern:origin+'/api/*',requestStage:'Request'},...(process.env.THEME_AUDIT_TOP_LOADING==='1'?[{urlPattern:origin+'/*_rsc*',requestStage:'Request'}]:[])]});await send('Emulation.setFocusEmulationEnabled',{enabled:true});
   await send('Network.setCookie',{name:'arixa_session',value:process.env.THEME_AUDIT_TOKEN,url:origin,httpOnly:true,sameSite:'Strict'});
   const routes=process.env.THEME_AUDIT_ROUTES?JSON.parse(process.env.THEME_AUDIT_ROUTES):['/dashboard','/expenses','/customers','/catalogue','/catalogue/services/manage','/catalogue/services','/catalogue/products','/sales/quick-sale','/appointments/calendar','/reports/sales','/reports/appointments','/reports/tax','/staff','/campaigns','/online-booking','/leads','/loyalty','/settings/business','/settings/notifications'];
   for(const route of routes){
     await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await send('Page.navigate',{url:origin+route});await until("document.readyState==='complete'&&!!document.querySelector('.shell')&&getComputedStyle(document.documentElement).getPropertyValue('--navy').trim().toLowerCase()==='#1b274a'");await pause(250);
+    if(process.env.THEME_AUDIT_STABILITY==='1'){
+      const navigationStarted=await evaluate('performance.timeOrigin');
+      await pause(20000);
+      assert.equal(await evaluate('performance.timeOrigin'),navigationStarted,'The page must not reload itself while idle');
+      assert.ok(await evaluate("!!document.querySelector('.shell')&&!document.querySelector('.connection-screen')"),'The connected workspace must stay visible');
+      console.log(JSON.stringify({stablePage:route,noReloadForSeconds:20}));
+    }
     const desktop=await evaluate('('+inspectTheme.toString()+')()');results.push({route,viewport:1440,...desktop});
+    if(process.env.THEME_AUDIT_TOP_LOADING==='1'&&route==='/dashboard')await checkTopLoadingBar({send,evaluate,until,artifacts});
+    if(process.env.THEME_AUDIT_SAVE_BUTTON==='1'&&['/customers','/staff/shift-timings'].includes(route))await checkSaveButtonTheme({route,send,evaluate,until,inspectTheme,results});
+    if(process.env.THEME_AUDIT_DIGITAL_LOYALTY==='1'&&route==='/loyalty')await checkDigitalLoyalty({send,evaluate,until,artifacts,inspectTheme,results});
+    if(process.env.THEME_AUDIT_STAFF_TIPS==='1'&&route==='/dashboard')await checkStaffChartTips({send,evaluate,until,artifacts,inspectTheme,results});
     if(process.env.THEME_AUDIT_MEMBERSHIPS==='1'&&route==='/catalogue/memberships/manage')await checkMembershipManagement({send,evaluate,until,artifacts,inspectTheme,results});
+    if(process.env.THEME_AUDIT_MEMBERSHIP_PURCHASE==='1'&&route==='/catalogue/memberships')await checkMembershipPurchase({evaluate,until,send});
+    if(process.env.THEME_AUDIT_ACCOUNT_PROFILE==='1'&&route==='/settings/login')await checkAccountProfile({route,send,evaluate,until,inspectTheme,results});
+    if(process.env.THEME_AUDIT_MEMBER_CHECKOUT==='1'&&['/catalogue/services','/catalogue/products','/sales/quick-sale'].includes(route))await checkMembershipCheckout({route,evaluate,until,send});
     if(process.env.THEME_AUDIT_REPORT_INTERACTIONS==='1'&&route==='/dashboard'){
       for(const tab of ['Staff','Clients','Sales']){await evaluate(`[...document.querySelectorAll('.dashboard-tabs button')].find(button=>button.textContent.trim()===${JSON.stringify(tab)}).click()`);await until(`document.querySelector('.dashboard-tabs [aria-selected=true]')?.textContent.trim()===${JSON.stringify(tab)}`);}
       await evaluate("[...document.querySelectorAll('button')].find(button=>button.textContent.includes('DSR Report')).click()");await until("!!document.querySelector('.dsr-paper')");
@@ -83,7 +122,7 @@ try{
     await writeFile(path.join(artifacts,'results.json'),JSON.stringify({results,consoleErrors},null,2));
     console.log(JSON.stringify({checked:route,desktopContrastIssues:desktop.contrastFailures.length}));
   }
-  await send('Network.clearBrowserCookies');await send('Page.navigate',{url:origin+'/login'});await until("!!document.querySelector('.auth-page')");await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await pause(150);await evaluate("[...document.querySelectorAll('.auth-channel-tabs button')].find(b=>b.textContent.includes('Email'))?.click()");await pause(50);results.push({route:'/login',viewport:1440,...await evaluate('('+inspectTheme.toString()+')()')});const login=await send('Page.captureScreenshot',{format:'png'});await writeFile(path.join(artifacts,'login.png'),Buffer.from(login.data,'base64'));
+  await send('Network.clearBrowserCookies');await send('Page.navigate',{url:origin+'/login'});await until("document.readyState==='complete'&&!!document.querySelector('.auth-page')");await send('Emulation.setDeviceMetricsOverride',{width:1440,height:1000,deviceScaleFactor:1,mobile:false});await evaluate('document.fonts.ready');await pause(150);assert.match(await evaluate('document.title'),/AniQ Studio/);await evaluate("[...document.querySelectorAll('.auth-channel-tabs button')].find(b=>b.textContent.includes('Email'))?.click()");await pause(50);results.push({route:'/login',viewport:1440,...await evaluate('('+inspectTheme.toString()+')()')});const login=await send('Page.captureScreenshot',{format:'png'});await writeFile(path.join(artifacts,'login.png'),Buffer.from(login.data,'base64'));
   await writeFile(path.join(artifacts,'results.json'),JSON.stringify({results,consoleErrors},null,2));console.log(JSON.stringify({artifacts,pagesChecked:results.length,consoleErrors:consoleErrors.length,contrastIssues:results.reduce((sum,r)=>sum+r.contrastFailures.length,0),overflow:results.filter(r=>!r.pageFits).map(r=>({route:r.route,width:r.viewport}))}));
   assert.equal(consoleErrors.length,0,'No browser runtime errors');
   assert.equal(results.filter(r=>!r.pageFits).length,0,'Pages must fit desktop and mobile');

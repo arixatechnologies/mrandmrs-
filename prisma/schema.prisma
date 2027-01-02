@@ -89,10 +89,27 @@ model Business {
   sessions AuthSession[]
   workspace WorkspaceSnapshot?
   invoiceReceipts InvoiceReceipt[]
+  loyaltyStamps LoyaltyStamp[]
   marketingSettings MarketingSettings?
   marketingEvents MarketingEvent[]
   marketingDeliveries MarketingDelivery[]
   marketingSuppressions MarketingSuppression[]
+}
+
+model LoyaltyStamp {
+  id String @id @default(cuid())
+  businessId String
+  transactionId String
+  invoiceNumber String
+  customerId Int
+  customerPhone String
+  customerName String
+  serviceAmount Decimal @db.Decimal(12,2)
+  issuedBy String
+  createdAt DateTime @default(now())
+  business Business @relation(fields: [businessId], references: [id], onDelete: Restrict)
+  @@unique([businessId, transactionId])
+  @@index([businessId, customerId, createdAt])
 }
 
 model Location {

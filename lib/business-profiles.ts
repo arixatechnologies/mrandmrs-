@@ -1,7 +1,7 @@
 export type BusinessProfile = { id: string; name: string; city: string; address: string; phone: string; email: string; image: string; verified: boolean; category?: string; businessType?: string; secondaryPhone?: string; googlePlaceId?: string; latitude?: string; longitude?: string; timeFormat?: "12" | "24" };
 export type BusinessProfileInput = Omit<BusinessProfile, "id" | "verified">;
 export const defaultBusiness: BusinessProfile = {
-  id: "aniq-studio-vizag", name: "Aniq Studio Vizag", city: "Vizag",
+  id: "aniq-studio-vizag", name: "AniQ Studio", city: "Vizag",
   address: "Door No: 54, 11-24/1, Krishna College Road, opp. Alliance Hotel Management College, Bhanu Nagar, Isukathota, Maddilapalem, Visakhapatnam, Andhra Pradesh 530022",
   phone: "7733884221", email: "aniqstudiovizag@gmail.com", image: "", verified: true,
 };

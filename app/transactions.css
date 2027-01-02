@@ -43,7 +43,7 @@
 .transactions-table tbody > tr:hover { background: #FCF0DF; }
 .transactions-table .transactions-empty { height: 58px; border: 0; text-align: center; color:#626B7C; }
 .transaction-invoice-link { display: block; max-width: 150px; overflow: hidden; padding: 0; border: 0; background: transparent; color: #536bc8; font: inherit; text-overflow: ellipsis; white-space: nowrap; }
-.transaction-payment-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; background: #eaf6e8; color: #56814a; font-size: 11px; font-weight: 600; }
+.transaction-payment-badge { display: inline-block; padding: 4px 8px; border-radius: 12px; background: #eaf6e8; color: #315c30; font-size: 11px; font-weight: 600; }
 .transaction-payment-badge.partial { background: #fff2d5; color: #94680e; }
 .transaction-payment-badge.unpaid { background: #fdeced; color: #a53d46; }
 .transaction-status { display: inline-flex; min-width: 100px; min-height: 33px; align-items: center; justify-content: center; padding: 0 12px; border-radius: 4px; background: #DDD8CF; color: #466252; font-size: 13px; }

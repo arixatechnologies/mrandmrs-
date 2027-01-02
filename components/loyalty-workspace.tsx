@@ -8,6 +8,7 @@ import { rewardsSettings } from "@/lib/operational-settings";
 import { filterLoyaltyCustomers, filterLoyaltyHistory, loyaltyOverview, type LoyaltyActivityFilter, type LoyaltyBalanceFilter } from "@/lib/loyalty";
 import { downloadSpreadsheet } from "@/lib/spreadsheet";
 import { displayDate } from "@/lib/date-display";
+import { DigitalLoyaltyCards } from './loyalty-stamp-card';
 
 const points = (value: number) => value.toLocaleString("en-IN");
 
@@ -33,8 +34,9 @@ export function LoyaltyWorkspace() {
     ]);
   }
   return <section className="loyalty-page" aria-labelledby="loyalty-heading">
-    <header className="loyalty-heading"><div><h1 id="loyalty-heading">Loyalty</h1><p>Customer reward points and recorded activity.</p></div><div className="loyalty-actions"><Link href="/settings/rewards"><Settings size={17}/>Reward settings</Link><button type="button" onClick={exportRows}><Download size={17}/>Export Excel</button></div></header>
+    <header className="loyalty-heading"><div><h1 id="loyalty-heading">Loyalty</h1><p>Digital stamp cards, customer reward points and recorded activity.</p></div><div className="loyalty-actions"><Link href="/settings/rewards"><Settings size={17}/>Reward settings</Link><button type="button" onClick={exportRows}><Download size={17}/>Export Excel</button></div></header>
     <div className="loyalty-content">
+      <DigitalLoyaltyCards/>
       <div className="loyalty-summary" aria-label="All-time loyalty summary">
         {[{ label: "Customers with points", value: overview.summary.customersWithPoints, icon: UsersRound }, { label: "Points credited", value: overview.summary.credited, icon: ArrowDownLeft }, { label: "Points redeemed", value: overview.summary.redeemed, icon: ArrowUpRight }, { label: "Recorded balance", value: overview.summary.balance, icon: Award }].map(({ label, value, icon: Icon }) => <article key={label}><span><Icon size={21}/></span><div><p>{label}</p><strong>{points(value)}</strong></div></article>)}
       </div>

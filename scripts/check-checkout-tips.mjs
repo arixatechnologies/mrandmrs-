@@ -4,7 +4,7 @@ import path from 'node:path';
 
 // Called inside the read-only browser audit: no saved bills or provider sends.
 export async function checkCheckoutTips({ route, send, evaluate, until, artifacts }) {
-  await until("!!document.querySelector('.service-card,.catalogue-item')&&document.body.textContent.includes('Connected to database')");
+  await until("!!document.querySelector('.service-card,.catalogue-item')&&!!document.querySelector('.workspace-connection-status.server')");
   await evaluate("document.querySelector('.service-card,.catalogue-item').click()");
   const open = async () => { await evaluate("[...document.querySelectorAll('.service-cart-tools button')].find(b=>b.textContent.includes('Tips')).click()"); await until("!!document.querySelector('.checkout-tips-dialog')"); };
   const amount = async (selector, value) => { await evaluate(`(()=>{const input=document.querySelector(${JSON.stringify(selector)});Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(input,${JSON.stringify(value)});input.dispatchEvent(new Event('input',{bubbles:true}));})()`); };

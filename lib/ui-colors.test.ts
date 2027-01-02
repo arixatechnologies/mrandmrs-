@@ -27,3 +27,13 @@ test("the global premium theme is loaded last and keeps the requested brand colo
   for (const color of [uiPalette.navy, uiPalette.orange, uiPalette.sandal]) assert.ok(css.includes(color));
   assert.ok(css.includes("@media screen"), "Do not restyle invoice print documents");
 });
+
+test("shared Save buttons use orange action tokens, not success green", () => {
+  const css = readFileSync("app/premium-theme.css", "utf8");
+  const selector = ":is(.entry-dialog,.shift-timing-dialog,.attendance-entry-form)>footer button[type=submit]";
+  const rule = css.slice(css.indexOf(selector), css.indexOf("}", css.indexOf(selector)));
+  assert.ok(rule.includes("background:var(--primary)"));
+  assert.ok(rule.includes("border-color:var(--primary)"));
+  assert.ok(rule.includes("color:var(--primary-text)"));
+  assert.ok(css.includes(selector + ":hover:not(:disabled)"));
+});

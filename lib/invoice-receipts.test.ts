@@ -4,7 +4,7 @@ import { randomBytes } from "node:crypto";
 import { applyTransactionPayment, createTransaction } from "./transactions";
 import { completedPaidTransactions, completedReceiptTransactions, invoiceWhatsAppEnabled, maskedReceiptPhone, receiptDate, receiptDisplayPhone, receiptDocument, receiptInvoiceScale, receiptLogo, receiptMoney, receiptPaymentLabel, receiptPhone, receiptServiceDisplayName, receiptTotals, receiptWithCustomerPhone } from "./invoice-receipts";
 import { receiptToken, verifyReceiptToken } from "./invoice-receipt-token";
-import { invoiceWhatsAppConfig, submitWhatsAppInvoice } from "../services/whatsapp-invoice";
+import { approvedInvoiceTemplate, invoiceWhatsAppConfig, submitWhatsAppInvoice } from "../services/whatsapp-invoice";
 import { validateSnapshot } from "./workspace-snapshot";
 import { applyInvoiceBranding } from "../services/invoice-branding";
 
@@ -137,4 +137,40 @@ test("ambiguous send failures are not automatically replayed or reported as deli
     const result=await submitWhatsAppInvoice(config,'919876543210','https://receipts.example.com/bill',document(),transport);assert.equal(result.status,'UNKNOWN');assert.equal(calls,1);
   }
   const rejected=await submitWhatsAppInvoice(config,'919876543210','https://receipts.example.com/bill',document(),async()=>Response.json({error:{code:132000,message:'Private provider detail'}},{status:400}));assert.equal(rejected.status,'FAILED');assert.ok(!rejected.error!.includes('Private provider detail'));
+});
+
+test("PDF mode attaches this exact invoice URL and uses three body variables",async()=>{
+  const config=invoiceWhatsAppConfig('qa-business',{...env,WHATSAPP_INVOICE_FORMAT:'document'}).config!;
+  let calls=0;
+  const transport:typeof fetch=async(_url,options)=>{
+    calls++;const body=JSON.parse(String(options!.body));
+    assert.equal(body.to,'919876543210');assert.equal(body.type,'template');
+    assert.deepEqual(body.template.components,[{type:'header',parameters:[{type:'document',document:{link:'https://receipts.example.com/invoice.pdf',filename:document().invoice.replace(/[^a-zA-Z0-9_.-]/g,'-')+'.pdf'}}]},{type:'body',parameters:['Receipt QA','Receipt Salon',document().invoice].map(text=>({type:'text',text}))}]);
+    return Response.json({messages:[{id:'wamid.pdf-test'}]});
+  };
+  assert.deepEqual(await submitWhatsAppInvoice(config,'919876543210','https://receipts.example.com/invoice.pdf',document(),transport),{status:'ACCEPTED',messageId:'wamid.pdf-test'});
+  assert.equal(calls,1);
+  assert.ok(invoiceWhatsAppConfig('qa-business',{...env,WHATSAPP_INVOICE_FORMAT:'unsupported'}).error);
+});
+
+test("wrong recipient or external/private PDF URL cannot reach the provider",async()=>{
+  const config=invoiceWhatsAppConfig('qa-business',env).config!;let calls=0;
+  const transport:typeof fetch=async()=>{calls++;return Response.json({messages:[{id:'wamid.invalid'}]});};
+  for(const [phone,url] of [['919876543211','https://receipts.example.com/bill'],['9876543210','https://receipts.example.com/bill'],['919876543210','https://other.example.com/bill'],['919876543210','http://localhost/bill']]){
+    const result=await submitWhatsAppInvoice(config,phone,url,document(),transport);assert.equal(result.status,'FAILED');
+  }
+  assert.equal(calls,0);
+});
+
+test("invoice approval is a GET-only check of exact UTILITY language, header and parameters",async()=>{
+  for(const format of ['link','document'] as const){
+    const config=invoiceWhatsAppConfig('qa-business',{...env,WHATSAPP_INVOICE_FORMAT:format}).config!;
+    const template={name:config.template,language:config.language,status:'APPROVED',category:'UTILITY',components:[...(format==='document'?[{type:'HEADER',format:'DOCUMENT'}]:[]),{type:'BODY',text:format==='document'?'Hi {{1}}, your paid invoice from {{2}} ({{3}}) is attached. Thank you.':'Hi {{1}}, invoice {{3}} from {{2}} is ready: {{4}}. Thank you.'}]};
+    const check=async(value:unknown)=>approvedInvoiceTemplate(config,'67890',async(url,options)=>{
+      const target=new URL(String(url));assert.equal(target.pathname,'/v27.0/67890/message_templates');assert.equal(target.searchParams.get('name'),config.template);assert.equal(options?.method,undefined);return Response.json({data:[value]});
+    });
+    assert.deepEqual(await check(template),{ok:true});
+    for(const invalid of [{...template,category:'MARKETING'},{...template,status:'PENDING'},{...template,language:'en_US'},{...template,components:[{type:'BODY',text:'Hi {{1}}'}]},{...template,components:[...template.components,{type:'BUTTONS'}]}])assert.equal((await check(invalid)).ok,false);
+    assert.equal((await approvedInvoiceTemplate(config,'',async()=>{throw new Error('Must not call Meta');})).ok,false);
+  }
 });

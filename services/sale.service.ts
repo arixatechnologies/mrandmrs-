@@ -4,6 +4,8 @@ import { calculateBill } from "@/lib/money";
 import { prisma } from "@/lib/prisma";
 import type { z } from "zod";
 import type { checkoutInput } from "@/validations/sale";
+import { activeMemberships, membershipDiscountNotice } from "@/lib/membership-policy";
+import { indiaDate, type Transaction } from "@/lib/transactions";
 
 type CheckoutInput = z.infer<typeof checkoutInput>;
 type Context = { businessId: string; userId: string; locations: string[] };
@@ -17,7 +19,13 @@ export async function finaliseSale(context: Context, input: CheckoutInput) {
   return prisma.$transaction(async (tx) => {
     const location = await tx.location.findFirst({ where: { id: input.locationId, businessId: context.businessId, active: true } });
     if (!location) throw new ApiError(404, "Active location not found.");
-    if (input.customerId) { const customer = await tx.customer.findFirst({ where: { id: input.customerId, businessId: context.businessId } }); if (!customer) throw new ApiError(404, "Customer not found."); }
+    if (input.customerId) {
+      const customer = await tx.customer.findFirst({ where: { id: input.customerId, businessId: context.businessId } });
+      if (!customer) throw new ApiError(404, "Customer not found.");
+      const workspace=await tx.workspaceSnapshot.findUnique({where:{businessId:context.businessId}});
+      const records=((workspace?.data as Record<string,unknown>|undefined)?.['arixa-checkout-transactions']??[]) as Transaction[];
+      if(activeMemberships({phone:customer.mobile},records,indiaDate(new Date().toISOString())).length&&input.items.some(item=>item.discount>0))throw new ApiError(422,membershipDiscountNotice);
+    }
     const items = await Promise.all(input.items.map(async (line) => {
       if (line.serviceId) { const service = await tx.service.findFirst({ where: { id: line.serviceId, businessId: context.businessId, active: true } }); if (!service) throw new ApiError(404, "Service not found."); return { ...line, description: service.name, unitPrice: Number(service.basePrice), taxRate: Number(service.taxRate), serviceId: service.id, productId: undefined }; }
       const product = await tx.product.findFirst({ where: { id: line.productId, businessId: context.businessId, active: true } }); if (!product) throw new ApiError(404, "Product not found.");

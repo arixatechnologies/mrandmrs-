@@ -4,13 +4,23 @@ import { NextRequest } from "next/server";
 import { prisma } from "../lib/prisma";
 import { createSession, sessionCookie } from "../services/session";
 import { createTransaction, applyTransactionPayment, type Transaction } from "../lib/transactions";
-import { processInvoiceReceipt } from "../services/invoice-receipts";
+import { processInvoiceReceipt as processSavedInvoiceReceipt } from "../services/invoice-receipts";
 import { POST as webhook } from "../app/api/whatsapp/webhook/route";
 import { mkdtemp, writeFile } from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
 import { receiptLink } from "../services/invoice-receipts";
 import type { ReceiptDocument } from "../lib/invoice-receipts";
+
+async function processInvoiceReceipt(id:string,businessId:string,allowFailed:boolean,transport:typeof fetch) {
+  return processSavedInvoiceReceipt(id,businessId,allowFailed,async(url,options)=>{
+    if(!options?.method||options.method==='GET'){
+      assert.match(String(url),/^https:\/\/graph\.facebook\.com\/v27\.0\/67890\/message_templates\?/);
+      return Response.json({data:[{name:'invoice_receipt',language:'en',status:'APPROVED',category:'UTILITY',components:[{type:'BODY',text:'Hi {{1}}, invoice {{3}} from {{2}} is ready: {{4}}. Thank you.'}]}]});
+    }
+    return transport(url,options);
+  });
+}
 
 async function main(){
   const target=new URL(process.env.DATABASE_URL||"http://unconfigured"),origin=process.env.NEXTAUTH_URL||"http://localhost:3000";
@@ -99,7 +109,7 @@ async function main(){
 
     // These environment values affect ONLY this test process. The running app
     // remains unconfigured for QA. Every Meta send below uses a fake transport.
-    Object.assign(process.env,{WHATSAPP_WORKSPACE_BUSINESS_ID:first.businessId,WHATSAPP_ACCESS_TOKEN:'test-only-no-network',WHATSAPP_PHONE_NUMBER_ID:'12345',WHATSAPP_API_VERSION:'v27.0',WHATSAPP_INVOICE_TEMPLATE:'invoice_receipt',WHATSAPP_INVOICE_LANGUAGE:'en',INVOICE_PUBLIC_URL:'https://receipts.example.com',WHATSAPP_APP_SECRET:randomBytes(32).toString('hex')});
+    Object.assign(process.env,{WHATSAPP_WORKSPACE_BUSINESS_ID:first.businessId,WHATSAPP_ACCESS_TOKEN:'test-only-no-network',WHATSAPP_PHONE_NUMBER_ID:'12345',WHATSAPP_BUSINESS_ACCOUNT_ID:'67890',WHATSAPP_API_VERSION:'v27.0',WHATSAPP_INVOICE_TEMPLATE:'invoice_receipt',WHATSAPP_INVOICE_LANGUAGE:'en',WHATSAPP_INVOICE_FORMAT:'link',INVOICE_PUBLIC_URL:'https://receipts.example.com',WHATSAPP_APP_SECRET:randomBytes(32).toString('hex')});
     let withdrawnSends=0;await processInvoiceReceipt(autoReceipt.id,first.businessId,false,async()=>{withdrawnSends++;return Response.json({messages:[{id:'wamid.should-not-send'}]});});assert.equal(withdrawnSends,0,'Queued bills recheck permission before submitting');
     assert.match((await prisma.invoiceReceipt.findUniqueOrThrow({where:{id:autoReceipt.id}})).error!,/permission was withdrawn/);
     snapshot.data['arixa-data:clients'][1].invoiceWhatsAppNotification=true;await save();

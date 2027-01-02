@@ -1,68 +1,92 @@
-/* Faithful, scoped React adaptation of the owner's AniQ-Invoice.html. */
+/* Compact screen preview. The original download layout lives in services/invoice-pdf.tsx. */
 @font-face { font-family:"Invoice Roboto"; font-weight:400; font-style:normal; font-display:swap; src:url("/fonts/Roboto-Invoice-Regular.woff") format("woff"); }
 @font-face { font-family:"Invoice Roboto"; font-weight:700; font-style:normal; font-display:swap; src:url("/fonts/Roboto-Invoice-Bold.woff") format("woff"); }
 @font-face { font-family:"Invoice Roboto"; font-weight:700; font-style:italic; font-display:swap; src:url("/fonts/Roboto-Invoice-BoldItalic.woff") format("woff"); }
 @layer components {
 .transaction-invoice nav .transaction-download-pdf { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; border:1px solid #d6dce6; border-radius:6px; background:white; color:#0b1179; font:inherit; text-decoration:none; }
-.invoice-bill-overlay { position:fixed; inset:0; z-index:250; background:#17233280; display:flex; align-items:flex-start; overflow:auto; overscroll-behavior:contain; }
-.invoice-bill-dialog { position:relative; flex:none; width:85.4em; max-width:calc(100vw - 16px); margin:2.3em auto 3em; padding:0; outline:none; color:#07090c; font-family:"Invoice Roboto",Arial,sans-serif; font-size:min(1.112vw,7.5px); line-height:normal; --invoice-navy:#0b1179; }
+.invoice-bill-overlay { position:fixed; inset:0; z-index:250; background:#17233280; display:flex; align-items:center; justify-content:center; padding:16px; overflow:hidden; overscroll-behavior:contain; }
+.invoice-bill-dialog { position:relative; display:flex; flex-direction:column; width:540px; max-width:100%; max-height:calc(100dvh - 32px); min-height:0; padding:0; margin:0; overflow:hidden; outline:none; border:1px solid #d6dce6; border-radius:16px; box-shadow:0 18px 70px #17233240; background:#fff; color:#1b274a; font-family:"Invoice Roboto",Arial,sans-serif; font-size:14px; line-height:1.4; --invoice-navy:#0b1179; animation:invoice-bill-enter 180ms ease-out; }
 .invoice-bill-dialog * { box-sizing:border-box; }
-.invoice-bill-close { position:absolute; top:10px; right:10px; z-index:1; display:grid; place-items:center; width:30px; height:30px; border:1px solid #cad4df; border-radius:50%; background:#fff; color:var(--invoice-navy); }
+.invoice-bill-toolbar { display:flex; flex:none; align-items:center; justify-content:space-between; gap:12px; padding:12px 16px; border-bottom:1px solid #e4e7eb; background:#fff; }
+.invoice-bill-toolbar h2 { margin:0; font-size:16px; line-height:1.3; font-weight:700; }
+.invoice-bill-toolbar p { margin:3px 0 0; color:#566177; font-size:12px; }
+.invoice-bill-close { display:grid; place-items:center; flex:none; width:36px; height:36px; padding:0; border:1px solid #d6dce6; border-radius:9px; background:#fff; color:#1b274a; cursor:pointer; }
+.invoice-bill-close:hover { background:#f4f6f9; }
 .invoice-bill-close svg { width:18px; height:18px; }
-.invoice-bill-sr { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
-.invoice-bill-card { margin:0; padding:1.8em 2.6em 5.2em; background:#e3ebf2; border:0; border-radius:4.6em; box-shadow:0 .3em 1.5em #29394838; overflow:hidden; }
-.invoice-bill-brand { margin:-1.8em -2.6em 1.3em; padding-top:1.8em; background:#dfebf2; text-align:center; }
+.invoice-bill-body { flex:1 1 auto; min-height:0; min-width:0; overflow:auto; overscroll-behavior:contain; scrollbar-gutter:stable; padding:12px; background:#f5f7fa; }
+.invoice-bill-body:focus-visible { outline:2px solid #1b274a; outline-offset:-3px; }
+.invoice-bill-loading { margin:0; padding:28px 12px; text-align:center; }
+.invoice-bill-card { margin:0; padding:14px; background:#e3ebf2; border:1px solid #d4dfe7; border-radius:12px; overflow:hidden; color:#07090c; }
+.invoice-bill-brand { margin:-14px -14px 14px; background:#dfebf2; text-align:center; }
 .invoice-bill-brand img { display:block; width:100%; height:auto; margin:0; }
-.invoice-bill-brand:not(.invoice-bill-artwork) { padding:4em 3em 3em; border-bottom:.26em solid var(--invoice-navy); }
-.invoice-bill-brand h3 { margin:0 0 .5em; font-size:4.35em; line-height:1.15; font-weight:700; overflow-wrap:anywhere; }
-.invoice-bill-brand p { margin:0; font-size:2.6em; line-height:1.3; white-space:pre-wrap; overflow-wrap:anywhere; }
-.invoice-bill-details { display:flex; align-items:stretch; gap:2.3em; margin:0 0 3em; }
-.invoice-bill-details section { border:.15em solid #ffffff65; border-radius:2.2em; background:#e9edf5; min-height:19em; display:flex; gap:2.6em; width:39.6em; padding:3em 0 0 2.8em; min-width:0; }
-.invoice-bill-card svg { width:5em; height:5em; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; color:var(--invoice-navy); flex:none; }
+.invoice-bill-brand:not(.invoice-bill-artwork) { margin:0 0 14px; padding:8px 4px 14px; border-bottom:1px solid var(--invoice-navy); }
+.invoice-bill-brand:not(.invoice-bill-artwork) img { width:auto; max-width:100%; max-height:80px; margin:0 auto 8px; object-fit:contain; }
+.invoice-bill-brand h3 { margin:0 0 6px; font-size:21px; line-height:1.2; font-weight:700; overflow-wrap:anywhere; }
+.invoice-bill-brand p { margin:2px 0; font-size:13px; line-height:1.4; white-space:pre-wrap; overflow-wrap:anywhere; }
+.invoice-bill-details { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:0 0 14px; }
+.invoice-bill-details section { display:flex; align-items:flex-start; gap:9px; min-width:0; padding:12px; border:1px solid #ffffffb3; border-radius:10px; background:#e9edf5; }
+.invoice-bill-dialog svg { width:20px; height:20px; fill:none; stroke:currentColor; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; flex:none; }
+.invoice-bill-card svg { color:var(--invoice-navy); }
 .invoice-bill-details section>div { min-width:0; }
-.invoice-bill-details span { display:block; font-size:2.6em; line-height:1.2; }
-.invoice-bill-details strong { display:block; font-size:3.6em; line-height:1.25; font-weight:700; overflow-wrap:anywhere; }
-.invoice-bill-details p { margin:0; font-size:3.2em; line-height:1.35; overflow-wrap:anywhere; }
-.invoice-bill-details .invoice-bill-meta { display:grid; grid-template-columns:5em minmax(0,1fr); gap:1.7em 3.2em; width:38.3em; padding:1.3em 1em 1.7em 3.4em; }
-.invoice-bill-meta strong { font-size:3.1em; letter-spacing:-.025em; }
-.invoice-bill-table { border-radius:2em; overflow:hidden; box-shadow:0 .1em .15em #243d5444; background:#f1f5f9; }
+.invoice-bill-details span { display:block; margin-bottom:3px; color:#4c586c; font-size:12px; line-height:1.3; }
+.invoice-bill-details strong { display:block; font-size:15px; line-height:1.35; font-weight:700; overflow-wrap:anywhere; }
+.invoice-bill-details p { margin:4px 0 0; font-size:13px; line-height:1.4; overflow-wrap:anywhere; }
+.invoice-bill-details .invoice-bill-meta { display:grid; grid-template-columns:20px minmax(0,1fr); gap:9px; }
+.invoice-bill-meta strong { font-size:13px; }
+.invoice-bill-table { border:1px solid #c8d2d9; border-radius:9px; overflow:hidden; background:#f1f5f9; }
 .invoice-bill-table table { border-spacing:0; width:100%; table-layout:fixed; border-collapse:separate; }
-.invoice-bill-table :is(th,td) { text-align:left; font-size:3.1em; line-height:1.03; padding:0; vertical-align:middle; overflow-wrap:anywhere; }
-.invoice-bill-table th { height:1.84em; background:var(--invoice-navy); color:white; font-weight:700; }
-.invoice-bill-table td { height:2.04em; }
-.invoice-bill-table :is(th,td):first-child { padding-left:1.13em; padding-right:.2em; font-weight:700; }
+.invoice-bill-table :is(th,td) { text-align:left; font-size:13px; line-height:1.4; padding:9px 5px; vertical-align:middle; overflow-wrap:anywhere; }
+.invoice-bill-table th { background:var(--invoice-navy); color:white; font-weight:700; }
+.invoice-bill-table :is(th,td):first-child { padding-left:10px; font-weight:700; }
 .invoice-bill-table td:first-child { white-space:pre-line; }
 .invoice-bill-table :is(th,td):nth-child(3) { text-align:center; }
-.invoice-bill-table :is(th,td):last-child { text-align:right; padding-right:.75em; font-variant-numeric:tabular-nums; }
-.invoice-bill-table tbody tr+tr td { height:2.84em; border-top:1px solid #c8d2d9; }
-.invoice-bill-totals { margin:3em 0; padding:1.7em 4.2em 1em; border:.15em solid #ffffff65; border-radius:2.2em; }
-.invoice-bill-totals>div { display:flex; align-items:center; justify-content:space-between; gap:1em; min-height:4.65em; }
-.invoice-bill-totals :is(dt,dd) { font-size:3.2em; line-height:1.35; }
-.invoice-bill-totals dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
-.invoice-bill-totals .invoice-bill-grand-total { border-top:.18em solid #272957; margin-top:.9em; min-height:8em; color:var(--invoice-navy); font-weight:700; }
-.invoice-bill-grand-total dt { font-size:4.7em; line-height:1.25; }
-.invoice-bill-grand-total dd { font-size:5.2em; line-height:1.25; }
-.invoice-bill-payment { display:flex; align-items:center; padding:0 .6em 0 1.4em; gap:3em; }
-.invoice-bill-payment>svg { width:6.2em; height:6.2em; }
+.invoice-bill-table :is(th,td):last-child { text-align:right; padding-right:10px; font-variant-numeric:tabular-nums; }
+.invoice-bill-table tbody tr+tr td { border-top:1px solid #c8d2d9; }
+.invoice-bill-table .invoice-bill-item-discount { font-size:11px; }
+.invoice-bill-totals { margin:14px 0; padding:10px 12px; border:1px solid #ffffffb3; border-radius:10px; }
+.invoice-bill-totals>div { display:flex; align-items:baseline; justify-content:space-between; gap:12px; min-width:0; padding:3px 0; }
+.invoice-bill-totals :is(dt,dd) { font-size:14px; line-height:1.4; }
+.invoice-bill-totals dd { margin:0; text-align:right; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; min-width:0; }
+.invoice-bill-totals .invoice-bill-grand-total { border-top:1px solid #272957; margin-top:7px; padding-top:9px; color:var(--invoice-navy); font-weight:700; }
+.invoice-bill-grand-total :is(dt,dd) { font-size:22px; line-height:1.2; }
+.invoice-bill-payment { display:flex; align-items:center; gap:9px; }
+.invoice-bill-payment>svg { width:25px; height:25px; }
 .invoice-bill-payment>div { min-width:0; }
-.invoice-bill-payment strong { display:block; font-size:3.2em; line-height:1.25; font-weight:700; overflow-wrap:anywhere; }
-.invoice-bill-payment p { margin:0; font-size:2.85em; line-height:1.35; color:#282e36; }
-.invoice-bill-payment>span { display:flex; align-items:center; margin-left:auto; color:#06410d; background:#d6eed6; border-radius:2em; gap:1.4em; padding:1em 2.3em; flex-shrink:0; }
-.invoice-bill-payment>span svg { color:inherit; width:4.4em; height:4.4em; stroke-width:2.6; }
-.invoice-bill-divider { display:flex; align-items:center; margin:3.4em 1.6em 0; gap:2.2em; color:var(--invoice-navy); }
-.invoice-bill-divider i { flex:1; height:.26em; background:currentColor; }
-.invoice-bill-divider svg { width:4.2em; height:2.5em; stroke-width:5; }
-.invoice-bill-thanks { text-align:center; color:var(--invoice-navy); font-size:4.35em; line-height:normal; font-weight:700; font-style:italic; margin:.73em 0 1.22em; }
-.invoice-bill-extra { font-size:2em; line-height:1.5; text-align:center; color:#3d4d5a; margin:.7em 0; white-space:pre-wrap; overflow-wrap:anywhere; }
-.invoice-bill-actions { display:flex; align-items:center; gap:1.7em; padding:0 .3em; }
-.invoice-bill-actions :is(a,button) { font:inherit; text-decoration:none; cursor:pointer; border:.32em solid var(--invoice-navy); color:var(--invoice-navy); background:transparent; border-radius:2.2em; height:9.8em; display:flex; align-items:center; justify-content:center; gap:2.3em; flex:1; padding:0; min-width:0; }
-.invoice-bill-actions a { background:var(--invoice-navy); color:white; flex:none; width:45.3em; }
-.invoice-bill-actions svg { color:inherit; }
-.invoice-bill-actions strong { display:block; font-size:3.7em; line-height:1.25; font-weight:700; }
-.invoice-bill-actions :is(a,button):hover { filter:brightness(1.3); }
+.invoice-bill-payment strong { display:block; font-size:14px; line-height:1.35; font-weight:700; overflow-wrap:anywhere; }
+.invoice-bill-payment p { margin:3px 0 0; font-size:12px; line-height:1.4; color:#3c4758; }
+.invoice-bill-payment>span { display:flex; align-items:center; margin-left:auto; color:#06410d; background:#d6eed6; border-radius:8px; gap:6px; padding:7px 10px; flex-shrink:0; }
+.invoice-bill-payment>span svg { color:inherit; width:17px; height:17px; stroke-width:2.6; }
+.invoice-bill-divider { display:flex; align-items:center; margin:16px 4px 0; gap:12px; color:var(--invoice-navy); }
+.invoice-bill-divider i { flex:1; height:1px; background:currentColor; }
+.invoice-bill-divider svg { width:20px; height:13px; stroke-width:4; }
+.invoice-bill-thanks { text-align:center; color:var(--invoice-navy); font-size:18px; line-height:1.3; font-weight:700; font-style:italic; margin:10px 0 2px; }
+.invoice-bill-extra { font-size:12px; line-height:1.5; text-align:center; color:#3d4d5a; margin:8px 0; white-space:pre-wrap; overflow-wrap:anywhere; }
+.invoice-bill-actions { display:flex; flex:none; align-items:center; gap:10px; padding:12px 16px; border-top:1px solid #e4e7eb; background:#fff; }
+.invoice-bill-actions :is(a,button) { font:inherit; font-size:14px; text-decoration:none; cursor:pointer; border:1px solid var(--invoice-navy); color:var(--invoice-navy); background:#fff; border-radius:9px; min-height:42px; display:flex; align-items:center; justify-content:center; gap:8px; flex:1; padding:8px; min-width:0; }
+.invoice-bill-actions a { background:var(--invoice-navy); color:#fff; flex:1.5; }
+.invoice-bill-actions strong { font-size:inherit; line-height:1.3; font-weight:700; }
+.invoice-bill-actions :is(a,button):hover { filter:brightness(1.15); }
 .invoice-bill-actions button:disabled { opacity:.6; cursor:wait; }
-.invoice-bill-actions :is(a,button):focus-visible,.invoice-bill-close:focus-visible { outline:3px solid #7771db; outline-offset:3px; }
-.invoice-bill-notice { padding:12px; background:#fff; border-radius:8px; font-size:14px; }
+.invoice-bill-actions :is(a,button):focus-visible,.invoice-bill-close:focus-visible { outline:3px solid #8179e0; outline-offset:2px; }
+.invoice-bill-notice { flex:none; max-height:100px; overflow:auto; padding:10px 16px; margin:0; background:#f5f7fa; border-top:1px solid #d6dce6; font-size:13px; line-height:1.5; overflow-wrap:anywhere; }
 .invoice-bill-notice a { display:block; margin-top:7px; color:var(--invoice-navy); text-decoration:underline; }
+@keyframes invoice-bill-enter { from { opacity:0; transform:translateY(6px); } to { opacity:1; transform:translateY(0); } }
+@media (max-width:420px) {
+  .invoice-bill-overlay { padding:8px; }
+  .invoice-bill-dialog { max-height:calc(100dvh - 16px); border-radius:12px; }
+  .invoice-bill-toolbar,.invoice-bill-actions { padding:10px 12px; }
+  .invoice-bill-body { padding:8px; scrollbar-gutter:auto; }
+  .invoice-bill-card { padding:10px; }
+  .invoice-bill-brand { margin:-10px -10px 12px; }
+  .invoice-bill-details { grid-template-columns:minmax(0,1fr); gap:8px; margin-bottom:12px; }
+  .invoice-bill-details section { padding:10px; }
+  .invoice-bill-details .invoice-bill-meta { grid-template-columns:20px minmax(0,1fr) 20px minmax(0,1fr); }
+  .invoice-bill-table :is(th,td) { padding:8px 4px; font-size:12px; }
+  .invoice-bill-table :is(th,td):first-child { padding-left:7px; }
+  .invoice-bill-table :is(th,td):last-child { padding-right:7px; }
+  .invoice-bill-actions :is(a,button) { font-size:13px; }
+}
+@media (max-height:500px) { .invoice-bill-overlay { padding:8px; } .invoice-bill-dialog { max-height:calc(100dvh - 16px); } }
+@media (prefers-reduced-motion:reduce) { .invoice-bill-dialog { animation:none; } }
 @media print { .invoice-bill-overlay { display:none; } }
 }

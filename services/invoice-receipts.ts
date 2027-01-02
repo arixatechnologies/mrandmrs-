@@ -7,7 +7,7 @@ import type { Transaction } from "@/lib/transactions";
 import type { Client } from "@/lib/workspace-data";
 import { receiptToken } from "@/lib/invoice-receipt-token";
 import type { WorkspaceSnapshotData } from "@/lib/workspace-snapshot";
-import { invoiceWhatsAppConfig, submitWhatsAppInvoice } from "./whatsapp-invoice";
+import { approvedInvoiceTemplate, invoiceWhatsAppConfig, submitWhatsAppInvoice } from "./whatsapp-invoice";
 import { requireSession } from "./session";
 import { applyInvoiceBranding } from "./invoice-branding";
 
@@ -49,6 +49,8 @@ export async function processInvoiceReceipt(id:string,businessId:string,allowFai
   if(!allowed){await prisma.invoiceReceipt.updateMany({where:{id,businessId,status:{in:["PENDING","BLOCKED",...(allowFailed?["FAILED"]:[])]}},data:{status:"CANCELLED",error:"WhatsApp bill sending was cancelled because customer permission was withdrawn."}});return;}
   const block=receipt.expiresAt<=new Date()?"The invoice link expired. This receipt was not sent.":!invoiceWhatsAppEnabled(data)?"WhatsApp invoice notifications are disabled in Settings.":error;
   if(block||!config){await prisma.invoiceReceipt.updateMany({where:{id,businessId,status:{in:["PENDING","BLOCKED",...(allowFailed?["FAILED"]:[])]}},data:{status:"BLOCKED",error:block??"WhatsApp is not configured."}});return;}
+  const template=await approvedInvoiceTemplate(config,process.env.WHATSAPP_BUSINESS_ACCOUNT_ID,transport);
+  if(!template.ok){await prisma.invoiceReceipt.updateMany({where:{id,businessId,status:{in:["PENDING","BLOCKED",...(allowFailed?["FAILED"]:[])]}},data:{status:"BLOCKED",error:template.error}});return;}
   let url:string;
   try{url=await receiptLink(receipt);}catch{await prisma.invoiceReceipt.updateMany({where:{id,businessId,status:{in:["PENDING","BLOCKED","FAILED"]}},data:{status:"BLOCKED",error:"Configure AUTH_SECRET before creating invoice links."}});return;}
   const claimed=await prisma.invoiceReceipt.updateMany({where:{id,businessId,status:{in:["PENDING","BLOCKED",...(allowFailed?["FAILED"]:[])]}},data:{status:"SENDING",claimedAt:new Date(),attempts:{increment:1},providerMessageId:null,error:null}});
@@ -59,7 +61,9 @@ export async function processInvoiceReceipt(id:string,businessId:string,allowFai
   await prisma.invoiceReceipt.updateMany({where:{id,businessId,status:"SENDING"},data:{status:result.status,providerMessageId:result.messageId,error:result.error??null}});
 }
 
-export async function processPendingInvoiceReceipts(businessId:string,ids?:string[]) {
-  const rows=await prisma.invoiceReceipt.findMany({where:{businessId,status:{in:["PENDING","BLOCKED"]},revokedAt:null,expiresAt:{gt:new Date()},...(ids?{id:{in:ids}}:{})},orderBy:{createdAt:"asc"},take:10,select:{id:true}});
-  for(const row of rows)await processInvoiceReceipt(row.id,businessId);
+export async function processPendingInvoiceReceipts(businessId:string,ids?:string[],transport:typeof fetch=fetch) {
+  // Setup must not suddenly send historical bills that were previously blocked.
+  // An operator can explicitly retry those individual bills from their status UI.
+  const rows=await prisma.invoiceReceipt.findMany({where:{businessId,status:"PENDING",revokedAt:null,expiresAt:{gt:new Date()},...(ids?{id:{in:ids}}:{})},orderBy:{createdAt:"asc"},take:10,select:{id:true}});
+  for(const row of rows)await processInvoiceReceipt(row.id,businessId,false,transport);
 }

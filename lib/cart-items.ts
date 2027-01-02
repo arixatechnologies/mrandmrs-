@@ -1,6 +1,7 @@
 import { validateStaffAllocation, type StaffAllocation } from "./staff-allocation";
 
 export type CartItemAdjustments = {
+  membershipBenefit?:{invoiceId:string;lineId:string};
   staffAllocations?:StaffAllocation[];
   unitPrice?:number;
   lineDiscount?:number;

@@ -117,7 +117,12 @@
 @media(min-width:1101px) {
   .service-checkout-page { height:calc(100dvh - 104px); min-height:600px; }
   .service-catalogue-pane,.service-cart-pane { @apply min-h-0; }
+  .service-cart-pane { grid-template-rows:64px minmax(0,1fr) auto auto; }
   .service-cart-body { @apply overflow-y-auto; }
+}
+@media(min-width:1101px) and (max-height:800px) {
+  .service-summary { max-height:220px; overflow-y:auto; }
+  .service-summary>span { padding-block:6px; }
 }
 @media(max-width:1100px) {
   .service-checkout-page { @apply grid-cols-1; }

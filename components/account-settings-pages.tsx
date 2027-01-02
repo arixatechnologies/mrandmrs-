@@ -7,6 +7,7 @@ import { useWorkspaceConnection } from "@/components/workspace-connection";
 import { useWorkspaceData } from "@/lib/workspace-store";
 
 import { useStaffLoginAccess } from "./staff-access-controls";
+import { AccountProfileDialog } from './account-profile-dialog';
 
 function SettingsPage({ title, children }: { title: string; children: ReactNode }) {
   return <main className="account-settings-page">
@@ -28,13 +29,16 @@ function SettingsTabs({ id, tabs, selected, onSelect }: { id: string; tabs: read
 const accountRoles: Record<string, string> = { OWNER: "Owner", ADMIN: "Administrator", PLATFORM_ADMIN: "Platform administrator", MANAGER: "Manager", RECEPTIONIST: "Receptionist", STAFF: "Staff" };
 
 export function LoginDetailsPage() {
-  const { account, role } = useWorkspaceConnection();
+  const { account, role, canOwner, checkoutOnly, mode } = useWorkspaceConnection();
   const [staff] = useWorkspaceData("staff");
   const {access}=useStaffLoginAccess();
   const [tab, setTab] = useState(0);
+  const [editing,setEditing]=useState(false),[notice,setNotice]=useState('');
   return <SettingsPage title="Login Details">
     <SettingsTabs id="login" tabs={["Business Login", "Staff login"]} selected={tab} onSelect={setTab} />
     <section className="login-business-panel" role="tabpanel" id="login-panel-0" aria-labelledby="login-tab-0" hidden={tab !== 0} tabIndex={0}>
+      {mode==='server'&&canOwner&&!checkoutOnly&&<div className="account-profile-toolbar"><button type="button" className="account-outline-button" onClick={()=>{setNotice('');setEditing(true);}}>Edit Profile</button></div>}
+      {notice&&<p className="account-profile-inline-notice" role="status">{notice}</p>}
       <dl className="login-account-details">
         <div><dt>Account type</dt><dd>{role ? accountRoles[role] ?? "Business account" : "Not available"}</dd></div>
         <div><dt>{role === "OWNER" ? "Owner name" : "Account name"}</dt><dd>{account?.name || "Not recorded"}</dd></div>
@@ -49,6 +53,7 @@ export function LoginDetailsPage() {
         {staff.length ? staff.map(member => <tr key={member.id}><td>{member.name}</td><td>{member.email || "Not recorded"}</td><td>{member.mobile || "Not recorded"}</td><td>{member.active ? "Active" : "Inactive"}</td><td>{access.some(login=>login.staffId===member.id&&login.enabled)&&member.active ? "Enabled · Checkouts only" : "Not enabled"}</td></tr>) : <tr><td colSpan={5} className="account-empty-state">No staff members found.</td></tr>}
       </tbody></table></div>
     </section>
+    {editing&&<AccountProfileDialog onClose={()=>setEditing(false)} onSaved={setNotice}/>}
   </SettingsPage>;
 }
 

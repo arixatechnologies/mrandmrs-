@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { TopLoadingBar } from "@/components/top-loading-bar";
 import "./styles.css";
 import "./checkout-staff.css";
 import "./staff-revenue-chart.css";
@@ -14,6 +15,10 @@ import "./settings-overview.css";
 import "./shell-branding.css";
 import "./manual-attendance.css";
 import "./membership-management.css";
+import "./digital-loyalty.css";
+import "./account-profile.css";
+import "./top-loading-bar.css";
+import "./whatsapp-billing.css";
 import "./premium-theme.css";
-export const metadata: Metadata = { title: "Arixa | Salon Operations", description: "Salon billing, appointments and business operations." };
-export default function RootLayout({ children }: { children: React.ReactNode }) { return <html lang="en"><body>{children}</body></html>; }
+export const metadata: Metadata = { title: "AniQ Studio | Salon Operations", description: "Salon billing, appointments and business operations." };
+export default function RootLayout({ children }: { children: React.ReactNode }) { return <html lang="en"><body><TopLoadingBar />{children}</body></html>; }

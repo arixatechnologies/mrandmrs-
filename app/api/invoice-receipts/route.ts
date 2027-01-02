@@ -3,6 +3,7 @@ import { ApiError, errorResponse } from "@/lib/api";
 import { prisma } from "@/lib/prisma";
 import { assertSameOrigin } from "@/services/session";
 import { processInvoiceReceipt, receiptLink, requireReceiptSession } from "@/services/invoice-receipts";
+import { effectiveReceiptStatus } from '@/lib/invoice-whatsapp-status';
 
 export async function GET(request:NextRequest) {
   try {
@@ -10,10 +11,10 @@ export async function GET(request:NextRequest) {
     if(!transactionId||transactionId.length>180)throw new ApiError(422,"Choose an invoice.");
     const receipt=await prisma.invoiceReceipt.findUnique({where:{businessId_transactionId:{businessId:session.businessId,transactionId}}});
     if(!receipt)return NextResponse.json({receipt:null},{headers:{"Cache-Control":"no-store"}});
-    const status=receipt.status==="SENDING"&&receipt.claimedAt&&Date.now()-receipt.claimedAt.getTime()>60_000?"UNKNOWN":receipt.status;
+    const status=effectiveReceiptStatus(receipt);
     let url:string|undefined;
-    if(!receipt.revokedAt&&receipt.expiresAt>new Date()){try{url=await receiptLink(receipt);}catch{/* Configuration error is shown separately; never expose secrets. */}}
-    return NextResponse.json({receipt:{id:receipt.id,status,error:status==="UNKNOWN"?"Check WhatsApp Manager before resending. Acceptance is unconfirmed.":receipt.error,url,expiresAt:receipt.expiresAt.toISOString()}},{headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
+    if(!receipt.revokedAt&&receipt.status!=="CANCELLED"&&receipt.expiresAt>new Date()){try{url=await receiptLink(receipt);}catch{/* Configuration error is shown separately; never expose secrets. */}}
+    return NextResponse.json({receipt:{id:receipt.id,status,error:status==="UNKNOWN"?"Check WhatsApp Manager before resending. Acceptance is unconfirmed.":receipt.error,url,expiresAt:receipt.expiresAt.toISOString(),createdAt:receipt.createdAt.toISOString(),claimedAt:receipt.claimedAt?.toISOString()}},{headers:{"Cache-Control":"no-store","Referrer-Policy":"no-referrer"}});
   }catch(error){return errorResponse(error);}
 }
 export async function POST(request:NextRequest) {

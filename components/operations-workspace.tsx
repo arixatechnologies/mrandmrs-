@@ -22,7 +22,7 @@ import { GiftCardDialog } from "./gift-card-dialog";
 import { giftCardForPlan, giftCardPlanFields } from "@/lib/gift-cards";
 import { DataOptions } from "./data-options";
 import { catalogueColumns, expenseCategories, expenseRecord, importCatalogue, importColumns, importRecords, recordExportRows, staffRecord, type EntryValues } from "@/lib/management-records";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { availableStock } from "@/lib/workspace-selectors";
 import { useWorkspaceData, useToday } from "@/lib/workspace-store";
 import { nextId, type InventoryItem, type ManagedPlan, type Expense, type StaffMember } from "@/lib/workspace-data";
@@ -106,6 +106,11 @@ type ManagementKind = "discounts" | "memberships" | "packages" | "gift-cards";
 export function PlanManagementWorkspace({ kind }: { kind: ManagementKind }) {
   const settings = kind === "discounts" ? { title: "Discounts", subtitle: "Add, delete & manage Discounts", add: "Add Discount", tabs: ["Manage Discounts", "Expired Discounts"] } : kind === "memberships" ? { title: "Membership", subtitle: "", add: "Create Membership", tabs: ["Membership", "Purchased", "Membership ID"] } : kind === "packages" ? { title: "Packages", subtitle: "Create and manage service packages for your clients", add: "Create Package", tabs: ["Manage Packages", "Packages Purchased List"] } : { title: "Gift Cards", subtitle: "Add, update, delete & manage Gift Cards", add: "Add Gift Card", tabs: ["Manage Gift Cards", "Purchased"] };
   const [plans, setPlans] = useWorkspaceData(kind); const transactions=useTransactions();const today=useToday(); const [tab, setTab] = useState(settings.tabs[0]); const [query, setQuery] = useState(""); const [editor, setEditor] = useState<ManagedPlan | "new" | null>(null); const [notice, setNotice] = useState("");
+  useEffect(() => {
+    if (notice !== "Membership deleted.") return;
+    const timer = window.setTimeout(() => setNotice(""), 3000);
+    return () => window.clearTimeout(timer);
+  }, [notice, plans]);
   const listed = useMemo(() => plans.filter((plan) => plan.name.toLowerCase().includes(query.toLowerCase()) && (kind!=="discounts" || tab===settings.tabs[0] ? !plan.validTill||!today||plan.validTill>=today : Boolean(plan.validTill&&today&&plan.validTill<today))), [plans, query,kind,tab,settings.tabs,today]);
   const save = (draft: Omit<ManagedPlan, "id">) => { if(draft.validFrom&&draft.validTill&&draft.validTill<draft.validFrom){setNotice("Valid till must be on or after valid from.");return;}if(!setPlans(current=>editor&&editor!=="new"?current.map(plan=>plan.id===editor.id?{...draft,id:plan.id}:plan):[{...draft,id:nextId(current)},...current]))return; setEditor(null); setNotice(kind==="memberships"?editor==="new"?"Membership created.":"Membership updated.":`${settings.title.slice(0, -1)} saved successfully.`); };
   const remove = (id: number) => { const plan=plans.find(item=>item.id===id);if(!plan)return;if(!window.confirm(kind==="memberships"?`Delete membership “${plan.name}”? Existing purchases and invoices will be retained.`:"Delete this plan? Existing invoice snapshots will be retained."))return; if(setPlans((current) => current.filter((plan) => plan.id !== id)))setNotice(kind==="memberships"?"Membership deleted.":"Record deleted."); };

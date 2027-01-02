@@ -25,7 +25,9 @@ import { formatQuickSalePrice, quickSaleCardOffer } from "@/lib/quick-sale";
 import { CheckoutPaymentDialog } from "@/components/checkout-payment-dialog";
 import { AdvancedMarketing } from "./advanced-marketing";
 import { TransactionsWorkspace } from "@/components/transactions-workspace";
-import { recordCheckoutTransaction } from "@/lib/transaction-store";
+import { recordCheckoutTransaction, useTransactions } from "@/lib/transaction-store";
+import { activeMemberships, membershipCheckoutLines, membershipDiscountLocked, membershipDiscountNotice } from "@/lib/membership-policy";
+import { MembershipPricingNotice } from "./membership-pricing-notice";
 import type { PaymentMethod } from "@/lib/transactions";
 import { BusinessListWorkspace, SettingsWorkspace } from "@/components/settings-workspace";
 import { CustomerPicker } from "@/components/customer-picker";
@@ -52,13 +54,15 @@ type CartLine = QuickSaleItem;
 function QuickSale() {
   const [configuration] = useWorkspaceData("operationalSettings"), settings=posSettings(configuration);
   const [services]=useWorkspaceData("services");const [packages]=useWorkspaceData("packages");
+  const [products]=useWorkspaceData('products'),[memberships]=useWorkspaceData('memberships');
+  const transactions=useTransactions();
   const [staff]=useWorkspaceData("staff");
   const [editingCartIndex,setEditingCartIndex]=useState<number|null>(null);
   const [staffOnly,setStaffOnly]=useState(false);
   const catalogue = quickSaleCatalogue(services, packages);
-  const [cart, setCart] = useState<CartLine[]>([]);
+  const [rawCart, setCart] = useState<CartLine[]>([]);
   const [discount, setDiscount] = useState(0);
-  const [invoiceDiscount,setInvoiceDiscount]=useState<InvoiceDiscount|undefined>();
+  const [requestedInvoiceDiscount,setInvoiceDiscount]=useState<InvoiceDiscount|undefined>();
   const today = useToday();
   const [saleDate, setSaleDate] = useState("");
   const [hiddenItems, setHiddenItems] = useState<string[]>([]);
@@ -75,8 +79,13 @@ function QuickSale() {
   const [activeDraftId,setActiveDraftId]=useState<string|null>(null);
   useEffect(()=>{const id=new URLSearchParams(window.location.search).get("draft");if(!id)return;let draft:ReturnType<typeof getCheckoutDraft>;try{draft=getCheckoutDraft(id);}catch(error){const timer=setTimeout(()=>setPaymentError(error instanceof Error?error.message:"Could not read saved drafts."),0);return()=>clearTimeout(timer);}if(!draft||draft.route!=="/sales/quick-sale")return;const timer=setTimeout(()=>{setCart(restoreQuickSaleLines(draft.lines));setDiscount(draft.discount);setInvoiceDiscount(draft.invoiceDiscount);setTips(draft.tips);setStaffTips(draft.staffTips);setCharges(draft.charges);setNote(draft.note);setSaleDate(draft.saleDate??"");setCustomer(draft.customer);setActiveDraftId(draft.id);},0);return()=>clearTimeout(timer);},[setPaymentError]);
   const filteredCatalogue = catalogue.filter(item => !hiddenItems.includes(item.id));
-  const checkoutLines = quickSaleLines(cart).map(line=>({...line,taxRate:checkoutTaxRate(line.taxRate,settings)}));
-  const baseTotals = cartTotals(checkoutLines,invoiceDiscountAmount(cartTotals(checkoutLines).subtotal,invoiceDiscount,discount),tips,charges), rounding=invoiceRounding(baseTotals.grand,settings);
+  const rawLines=quickSaleLines(rawCart).map(line=>({...line,taxRate:checkoutTaxRate(line.taxRate,settings)}));
+  const memberBenefits=activeMemberships(customer,transactions,saleDate||today);
+  const discountLocked=membershipDiscountLocked(rawLines,memberBenefits);
+  const invoiceDiscount=discountLocked?undefined:requestedInvoiceDiscount;
+  const checkoutLines=membershipCheckoutLines(rawLines,memberBenefits,{services,products,memberships,packages});
+  const cart:CartLine[]=checkoutLines.map((line,index)=>({...rawCart[index],...line,tax:rawCart[index].tax}));
+  const baseTotals = cartTotals(checkoutLines,discountLocked?0:invoiceDiscountAmount(cartTotals(checkoutLines).subtotal,invoiceDiscount,discount),tips,charges), rounding=invoiceRounding(baseTotals.grand,settings);
   const totals = {...baseTotals,grand:Math.round((baseTotals.grand+rounding)*100)/100};
   const adjustmentInitial = { value: String(adjustment === "Notes" ? note : adjustment === "Discount" ? discount : adjustment === "Tips" ? tips : charges) };
   const resetSale = () => { quickPaymentKey.current = null; setCart([]); setCustomer(null); setDiscount(0); setInvoiceDiscount(undefined); setTips(0); setStaffTips([]); setCharges(0); setNote(""); setSaleDate(""); setActiveDraftId(null); };
@@ -109,13 +118,14 @@ function QuickSale() {
       </div>
     </section><aside className={`service-cart-pane checkout ${customerPickerOpen ? "client-picking" : ""}`}><header><button className="add-client-button customer-select" onClick={() => setCustomerPickerOpen(true)}><PlusCircle size={22}/><span>{customer ? customer.name : "Add Client"}</span></button>{customer&&<CheckoutClientInfo customer={customer} onChange={entry=>setCustomer(entry?{name:entry.name,phone:entry.phone}:null)}/>}</header>
       <div className="service-cart-body cart">{cart.length === 0 ? <div className="service-cart-empty"><ShoppingCart size={35}/><h1>Your cart is empty</h1><p>Select a service or item to checkout</p></div> : cart.map((item,index) => <CheckoutItemRow formatPrice={formatQuickSalePrice} className="cart-line" key={`${item.id}-${index}`} name={item.name} price={item.price} discount={item.lineDiscount&&item.lineDiscountUnit?{unit:item.lineDiscountUnit,value:item.lineDiscount}:undefined} quantity={item.quantity??1} assignment={item} staff={staff} multipleStaff={settings.multipleStaff} onQuantityChange={quantity=>{setCart(current=>current.map((line,lineIndex)=>lineIndex===index?{...line,quantity}:line));setPaymentError("Quantity updated.");}} onStaffChange={(assignment,all)=>{setCart(current=>current.map((line,lineIndex)=>lineIndex===index||all&&line.kind!=="Product"?{...line,...assignment}:line));setPaymentError(all?"Staff allocation applied to all services.":"Staff allocation updated.");}} onEdit={()=>{setStaffOnly(false);setEditingCartIndex(index);}} onRemove={()=>{setCart(current=>current.filter((_,lineIndex)=>lineIndex!==index));setPaymentError("Item removed from cart.");}}/>)}</div>
-      <div className={`service-cart-tools ${cart.length?"active":"inactive"}`}>{(["Discount","Tips","Charges","Notes"] as const).map((label,index)=><button key={label} disabled={!cart.length} onClick={()=>setAdjustment(label)}>{index===3?<FileText size={18}/>:<span>{["%","₹","+"][index]}</span>}{label}</button>)}</div>
+      {discountLocked&&<MembershipPricingNotice memberships={memberBenefits}/>}
+      <div className={`service-cart-tools ${cart.length?"active":"inactive"}`}>{(["Discount","Tips","Charges","Notes"] as const).map((label,index)=><button key={label} disabled={!cart.length||label==='Discount'&&discountLocked} title={label==='Discount'&&discountLocked?membershipDiscountNotice:undefined} onClick={()=>setAdjustment(label)}>{index===3?<FileText size={18}/>:<span>{["%","₹","+"][index]}</span>}{label}</button>)}</div>
       <div className={`service-summary ${cart.length?"active":"inactive"}`}><span>Discount <b>{invoiceDiscountLabel(totals.appliedDiscount,invoiceDiscount,formatQuickSalePrice)}</b></span><span>Subtotal <b>{formatQuickSalePrice(totals.subtotal-totals.appliedDiscount)}</b></span><span>Tax <b>{formatQuickSalePrice(totals.tax)}</b></span>{tips+charges>0&&<span>Tips and charges <b>{formatQuickSalePrice(tips+charges)}</b></span>}{rounding!==0&&<span className="invoice-settings-roundoff">Round off <b>{formatQuickSalePrice(rounding)}</b></span>}</div>
       {customerPickerOpen && <CustomerPicker inline onWalkIn={() => setCustomer(null)} onClose={() => setCustomerPickerOpen(false)} onChoose={entry => {setCustomer({ name: entry.name, phone: entry.phone });setPaymentError("Client added to checkout.");}} />}
       <footer><button disabled={!cart.length} onClick={saveDraft}>Save as Draft</button><button disabled={!cart.length} onClick={()=>{resetSale();setPaymentError("Sale cleared.");}}>Cancel</button><button className="service-total-button button pay" disabled={!cart.length} onClick={()=>{if(!customer){setPaymentError("Add or select a client before recording payment.");setCustomerPickerOpen(true);return;}setPaymentOpen(true);}}>Total Amount <strong>{formatQuickSalePrice(totals.grand)}</strong><span className="checkout-payment-arrow" aria-hidden="true"><ChevronRight size={16} strokeWidth={2.5} /></span></button></footer>
     </aside>
     {adjustment==="Discount"?<InvoiceDiscountDialog choice={invoiceDiscount} amount={discount} subtotal={totals.subtotal} onClose={()=>setAdjustment(null)} onSave={choice=>{setInvoiceDiscount(choice);setDiscount(invoiceDiscountAmount(totals.subtotal,choice));setAdjustment(null);setPaymentError("Discount updated.");}}/>:adjustment==="Tips"?<CheckoutTipsDialog tips={tips} staffTips={staffTips} staff={staff} onClose={()=>setAdjustment(null)} onSave={(amount,personal)=>{setTips(amount);setStaffTips(personal);setAdjustment(null);setPaymentError("Tips updated.");}}/>:adjustment&&<EntryDialog title={adjustment} initial={adjustmentInitial} sections={[{fields:[{key:"value",label:adjustment==="Notes"?"Notes":"Amount",type:adjustment==="Notes"?"textarea":"currency",full:true}]}]} onClose={()=>setAdjustment(null)} onSave={values=>{if(adjustment==="Notes")setNote(String(values.value??""));else{const value=Number(values.value);if(!Number.isFinite(value)||value<0||Math.abs(value*100-Math.round(value*100))>.00001)throw new Error("Enter a non-negative amount with at most two decimal places.");setCharges(value);}setAdjustment(null);setPaymentError(adjustment+" updated.");}}/>}
-    {editingCartIndex!==null&&cart[editingCartIndex]&&<CartItemDialog item={{...cart[editingCartIndex],original:cart[editingCartIndex].original??cart[editingCartIndex].price,quantity:cart[editingCartIndex].quantity??1,category:cart[editingCartIndex].kind}} staff={staff} staffOnly={staffOnly} onClose={()=>setEditingCartIndex(null)} onRemove={()=>{setCart(current=>current.filter((_,index)=>index!==editingCartIndex));setEditingCartIndex(null);}} onSave={changes=>{setCart(current=>current.map((item,index)=>index===editingCartIndex?staffOnly?{...item,staffId:changes.staffId,staffName:changes.staffName,staffAllocations:changes.staffAllocations}:{...item,...changes}:item));setEditingCartIndex(null);setPaymentError(staffOnly?"Staff updated.":"Item updated.");}}/>}
+    {editingCartIndex!==null&&cart[editingCartIndex]&&<CartItemDialog pricingLocked={discountLocked} item={{...cart[editingCartIndex],original:cart[editingCartIndex].original??cart[editingCartIndex].price,quantity:cart[editingCartIndex].quantity??1,category:cart[editingCartIndex].kind}} staff={staff} staffOnly={staffOnly} onClose={()=>setEditingCartIndex(null)} onRemove={()=>{setCart(current=>current.filter((_,index)=>index!==editingCartIndex));setEditingCartIndex(null);}} onSave={changes=>{setCart(current=>current.map((item,index)=>index===editingCartIndex?staffOnly?{...item,staffId:changes.staffId,staffName:changes.staffName,staffAllocations:changes.staffAllocations}:{...item,...changes}:item));setEditingCartIndex(null);setPaymentError(staffOnly?"Staff updated.":"Item updated.");}}/>}
     {paymentOpen && <CheckoutPaymentDialog collectCashier total={Math.round(totals.grand * 100) / 100} customer={customer?.name ?? "Walk-in sale"} customerPhone={customer?.phone} onClose={() => setPaymentOpen(false)} onConfirm={completeSale} />}
     {paymentError && <div className="sale-toast" role="alert">{paymentError}<button aria-label="Dismiss error" onClick={() => setPaymentError("")}>×</button></div>}
 

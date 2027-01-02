@@ -83,6 +83,13 @@
   }
   :is(.shell,.auth-page,[role=dialog],dialog) :is(.ops-primary,.marketing-primary,.advanced-marketing-primary,.clients-add,.settings-green-button,.create-gift-card,.create-prepaid,.sms-buy-button,.sms-send-button,.sms-panel-primary,.wa-primary,.appointment-add,.booking-save,.auth-primary,.service-total-button,.button:not(.secondary):not(.danger),.loyalty-actions>button,.appointment-editor-form>footer button,.blocked-time-dialog footer button[type=submit],.cart-item-dialog>footer button[type=submit],.checkout-profile-footer button:last-child):hover:not(:disabled) { background:var(--primary-hover); border-color:var(--primary-hover); color:var(--navy); }
   .shell .service-total-button :is(strong,b,span) { color:inherit; }
+  /* Shared Save controls include dialogs without an ops-primary class. */
+  :is(.entry-dialog,.shift-timing-dialog,.attendance-entry-form)>footer button[type=submit] {
+    background:var(--primary); border-color:var(--primary); color:var(--primary-text); font-weight:650;
+  }
+  :is(.entry-dialog,.shift-timing-dialog,.attendance-entry-form)>footer button[type=submit]:hover:not(:disabled) {
+    background:var(--primary-hover); border-color:var(--primary-hover); color:var(--primary-text);
+  }
   .shell .service-total-button>.checkout-payment-arrow { background:var(--navy); color:#FFF; }
   :is(.shell,[role=dialog],dialog) :is(.button.secondary,.config-outline-button,.account-outline-button,.data-options-trigger,.export-button,.auth-mode-switch) { background:var(--surface); border-color:var(--line-strong); color:var(--navy); border-radius:8px; }
   :is(.shell,[role=dialog],dialog) :is(.button.secondary,.config-outline-button,.account-outline-button,.data-options-trigger,.export-button):hover:not(:disabled) { background:var(--surface-soft); border-color:#9A8F7D; }

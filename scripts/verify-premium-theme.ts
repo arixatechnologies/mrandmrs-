@@ -13,6 +13,13 @@ async function main() {
   const before = await prisma.workspaceSnapshot.findUnique({ where: { businessId: owner.businessId } });
   const session = await createSession(owner.userId, owner.businessId);
   try {
+    if (process.env.THEME_AUDIT_DIGITAL_LOYALTY === "1") {
+      for (const route of ["/api/session", "/api/workspace", "/api/loyalty-stamps"]) {
+        const response = await fetch(new URL(route, origin), { headers: { Cookie: "arixa_session=" + session.token }, signal: AbortSignal.timeout(20000) });
+        console.log(JSON.stringify({ loyaltyPreflight: route, status: response.status }));
+        assert.equal(response.status, 200, "The running app must load " + route);
+      }
+    }
     const child = spawn(process.execPath, ["scripts/audit-premium-theme.mjs"], { windowsHide: true, stdio: "inherit", env: { ...process.env, THEME_AUDIT_TOKEN: session.token, ...(process.argv.includes("--staff-ui") ? { THEME_AUDIT_ROUTES: JSON.stringify(["/staff"]), THEME_AUDIT_STAFF: "1" } : {}), ...(process.argv.includes("--settings-ui") ? { THEME_AUDIT_ROUTES: JSON.stringify(["/settings/business"]), THEME_AUDIT_SETTINGS: "1" } : {}), ...(process.argv.includes("--shift-ui") ? { THEME_AUDIT_ROUTES: JSON.stringify(["/staff/shift-timings"]), THEME_AUDIT_SHELL: "1" } : {}), ...(process.argv.includes("--shell-ui") ? { THEME_AUDIT_ROUTES: JSON.stringify(["/dashboard", "/sales/quick-sale", "/catalogue/services", "/staff", "/settings/business", "/settings/businesses"]), THEME_AUDIT_SHELL: "1" } : {}) } });
     const result = await new Promise<number | null>((resolve, reject) => { child.on("error", reject); child.on("exit", resolve); });
     const after = await prisma.workspaceSnapshot.findUnique({ where: { businessId: owner.businessId } });

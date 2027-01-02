@@ -24,6 +24,7 @@ import { nextId } from "@/lib/workspace-data";
 import { HeaderAction } from "./header-action";
 import { AniqLogo } from "./aniq-logo";
 import { ManualAttendanceDialog } from "./manual-attendance-dialog";
+import { WhatsAppBillingMonitor } from './whatsapp-billing-monitor';
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   return <WorkspaceConnection><CheckoutNavigationGuard><ShellContent>{children}</ShellContent></CheckoutNavigationGuard></WorkspaceConnection>;
@@ -107,6 +108,7 @@ function ShellContent({children}:{children:React.ReactNode}) {
       <div className="sidebar-bottom"><div className="avatar">{currentBusiness.name.split(/\s+/).map(part=>part[0]).slice(0,2).join("").toUpperCase()}</div>{open && <span><b>{currentBusiness.name}</b><small>{connection.checkoutOnly?"Staff · Checkouts only":"Owner workspace"}</small></span>}</div>
     </aside>
     <main className="main" inert={mobileNavigation || undefined}>
+      <WhatsAppBillingMonitor enabled={connection.mode==='server'&&(connection.canOwner===true||connection.checkoutOnly===true)}/>
       {connection.checkoutOnly&&<div className="staff-checkout-banner"><span>Staff Login · Checkouts only · Shared with owner</span><StaffModeSwitch owner/></div>}
       {notice && <button className="header-notice" onClick={() => setNotice("")}>{notice} ×</button>}
       <div className="workspace-content">

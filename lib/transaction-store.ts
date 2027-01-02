@@ -7,6 +7,7 @@ import { validateGiftCardLines } from "./gift-cards";
 import { validateCheckoutPolicy } from "./operational-policies";
 import { posSettings } from "./operational-settings";
 import { requirePaymentClient } from "./payment-client";
+import { validateMembershipCheckout } from "./membership-policy";
 
 import { useSyncExternalStore } from "react";
 import { readCollection } from "./workspace-store";
@@ -33,6 +34,7 @@ export function recordCheckoutTransaction(input: TransactionInput) {
   const configuration = readCollection("operationalSettings");
   validateCheckoutPolicy(input, configuration, readCollection("staff"));
   const now = new Date();
+  validateMembershipCheckout(input, records, input.saleDate || indiaDate(now.toISOString()), {services:readCollection('services'),products:readCollection('products'),memberships:readCollection('memberships'),packages:readCollection('packages')});
   const nextSequence = nextInvoiceSequence(records, input.saleDate || indiaDate(now.toISOString()));
   const rules=readCollection("consumption");
   const lines=input.lines.map(line=>({...line,consumption:serviceConsumption(line.id,rules,readCollection("products"),autoConsumptionEnabled(readCollection("inventorySettings")))}));

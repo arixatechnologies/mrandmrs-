@@ -13,6 +13,8 @@ import { validateStaffTips } from "./staff-tips";
 import { buildAutomation } from "./automation-rules";
 import { consumptionStockQuantity } from "./inventory-consumption";
 import { validateSettingsPolicies } from "./operational-policies";
+import { validateMembershipCheckout } from "./membership-policy";
+import { indiaDate } from "./transactions";
 
 export const snapshotKeys=[...Object.keys(initialCollections).map(key=>"arixa-data:"+key),"arixa-checkout-transactions","arixa-checkout-drafts","arixa-business-profiles","arixa-multi-location-settings"];
 export type WorkspaceSnapshotData=Record<string,unknown>;
@@ -51,6 +53,11 @@ export function validateSnapshot(value:unknown,previous:WorkspaceSnapshotData={}
  }
  for(const key of Object.keys(previous))if(!(key in data))throw new Error("The snapshot is incomplete. Reload before saving.");
  const transactions=(data["arixa-checkout-transactions"]??[]) as Transaction[];
+ if(enforcePolicies){
+  const existing=(previous['arixa-checkout-transactions']??[]) as Transaction[];
+  const catalogue={services:(data['arixa-data:services']??[]) as WorkspaceCollections['services'],products:(data['arixa-data:products']??[]) as WorkspaceCollections['products'],memberships:(data['arixa-data:memberships']??[]) as WorkspaceCollections['memberships'],packages:(data['arixa-data:packages']??[]) as WorkspaceCollections['packages']};
+  for(const record of transactions)if(!existing.some(old=>old.id===record.id))validateMembershipCheckout(record,transactions.filter(other=>other.id!==record.id&&other.createdAt<=record.createdAt),record.saleDate||indiaDate(record.createdAt),catalogue);
+ }
  validateGiftCardLines(transactions.flatMap(record=>record.lines));
  if(transactions.some(record=>record.customer&&prepaidBalance(record.customer.phone,transactions)<0))throw new Error("Prepaid payments exceed this client's paid-up credit.");
  const products=(data["arixa-data:products"]??[]) as WorkspaceCollections["products"];

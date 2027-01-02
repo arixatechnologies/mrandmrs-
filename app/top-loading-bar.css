@@ -1,0 +1,9 @@
+@layer components {
+  .top-loading-bar { position:fixed; inset:0 0 auto; height:3px; z-index:10000; overflow:hidden; pointer-events:none; background:#F58C2B24; opacity:0; transition:opacity 120ms ease; }
+  .top-loading-bar.is-loading { opacity:1; transition-delay:80ms; }
+  .top-loading-bar>span { display:block; width:35%; height:100%; border-radius:0 2px 2px 0; background:var(--orange,#F58C2B); box-shadow:0 0 8px #F58C2B70; }
+  .top-loading-bar.is-loading>span { animation:top-loading-slide 1.25s ease-in-out infinite; }
+  @keyframes top-loading-slide { from { transform:translateX(-100%); } to { transform:translateX(386%); } }
+  @media (prefers-reduced-motion:reduce) { .top-loading-bar { transition:none; } .top-loading-bar.is-loading>span { width:100%; animation:none; transform:none; } }
+  @media print { .top-loading-bar { display:none; } }
+}

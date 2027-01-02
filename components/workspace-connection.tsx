@@ -6,6 +6,8 @@ import { createContext, useContext, useEffect, useState } from "react";
 import { setStorageScope, storageKey } from "@/lib/storage-scope";
 import { snapshotKeys, validateSnapshot, type WorkspaceSnapshotData } from "@/lib/workspace-snapshot";
 import { InvoiceReceiptStatus } from "./invoice-receipt-status";
+import { accountProfileChangedEvent } from '@/lib/account-profile';
+import { beginTopLoading } from '@/lib/top-loading';
 
 type Connection={mode:"checking"|"local"|"server"|"error";account?:{name:string;email:string};role?:string;checkoutOnly?:boolean;canOwner?:boolean;message:string};
 const ConnectionContext=createContext<Connection>({mode:"checking",message:"Connecting…"});
@@ -18,6 +20,7 @@ export function WorkspaceConnection({children}:{children:React.ReactNode}) {
  const [connection,setConnection]=useState<Connection>({mode:"checking",message:"Checking workspace connection…"});
  const [receiptTransactionId,setReceiptTransactionId]=useState<string|null>(null);
  useEffect(()=>{
+  const finishInitialLoading=beginTopLoading();
   let alive=true;let revision=0;let saving=false;let dirty=0;let blocked=false;let timer:ReturnType<typeof setTimeout>|undefined;let account:Connection["account"];let role:Connection["role"];let server=false;let applying=false;let checkoutOnly=false;let canOwner=false;let poll:ReturnType<typeof setInterval>|undefined;
   const status=(message:string)=>{if(alive)setConnection({mode:"server",account,role,checkoutOnly,canOwner,message});};
   const sync=async()=>{
@@ -35,6 +38,8 @@ export function WorkspaceConnection({children}:{children:React.ReactNode}) {
   const changed=()=>{if(!server||applying)return;dirty++;try{window.localStorage.setItem(storageKey("arixa-unsynced"),String(revision));}catch{blocked=true;status("Browser storage is full. Export a backup before leaving this page.");return;}if(timer)clearTimeout(timer);timer=setTimeout(()=>void sync(),250);};
   const retry=()=>{blocked=false;void sync();};
   const leave=(event:BeforeUnloadEvent)=>{if(server&&(dirty||saving)){event.preventDefault();}};
+  const profileChanged=(event:Event)=>{const profile=(event as CustomEvent<{name?:unknown;email?:unknown}>).detail;if(!profile||typeof profile.name!=='string'||typeof profile.email!=='string')return;account={name:profile.name,email:profile.email};if(alive)setConnection(current=>current.mode==='server'?{...current,account}:current);};
+  window.addEventListener(accountProfileChangedEvent,profileChanged);
   window.addEventListener("arixa-sync-retry",retry);window.addEventListener("beforeunload",leave);
   const init=async()=>{
    try {
@@ -72,10 +77,10 @@ export function WorkspaceConnection({children}:{children:React.ReactNode}) {
     })();},5000);
    }catch(error){if(alive)setConnection({mode:"error",message:error instanceof Error?error.message:"Could not load workspace. Saved data has not been changed."});}
   };
-  void init();return()=>{alive=false;window.removeEventListener("arixa-sync-retry",retry);window.removeEventListener("beforeunload",leave);if(timer)clearTimeout(timer);if(poll)clearInterval(poll);for(const name of changes)window.removeEventListener(name,changed);};
+  void init().finally(finishInitialLoading);return()=>{finishInitialLoading();alive=false;window.removeEventListener("arixa-sync-retry",retry);window.removeEventListener("beforeunload",leave);window.removeEventListener(accountProfileChangedEvent,profileChanged);if(timer)clearTimeout(timer);if(poll)clearInterval(poll);for(const name of changes)window.removeEventListener(name,changed);};
  },[]);
  useEffect(()=>{if(connection.mode==="server"&&connection.checkoutOnly&&!checkoutPath(pathname))window.location.replace("/sales/quick-sale");},[connection.mode,connection.checkoutOnly,pathname]);
- if(connection.mode==="checking"||connection.mode==="error")return <main className="connection-screen"><h1>Arixa Technologies</h1><p role="status">{connection.message}</p>{connection.mode==="error"&&<><button onClick={()=>window.location.reload()}>Retry connection</button><Link href="/login">Sign in</Link></>}</main>;
+ if(connection.mode==="checking"||connection.mode==="error")return <main className="connection-screen"><h1>AniQ Studio</h1><p role="status">{connection.message}</p>{connection.mode==="error"&&<><button onClick={()=>window.location.reload()}>Retry connection</button><Link href="/login">Sign in</Link></>}</main>;
  if(connection.checkoutOnly&&!checkoutPath(pathname))return <main className="connection-screen">Opening Checkouts…</main>;
  return <ConnectionContext.Provider value={connection}><div className={"workspace-connection-status "+connection.mode} role="status"><span>{connection.message}</span><button onClick={downloadBackup}>Export backup</button>{connection.mode==="local"?<Link href="/login">Sign in</Link>:<><button onClick={()=>window.dispatchEvent(new Event("arixa-sync-retry"))}>Retry sync</button>{/conflict|saved first|changed this workspace|Concurrent update/i.test(connection.message)&&<button onClick={()=>{if(window.confirm("Replace this business's unsynced browser cache with the latest server version? Export a backup first. Server records will not be deleted.")){window.localStorage.removeItem(storageKey("arixa-unsynced"));window.location.reload();}}}>Use latest server version</button>}</>}</div>{receiptTransactionId&&<div className="invoice-receipt-banner"><InvoiceReceiptStatus key={receiptTransactionId} transactionId={receiptTransactionId} autoPreview onClose={()=>setReceiptTransactionId(null)}/></div>}{children}</ConnectionContext.Provider>;
 }

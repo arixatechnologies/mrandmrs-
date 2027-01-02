@@ -16,6 +16,7 @@
 .membership-management-page .management-table.memberships article { min-height:64px; color:#394963; font-size:14px; }
 .membership-management-page .management-table.memberships article:last-child { border-bottom:0; }
 .membership-management-page .membership-catalogue-list>article>* { min-width:0; }
+.membership-management-page .membership-catalogue-list>article>:nth-child(2) { overflow-wrap:anywhere; }
 .membership-management-page .plan-name-edit { justify-self:start; padding:4px 0; border:0; background:transparent; color:#1b274a; font-size:14px; font-weight:650; line-height:1.5; text-align:left; overflow-wrap:anywhere; }
 .membership-management-page .plan-name-edit:hover { text-decoration:underline; }
 .membership-management-page .membership-catalogue-list>article>:nth-child(3),
@@ -37,6 +38,10 @@
 .membership-management-page .memberships .purchased-records>article { grid-template-columns:minmax(160px,1.4fr) minmax(130px,1fr) minmax(150px,1.1fr) minmax(140px,1fr) 125px; min-width:840px; gap:14px; padding:12px 16px; }
 .membership-management-page .purchased-records>p { margin:0; padding:32px 20px; color:#526078; text-align:center; font-size:14px; }
 .membership-management-page :is(button,a):focus-visible,.membership-management-page .management-search:focus-within,.membership-management-page .management-status:has(input:focus-visible),.membership-management-page .management-table:focus-visible { outline:2px solid #b65a08; outline-offset:3px; }
+.service-cart-pane:has(>.membership-pricing-notice) { grid-template-rows:64px minmax(0,1fr) auto auto auto; }
+.membership-pricing-notice { grid-column:1 / -1; display:flex; flex-direction:column; gap:3px; margin:10px 16px; padding:10px 12px; border:1px solid #dac7a4; border-radius:10px; background:#faf5ec; color:#1b274a; font-size:12px; line-height:1.5; }
+.membership-pricing-notice strong { font-size:13px; }
+.membership-pricing-notice small { color:#526078; font-size:12px; }
 @media(max-width:600px) {
   .membership-management-page .management-heading { padding:14px 16px; flex-wrap:wrap; gap:10px; }
   .membership-management-page .management-heading h1 { font-size:19px; }

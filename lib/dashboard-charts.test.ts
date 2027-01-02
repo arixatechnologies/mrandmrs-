@@ -4,7 +4,7 @@ import { appointmentSeries, clientAnalytics, itemSalesSeries, monthlyRevenue, mo
 import { createTransaction, type TransactionInput } from "./transactions";
 import { clientGenderCharts, clientMonthlyCharts, prepaidSalesMix, walkInGenderChart } from "./client-dashboard";
 import type { Client } from "./workspace-data";
-import {staffRevenueColors,staffRevenueData,staffRevenueScale,staffRevenueTick} from "./staff-revenue-chart";
+import {staffChartTips,staffChartTotal,staffRevenueColors,staffRevenueData,staffRevenueScale,staffRevenueTick} from "./staff-revenue-chart";
 
 test("staff revenue columns use the actual top five values without mutating their source",()=>{
  const rows=[{label:"Chandu",value:419},{label:"Naheem",value:2140},{label:"Mustufa",value:2086},{label:"Kasib",value:1992},{label:"Yasoda",value:499},{label:"Other",value:200}];
@@ -20,6 +20,21 @@ test("staff chart currency axis has honest zero and fractional states with headr
  assert.equal(staffRevenueData([]).length,0);assert.ok(staffRevenueScale([]).maximum>0);
  assert.ok(staffRevenueScale([{label:"Paise",value:.25}]).maximum>.25);
  assert.equal(staffRevenueTick(5000),"₹5k");assert.equal(staffRevenueTick(100000),"₹1L");assert.equal(staffRevenueTick(0),"₹0");
+});
+
+test("staff chart keeps tips separate, stacks cent-exact totals and retains revenue ranking",()=>{
+ const rows=[{label:"Revenue leader",value:100,tips:10.25},{label:"Tip leader",value:50,tips:200},{label:"Tip only",value:0,tips:20.1}];
+ const before=structuredClone(rows),data=staffRevenueData(rows);
+ assert.deepEqual(data.map(row=>[row.label,row.value,staffChartTips(row),staffChartTotal(row)]),[["Revenue leader",100,10.25,110.25],["Tip leader",50,200,250],["Tip only",0,20.1,20.1]]);
+ assert.ok(staffRevenueScale(data).maximum>250,"Tips must fit inside the axis range");
+ assert.deepEqual(rows,before,"Chart preparation cannot mutate staff performance");
+ assert.equal(staffChartTotal({label:"Paise",value:.1,tips:.2}),.3);
+ assert.ok(staffRevenueScale([{label:"Tip only",value:0,tips:2000}]).maximum>2000);
+ for(const tips of [undefined,NaN,Infinity,-10]){
+  assert.equal(staffChartTips({label:"Legacy",value:100,tips}),0);
+  assert.equal(staffChartTotal({label:"Legacy",value:100,tips}),100);
+ }
+ assert.equal(staffRevenueData([...rows,...Array.from({length:4},(_,index)=>({label:`Staff ${index}`,value:75,tips:0}))]).length,5);
 });
 
 const input: TransactionInput = { idempotencyKey: "chart-sale", route: "/catalogue/services", checkoutType: "service", customer: null, lines: [{ id: "service-1", name: "Haircut", category: "Hair", duration: "30 mins", price: 100, original: 100, quantity: 1 }], discount: 0, tips: 0, charges: 0, subtotal: 100, tax: 0, total: 100, note: "", method: "Cash", paid: 100 };
