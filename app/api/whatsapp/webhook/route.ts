@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { errorResponse } from "@/lib/api";
 import { receiptPhone } from "@/lib/invoice-receipts";
 import { requireMarketingModels, suppressMarketing } from "@/services/advanced-marketing";
+import { invoiceDiagnosticSecrets, invoiceMetaDiagnostic, invoiceMetaFailureMessage } from "@/lib/whatsapp-invoice-diagnostics";
 
 export async function GET(request:NextRequest) {
   const expected=process.env.WHATSAPP_WEBHOOK_VERIFY_TOKEN;
@@ -38,7 +39,9 @@ export async function POST(request:NextRequest) {
         const match=typeof row.biz_opaque_callback_data==="string"?/^(c[a-z0-9]{20,40}):(\d{1,8})$/.exec(row.biz_opaque_callback_data):null;
         // Signed tracking identifies the exact send attempt even when a webhook
         // arrives before Meta's HTTP response or that response is lost.
-        await prisma.invoiceReceipt.updateMany({where:{businessId,...(match?{id:match[1],attempts:Number(match[2]),OR:[{providerMessageId:null},{providerMessageId:row.id}]}:{providerMessageId:row.id}),status:{in:allowed}},data:{status,providerMessageId:row.id,error:status==="FAILED"?"WhatsApp reported that delivery failed. Check WhatsApp Manager before retrying.":null}});
+        const diagnostic=status==="FAILED"?invoiceMetaDiagnostic({error:Array.isArray(row.errors)?row.errors[0]:undefined},"webhook",undefined,[...invoiceDiagnosticSecrets(),row.recipient_id,row.id,row.biz_opaque_callback_data]):null;
+        const updated=await prisma.invoiceReceipt.updateMany({where:{businessId,...(match?{id:match[1],attempts:Number(match[2]),OR:[{providerMessageId:null},{providerMessageId:row.id}]}:{providerMessageId:row.id}),status:{in:allowed}},data:{status,providerMessageId:row.id,error:diagnostic?invoiceMetaFailureMessage(diagnostic):null}});
+        if(diagnostic&&updated.count)console.warn("WhatsApp invoice delivery failed",diagnostic);
         const marketingMatch=typeof row.biz_opaque_callback_data==="string"?/^marketing:(c[a-z0-9]{20,40}):(\d{1,8})$/.exec(row.biz_opaque_callback_data):null;
         if(prisma.marketingDelivery)await prisma.marketingDelivery.updateMany({where:{businessId,...(marketingMatch?{id:marketingMatch[1],attempts:Number(marketingMatch[2]),OR:[{providerMessageId:null},{providerMessageId:row.id}]}:{providerMessageId:row.id}),status:{in:allowed}},data:{status,providerMessageId:row.id,error:status==="FAILED"?"Meta reported marketing delivery failure. Check WhatsApp Manager before retrying.":null}});
       }

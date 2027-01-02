@@ -153,6 +153,27 @@ test("PDF mode attaches this exact invoice URL and uses three body variables",as
   assert.ok(invoiceWhatsAppConfig('qa-business',{...env,WHATSAPP_INVOICE_FORMAT:'unsupported'}).error);
 });
 
+test("a definite Meta rejection exposes only safe diagnostics in status and server logs",async(context)=>{
+  const config=invoiceWhatsAppConfig('qa-business',env).config!,logs:unknown[][]=[];
+  context.mock.method(console,'warn',(...args:unknown[])=>{logs.push(args);});
+  let calls=0;
+  const result=await submitWhatsAppInvoice(config,'919876543210','https://receipts.example.com/private-bill',document(),async()=>{
+    calls++;return Response.json({error:{code:10,error_subcode:1234567,error_data:{details:'Missing granular permission for Receipt QA 919876543210 https://receipts.example.com/private-bill Bearer '+config.accessToken},fbtrace_id:'AZxySafe_Reference-abc'}},{status:403});
+  });
+  assert.equal(calls,1);assert.equal(result.status,'FAILED');assert.match(result.error!,/code 10, subcode 1234567, HTTP 403/);
+  assert.match(result.error!,/account-specific messaging permission/);assert.match(result.error!,/Meta reference: AZxySafe_Reference-abc/);
+  assert.equal(logs.length,1);
+  for(const privateValue of [config.accessToken,'Receipt QA','919876543210','https://receipts.example.com/private-bill'])assert.ok(!(JSON.stringify(logs)+result.error).includes(privateValue));
+});
+
+test("provider 5xx diagnostics never turn an uncertain send into a definitive failure or retry",async(context)=>{
+  const logs:unknown[][]=[];context.mock.method(console,'warn',(...args:unknown[])=>{logs.push(args);});
+  let calls=0;
+  const result=await submitWhatsAppInvoice(invoiceWhatsAppConfig('qa-business',env).config!,'919876543210','https://receipts.example.com/bill',document(),async()=>{calls++;return Response.json({error:{code:10,message:'Private provider detail'}},{status:503});});
+  assert.equal(calls,1);assert.equal(result.status,'UNKNOWN');assert.match(result.error!,/unconfirmed/);assert.equal(logs.length,1);
+  assert.ok(!JSON.stringify(logs).includes('Private provider detail'));
+});
+
 test("wrong recipient or external/private PDF URL cannot reach the provider",async()=>{
   const config=invoiceWhatsAppConfig('qa-business',env).config!;let calls=0;
   const transport:typeof fetch=async()=>{calls++;return Response.json({messages:[{id:'wamid.invalid'}]});};

@@ -1,5 +1,6 @@
 import { receiptPhone, type ReceiptDocument } from "@/lib/invoice-receipts";
 import { isIP } from "node:net";
+import { invoiceDiagnosticSecrets, invoiceMetaDiagnostic, invoiceMetaFailureMessage } from "@/lib/whatsapp-invoice-diagnostics";
 
 export type InvoiceWhatsAppConfig={accessToken:string;phoneId:string;version:string;template:string;language:string;baseUrl:string;format?:"link"|"document"};
 export function invoiceWhatsAppConfig(businessId:string,env:Readonly<Record<string,string|undefined>>=process.env):{config?:InvoiceWhatsAppConfig;error?:string} {
@@ -46,7 +47,12 @@ export async function submitWhatsAppInvoice(config:InvoiceWhatsAppConfig,phone:s
     const result=await response.json().catch(()=>null);
     if(response.ok&&typeof result?.messages?.[0]?.id==="string"&&result.messages[0].id.startsWith("wamid.")&&result.messages[0].id.length<=512)return {status:"ACCEPTED",messageId:result.messages[0].id};
     // A server/network failure may occur after Meta accepted a send. Do not replay it automatically.
-    if(response.status>=500||response.ok)return {status:"UNKNOWN",error:"WhatsApp acceptance is unconfirmed. Check WhatsApp Manager before attempting another send."};
-    return {status:"FAILED",error:`WhatsApp rejected the invoice message${Number.isSafeInteger(result?.error?.code)?` (code ${result.error.code})`:""}. Check the approved template, recipient and account configuration.`};
+    const diagnostic=invoiceMetaDiagnostic(result,"api",response.status,[...invoiceDiagnosticSecrets(),config.accessToken,phone,url,tracking,JSON.stringify(document)]);
+    if(response.status>=500||response.ok){
+      console.warn("WhatsApp invoice acceptance unconfirmed",diagnostic);
+      return {status:"UNKNOWN",error:"WhatsApp acceptance is unconfirmed. Check WhatsApp Manager before attempting another send."};
+    }
+    console.warn("WhatsApp invoice send rejected",diagnostic);
+    return {status:"FAILED",error:invoiceMetaFailureMessage(diagnostic)};
   } catch {return {status:"UNKNOWN",error:"WhatsApp acceptance is unconfirmed after a connection timeout. No automatic resend was attempted."};}
 }
